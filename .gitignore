@@ -1,0 +1,23 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins*
+*.iml
+
+# Python / AWS SAM
+__pycache__/
+*.py[cod]
+.aws-sam/
+.env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

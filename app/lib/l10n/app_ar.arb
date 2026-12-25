@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "appTitle": "حكاية كيدز",
+  "welcomeTitle": "اختر قصة",
+  "parentZone": "الأهل",
+  "createStory": "اصنع قصتي",
+  "tashkeelLabel": "التشكيل",
+  "readAloud": "اقرأ بصوت عالٍ",
+  "nextPage": "التالي",
+  "previousPage": "السابق",
+  "tapWordHint": "اضغط على كلمة مميزة لسماعها وترجمتها",
+  "tierSprout": "برعم (٢–٥)",
+  "tierExplorer": "مستكشف (٦–٩)",
+  "tierNavigator": "ملاح (١٠–١٤)"
+}

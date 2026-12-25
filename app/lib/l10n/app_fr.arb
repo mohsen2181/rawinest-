@@ -1,0 +1,15 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Hikaya Kids",
+  "welcomeTitle": "Choisis une histoire",
+  "parentZone": "Parents",
+  "createStory": "Créer mon histoire",
+  "tashkeelLabel": "Tachkil",
+  "readAloud": "Lire à voix haute",
+  "nextPage": "Suivant",
+  "previousPage": "Retour",
+  "tapWordHint": "Touche un mot surligné pour l'écouter et le traduire",
+  "tierSprout": "Pousse (2–5)",
+  "tierExplorer": "Explorateur (6–9)",
+  "tierNavigator": "Navigateur (10–14)"
+}

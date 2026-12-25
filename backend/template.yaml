@@ -1,0 +1,152 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Hikaya Kids — Serverless backend (Cognito, HTTP API, Lambda, DynamoDB, S3, Bedrock, Polly)
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: anthropic.claude-3-5-sonnet-20240620-v1:0
+    Description: Amazon Bedrock foundation model ID enabled in this region.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 60
+    MemorySize: 512
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref HikayaTable
+        BUCKET_NAME: !Ref StoryAssetsBucket
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+
+Resources:
+  HikayaTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  StoryAssetsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  ParentUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: hikaya-parents
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+
+  ParentUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref ParentUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  HikayaApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowHeaders: ["Authorization", "Content-Type"]
+        AllowMethods: ["GET", "POST", "OPTIONS"]
+      Auth:
+        Authorizers:
+          CognitoAuthorizer:
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${ParentUserPool}
+              audience:
+                - !Ref ParentUserPoolClient
+            IdentitySource: $request.header.Authorization
+        DefaultAuthorizer: CognitoAuthorizer
+
+  GenerateStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/generate_story/
+      Handler: app.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref HikayaTable
+        - S3WritePolicy:
+            BucketName: !Ref StoryAssetsBucket
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: "*"
+      Events:
+        GenerateStoryRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HikayaApi
+            Path: /stories/generate
+            Method: POST
+
+  GetStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/get_story/
+      Handler: app.lambda_handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref HikayaTable
+        - S3ReadPolicy:
+            BucketName: !Ref StoryAssetsBucket
+      Events:
+        GetStoryRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HikayaApi
+            Path: /stories/{storyId}
+            Method: GET
+
+Outputs:
+  ApiEndpoint:
+    Value: !Sub https://${HikayaApi}.execute-api.${AWS::Region}.amazonaws.com
+  UserPoolId:
+    Value: !Ref ParentUserPool
+  UserPoolClientId:
+    Value: !Ref ParentUserPoolClient
+  StoryAssetsBucketName:
+    Value: !Ref StoryAssetsBucket

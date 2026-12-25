@@ -1,0 +1,15 @@
+{
+  "@@locale": "de",
+  "appTitle": "Hikaya Kids",
+  "welcomeTitle": "Wähle eine Geschichte",
+  "parentZone": "Eltern",
+  "createStory": "Meine Geschichte erstellen",
+  "tashkeelLabel": "Taschkil",
+  "readAloud": "Vorlesen",
+  "nextPage": "Weiter",
+  "previousPage": "Zurück",
+  "tapWordHint": "Tippe auf ein markiertes Wort zum Hören und Übersetzen",
+  "tierSprout": "Spross (2–5)",
+  "tierExplorer": "Entdecker (6–9)",
+  "tierNavigator": "Navigator (10–14)"
+}
