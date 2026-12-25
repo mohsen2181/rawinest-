@@ -858,6 +858,19 @@ async function init() {
   $("closeWordModal").addEventListener("click", () => $("wordModal").classList.add("hidden"));
   $("openCreateBtn").addEventListener("click", openCreateModal);
   $("closeCreateModal").addEventListener("click", () => $("createModal").classList.add("hidden"));
+  $("cancelCreateBtn")?.addEventListener("click", () => $("createModal").classList.add("hidden"));
+
+  // Close any modal when clicking the backdrop or pressing Escape
+  document.querySelectorAll(".modal").forEach((m) => {
+    m.addEventListener("click", (e) => {
+      if (e.target === m) m.classList.add("hidden");
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal").forEach((m) => m.classList.add("hidden"));
+    }
+  });
 
   // Create modal visual topic cards
   document.querySelectorAll("#createTopicGrid .topic-card").forEach((card) => {
