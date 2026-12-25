@@ -456,9 +456,41 @@ function openLetterModal(item) {
 }
 
 function showView(viewId) {
-  ["homeView", "wordsPanel", "alphabetPanel", "readerView"].forEach((id) => {
+  ["homeView", "wordsPanel", "alphabetPanel", "kbPanel", "readerView"].forEach((id) => {
     $(id)?.classList.toggle("hidden", id !== viewId);
   });
+}
+
+let kbDataCache = null;
+
+async function loadKb() {
+  if (!kbDataCache) {
+    try {
+      const r = await fetch("/api/kb");
+      if (r.ok) kbDataCache = await r.json();
+    } catch {
+      kbDataCache = { faq: [] };
+    }
+  }
+  renderKbFaq();
+}
+
+function renderKbFaq() {
+  const list = $("kbFaqList");
+  if (!list || !kbDataCache) return;
+  const q = ($("kbSearchInput")?.value || "").trim().toLowerCase();
+  const items = (kbDataCache.faq || []).filter((it) =>
+    !q || `${it.category} ${it.q} ${it.a}`.toLowerCase().includes(q)
+  );
+  list.innerHTML = items.length
+    ? items.map((it) => `
+      <div class="kb-faq-card">
+        <span class="kb-faq-cat">${it.category || "Guide"}</span>
+        <h4>${it.q}</h4>
+        <p>${it.a}</p>
+      </div>
+    `).join("")
+    : `<div class="empty-state"><p>No matching guides found. Try asking RawiNest above!</p></div>`;
 }
 
 function applyLocale() {
@@ -879,6 +911,32 @@ async function init() {
     showView("alphabetPanel");
     setActiveNav("navAlphabet");
     renderAlphabet();
+  });
+  $("navKb")?.addEventListener("click", () => {
+    window.speechSynthesis?.cancel();
+    showView("kbPanel");
+    setActiveNav("navKb");
+    loadKb();
+  });
+  $("backFromKbBtn")?.addEventListener("click", () => $("navHome").click());
+  $("kbSearchInput")?.addEventListener("input", renderKbFaq);
+  $("kbAskBtn")?.addEventListener("click", async () => {
+    const q = ($("kbQuestionInput")?.value || "").trim();
+    const box = $("kbAnswerBox");
+    if (!q || !box) return;
+    box.classList.remove("hidden");
+    box.textContent = "✨ Searching RawiNest Knowledge Base...";
+    try {
+      const r = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, language: state.lang }),
+      });
+      const d = await r.json();
+      box.textContent = r.ok ? d.answer : (d.error || "Could not answer right now.");
+    } catch {
+      box.textContent = "Network error. Please try again.";
+    }
   });
   $("backFromAlphaBtn")?.addEventListener("click", () => $("navHome").click());
   $("closeLetterModal")?.addEventListener("click", () => $("letterModal").classList.add("hidden"));

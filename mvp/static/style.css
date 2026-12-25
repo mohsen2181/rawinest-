@@ -958,6 +958,48 @@ select, input[type="text"], input[type="password"] {
 .lm-word { font-size: 1.9rem; font-weight: 800; }
 .lm-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 
+/* ---------- KNOWLEDGE BASE ---------- */
+#kbPanel { max-width: 820px; }
+.kb-ask-card {
+  background: linear-gradient(125deg, #e7f6f4, #f5fbfa);
+  border: 1px solid #cbe9e5;
+  border-radius: 22px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.kb-ask-card h3 { margin: 0 0 4px; }
+.kb-ask-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.kb-ask-row input { flex: 1; min-width: 220px; border-radius: 999px; padding: 10px 16px; }
+.kb-answer {
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid #cbe9e5;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.kb-faq-list { display: grid; gap: 12px; }
+.kb-faq-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+.kb-faq-cat {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-dark);
+  background: #e6f6f4;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.kb-faq-card h4 { margin: 0 0 4px; font-size: 1.02rem; }
+.kb-faq-card p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+
 .hidden { display: none !important; }
 
 /* ---------- RESPONSIVE MOBILE ---------- */

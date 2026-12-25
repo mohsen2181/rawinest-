@@ -1,0 +1,38 @@
+[
+  {
+    "id": "what-is-rawinest",
+    "category": "Getting Started",
+    "q": "What is RawiNest?",
+    "a": "RawiNest is a calm, ad-free Arabic storytelling and vocabulary-learning companion for children aged 2 to 14, combining personalized stories, neural Arabic narration (Hala & Zayd), Family Cast multi-voice mode, interactive tashkeel, and translations in English, French, German, and Spanish."
+  },
+  {
+    "id": "tashkeel-guide",
+    "category": "Learning Tips",
+    "q": "When should I turn tashkeel (vowel marks) ON or OFF?",
+    "a": "Keep tashkeel ON for Sprout (2–5) and Explorer (6–9) so children hear and see exact short vowels. For Navigator (10–14), encourage trying a story with tashkeel OFF first, then toggling it ON to double-check tricky words."
+  },
+  {
+    "id": "family-cast",
+    "category": "Audio & Voices",
+    "q": "How does Family Cast multi-voice mode work?",
+    "a": "In Create Your Story, choose Family Cast and pick any combination of Grandpa, Grandma, Dad, Mom, and Child. Each character gets their own dialogue bubble and distinct voice/pacing using Amazon Polly (Zayd, Hala, and Zeina)."
+  },
+  {
+    "id": "arabic-letters",
+    "category": "Sprout (2–5)",
+    "q": "How can my 2–5 year old start learning Arabic letters?",
+    "a": "Open the colorful Arabic Letters (حُرُوفِي المُلَوَّنَة) section in the sidebar. Tap any of the 28 letters to hear its name and an example word with neural Arabic narration, see translations in EN/FR/DE/ES, and track progress with stars."
+  },
+  {
+    "id": "privacy-safety",
+    "category": "Privacy & Safety",
+    "q": "Are stories private and child-safe?",
+    "a": "Yes. RawiNest has zero ads, uses Amazon Bedrock Guardrails (HIGH content filters) on every story, and isolates generated AI stories per family using a private owner ID so families never see each other's personalized stories."
+  },
+  {
+    "id": "daily-habit",
+    "category": "Learning Tips",
+    "q": "How long should my child use RawiNest each day?",
+    "a": "Just 10 minutes a day builds a lasting Arabic habit: read 1 short story with audio, tap 3 new vocabulary words to save them into My Words, and review flashcards together before bedtime."
+  }
+]

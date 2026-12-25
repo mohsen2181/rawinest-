@@ -37,6 +37,9 @@
         <button id="navCreate" class="nav-item" type="button">
           <span class="nav-ico">✨</span><span>Create Story</span>
         </button>
+        <button id="navKb" class="nav-item" type="button">
+          <span class="nav-ico">📚</span><span>Knowledge Base</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -188,6 +191,30 @@
           <div id="libraryMeta" class="library-meta">0 stories available · 0 completed</div>
           <div id="storyGrid" class="story-grid"></div>
         </section>
+      </main>
+
+      <!-- KNOWLEDGE BASE / HELP VIEW -->
+      <main id="kbPanel" class="hidden">
+        <div class="section-head">
+          <div>
+            <h2>📚 RawiNest Knowledge Base</h2>
+            <p class="hint" style="margin:2px 0 0">Arabic learning guides, tashkeel rules, topic facts &amp; grounded Q&amp;A helper</p>
+          </div>
+          <button id="backFromKbBtn" class="ghost-btn" type="button">← Home</button>
+        </div>
+
+        <div class="kb-ask-card">
+          <h3>✨ Ask RawiNest</h3>
+          <p class="hint" style="margin:0 0 10px">Ask anything about Arabic learning, tashkeel, reading levels, or Family Cast voices.</p>
+          <div class="kb-ask-row">
+            <input id="kbQuestionInput" type="text" placeholder="e.g. When should I turn tashkeel OFF?" />
+            <button id="kbAskBtn" class="primary-btn" type="button">Ask</button>
+          </div>
+          <div id="kbAnswerBox" class="kb-answer hidden"></div>
+        </div>
+
+        <input id="kbSearchInput" class="search-input" type="search" placeholder="🔍 Search guides & FAQs..." style="width:100%;margin-bottom:14px" />
+        <div id="kbFaqList" class="kb-faq-list"></div>
       </main>
 
       <!-- ARABIC ALPHABET VIEW (SPROUT 2–5) -->

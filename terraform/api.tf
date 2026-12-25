@@ -146,9 +146,9 @@ resource "aws_lambda_function" "api" {
       TABLE_NAME          = aws_dynamodb_table.stories.name
       WAITLIST_TABLE_NAME = aws_dynamodb_table.waitlist.name
       BUCKET_NAME         = aws_s3_bucket.site.bucket
-      BEDROCK_MODEL_ID  = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
-      GUARDRAIL_ID      = aws_bedrock_guardrail.child_safe.guardrail_id
-      GUARDRAIL_VERSION = aws_bedrock_guardrail_version.child_safe.version
+      BEDROCK_MODEL_ID    = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+      GUARDRAIL_ID        = aws_bedrock_guardrail.child_safe.guardrail_id
+      GUARDRAIL_VERSION   = aws_bedrock_guardrail_version.child_safe.version
     }
   }
 }
@@ -192,6 +192,18 @@ resource "aws_apigatewayv2_route" "tts" {
 resource "aws_apigatewayv2_route" "waitlist" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "POST /api/waitlist"
+  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+}
+
+resource "aws_apigatewayv2_route" "kb" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "GET /api/kb"
+  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+}
+
+resource "aws_apigatewayv2_route" "ask" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "POST /api/ask"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
 }
 

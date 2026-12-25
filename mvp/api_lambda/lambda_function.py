@@ -83,6 +83,76 @@ def _list_stories(owner_id: str = "") -> list:
     return generated + _load_seed_stories()
 
 
+_KB_CACHE: dict = {}
+
+
+def _load_kb_doc(name: str, default):
+    if name in _KB_CACHE:
+        return _KB_CACHE[name]
+    try:
+        obj = s3.get_object(Bucket=BUCKET_NAME, Key=f"kb/{name}")
+        data = json.loads(obj["Body"].read().decode("utf-8"))
+        _KB_CACHE[name] = data
+        return data
+    except Exception:
+        return default
+
+
+def _build_kb_context(age_tier: str, topic: str) -> str:
+    rules_doc = _load_kb_doc("tashkeel_rules.json", {})
+    vocab_doc = _load_kb_doc("vocabulary_by_tier.json", {})
+    facts_doc = _load_kb_doc("topic_facts.json", {})
+
+    parts = []
+    rules = rules_doc.get("rules", [])
+    if rules:
+        parts.append("Arabic grammar & tashkeel rules to follow:\n- " + "\n- ".join(rules))
+    vocab = vocab_doc.get(age_tier, [])
+    if vocab:
+        parts.append(f"Suggested target Arabic vocabulary for {age_tier}: " + ", ".join(vocab[:6]))
+    fact = facts_doc.get(topic)
+    if fact:
+        parts.append(f"Accurate fact to weave naturally into the '{topic}' story: {fact}")
+    return "\n\n".join(parts)
+
+
+def _answer_from_kb(question: str, lang: str = "en") -> dict:
+    q = (question or "").strip()[:400]
+    if not q:
+        return {"error": "Please enter a question."}
+
+    faq = _load_kb_doc("parent_faq.json", [])
+    facts = _load_kb_doc("topic_facts.json", {})
+    rules = _load_kb_doc("tashkeel_rules.json", {})
+    kb_blob = json.dumps({"faq": faq, "topic_facts": facts, "tashkeel_rules": rules}, ensure_ascii=False)
+
+    system = [
+        {
+            "text": (
+                f"You are the friendly RawiNest Learning Helper. Reply concisely and warmly in language code '{lang}'. "
+                "Ground your answer primarily in the RawiNest Knowledge Base below. "
+                "Keep answers practical, encouraging, and strictly child-safe (max 3-4 sentences)."
+            )
+        }
+    ]
+    user_msg = f"Knowledge Base:\n{kb_blob}\n\nQuestion: {q}"
+
+    kwargs = {
+        "modelId": BEDROCK_MODEL_ID,
+        "system": system,
+        "messages": [{"role": "user", "content": [{"text": user_msg}]}],
+        "inferenceConfig": {"maxTokens": 500, "temperature": 0.3},
+    }
+    if GUARDRAIL_ID:
+        kwargs["guardrailConfig"] = {
+            "guardrailIdentifier": GUARDRAIL_ID,
+            "guardrailVersion": GUARDRAIL_VERSION,
+        }
+    resp = bedrock.converse(**kwargs)
+    answer = resp["output"]["message"]["content"][0]["text"].strip()
+    return {"question": q, "answer": answer, "language": lang, "grounded": True}
+
+
 COMMON_TASHKEEL_FIXES = {
     "يَقْرِرُ": "يُقَرِّرُ",
     "يَقَرِّرُ": "يُقَرِّرُ",
@@ -272,8 +342,12 @@ def _generate_story(
         }
     ]
 
+    kb_context = _build_kb_context(age_tier, topic)
+    kb_block = f"\n\nKnowledge Base Grounding:\n{kb_context}\n" if kb_context else ""
+
     user_prompt = (
         f"Create a story starring '{name}' for age tier '{age_tier}' ({tier_rule}) about '{topic}'. "
+        f"{kb_block}"
         "Include 1 interactive choice inside scene 2. "
         "Output ONLY JSON with this exact schema:\n"
         '{"title_ar_tashkeel":"...","title_ar_plain":"...","emoji":"single emoji",'
@@ -455,6 +529,27 @@ def lambda_handler(event, _context):
                 body.get("voice", "Hala"),
                 body.get("character", ""),
             )
+            if "error" in result:
+                return _response(400, result)
+            return _response(200, result)
+        except Exception as exc:
+            return _response(500, {"error": str(exc)})
+
+    if method == "GET" and path.endswith("/api/kb"):
+        return _response(
+            200,
+            {
+                "faq": _load_kb_doc("parent_faq.json", []),
+                "topic_facts": _load_kb_doc("topic_facts.json", {}),
+                "vocabulary_by_tier": _load_kb_doc("vocabulary_by_tier.json", {}),
+                "tashkeel_rules": _load_kb_doc("tashkeel_rules.json", {}),
+            },
+        )
+
+    if method == "POST" and path.endswith("/api/ask"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            result = _answer_from_kb(body.get("question", ""), body.get("language", "en"))
             if "error" in result:
                 return _response(400, result)
             return _response(200, result)
