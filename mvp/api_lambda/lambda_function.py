@@ -121,6 +121,114 @@ def _sanitize_story_tashkeel(story: dict) -> dict:
     return story
 
 
+def _proofread_tashkeel_pass2(story: dict) -> dict:
+    """
+    Fast second-pass Arabic linguist review (temperature=0.0).
+    Corrects tashkeel (especially Form II/III/IV verbs, shadda, hamza, and case endings).
+    Fails open safely to the original story so generation never breaks.
+    """
+    fields = {
+        "title_ar_tashkeel": story.get("title_ar_tashkeel", ""),
+        "scenes": [
+            {
+                "scene_number": sc.get("scene_number"),
+                "text_ar_tashkeel": sc.get("text_ar_tashkeel", ""),
+                "dialogue": [
+                    {"text_ar_tashkeel": ln.get("text_ar_tashkeel", "")}
+                    for ln in sc.get("dialogue", [])
+                ],
+                "glossary": [g.get("word_ar", "") for g in sc.get("glossary", [])],
+                "choices": [
+                    {
+                        "label_ar": ch.get("label_ar", ""),
+                        "outcome_ar": ch.get("outcome_ar", ""),
+                    }
+                    for ch in sc.get("choices", [])
+                ],
+            }
+            for sc in story.get("scenes", [])
+        ],
+        "questions": [
+            {
+                "question_ar": q.get("question_ar", ""),
+                "options_ar": q.get("options_ar", []),
+            }
+            for q in story.get("questions", [])
+        ],
+    }
+
+    system = [
+        {
+            "text": (
+                "You are a senior Classical Arabic (Fusha) linguist, nahw/sarf teacher, and children's book proofreader. "
+                "Check and fix ONLY Arabic diacritics (tashkeel), shadda placement, hamza, and grammar case endings. "
+                "Pay special attention to:\n"
+                "- Form II/III/IV present-tense verbs take damma on the prefix (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُعَلِّمُ, يُسَاعِدُ, يُشَارِكُ)\n"
+                "- Subjunctive after أَنْ / لِـ (e.g. أَنْ يَكْتُبَ, لِيُشَارِكَهَا)\n"
+                "- Genitive (kasra) after prepositions (فِي, إِلَى, عَلَى, مِنْ, عَنْ, مَعَ)\n"
+                "- Do NOT change the story meaning, word count, or array lengths.\n"
+                "Return ONLY valid raw JSON matching the exact input structure, with no markdown or commentary."
+            )
+        }
+    ]
+
+    try:
+        kwargs = {
+            "modelId": BEDROCK_MODEL_ID,
+            "system": system,
+            "messages": [{"role": "user", "content": [{"text": json.dumps(fields, ensure_ascii=False)}]}],
+            "inferenceConfig": {"maxTokens": 3000, "temperature": 0.0},
+        }
+        if GUARDRAIL_ID:
+            kwargs["guardrailConfig"] = {
+                "guardrailIdentifier": GUARDRAIL_ID,
+                "guardrailVersion": GUARDRAIL_VERSION,
+            }
+        resp = bedrock.converse(**kwargs)
+        corrected = _extract_json(resp["output"]["message"]["content"][0]["text"])
+
+        if isinstance(corrected.get("title_ar_tashkeel"), str):
+            story["title_ar_tashkeel"] = corrected["title_ar_tashkeel"]
+
+        c_scenes = corrected.get("scenes", [])
+        for i, sc in enumerate(story.get("scenes", [])):
+            if i >= len(c_scenes):
+                break
+            cs = c_scenes[i]
+            if isinstance(cs.get("text_ar_tashkeel"), str):
+                sc["text_ar_tashkeel"] = cs["text_ar_tashkeel"]
+            c_dlg = cs.get("dialogue", [])
+            for j, ln in enumerate(sc.get("dialogue", [])):
+                if j < len(c_dlg) and isinstance(c_dlg[j].get("text_ar_tashkeel"), str):
+                    ln["text_ar_tashkeel"] = c_dlg[j]["text_ar_tashkeel"]
+            c_gl = cs.get("glossary", [])
+            for j, g in enumerate(sc.get("glossary", [])):
+                if j < len(c_gl) and isinstance(c_gl[j], str):
+                    g["word_ar"] = c_gl[j]
+            c_ch = cs.get("choices", [])
+            for j, ch in enumerate(sc.get("choices", [])):
+                if j < len(c_ch):
+                    if isinstance(c_ch[j].get("label_ar"), str):
+                        ch["label_ar"] = c_ch[j]["label_ar"]
+                    if isinstance(c_ch[j].get("outcome_ar"), str):
+                        ch["outcome_ar"] = c_ch[j]["outcome_ar"]
+
+        c_qs = corrected.get("questions", [])
+        for i, q in enumerate(story.get("questions", [])):
+            if i >= len(c_qs):
+                break
+            cq = c_qs[i]
+            if isinstance(cq.get("question_ar"), str):
+                q["question_ar"] = cq["question_ar"]
+            if isinstance(cq.get("options_ar"), list) and len(cq["options_ar"]) == len(q.get("options_ar", [])):
+                q["options_ar"] = cq["options_ar"]
+
+        story["proofread"] = True
+    except Exception:
+        story["proofread"] = False
+    return story
+
+
 def _generate_story(
     child_name: str,
     age_tier: str,
@@ -193,7 +301,9 @@ def _generate_story(
 
     resp = bedrock.converse(**converse_kwargs)
     raw_text = resp["output"]["message"]["content"][0]["text"]
-    story = _sanitize_story_tashkeel(_extract_json(raw_text))
+    story = _extract_json(raw_text)
+    story = _proofread_tashkeel_pass2(story)
+    story = _sanitize_story_tashkeel(story)
     story_id = f"ai-{uuid.uuid4().hex[:8]}"
     story["story_id"] = story_id
     story["source"] = "bedrock"
