@@ -297,10 +297,83 @@ function openWordPopup(word) {
   speakArabic(word.word_ar);
 }
 
+async function loadStoriesWithFallback() {
+  try {
+    const res = await fetch("/api/stories");
+    if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
+      return await res.json();
+    }
+  } catch {
+    // Fall back to static stories.json when hosted on S3/CloudFront
+  }
+  const res = await fetch("./stories.json");
+  return await res.json();
+}
+
+function buildClientFallbackStory(childName, ageTier, topic) {
+  const name = (childName || "سَامِي").trim();
+  const map = {
+    space: { ar: "الفَضَاء", en: "Space", fr: "l'espace", de: "den Weltraum", es: "el espacio", emoji: "🚀" },
+    animals: { ar: "الحَيَوَانَات", en: "Animals", fr: "les animaux", de: "Tiere", es: "los animales", emoji: "🦁" },
+    football: { ar: "كُرَة القَدَم", en: "Football", fr: "le football", de: "Fußball", es: "el fútbol", emoji: "⚽" },
+    science: { ar: "العُلُوم", en: "Science", fr: "la science", de: "Wissenschaft", es: "la ciencia", emoji: "🔬" },
+  };
+  const t = map[topic] || map.space;
+  return {
+    story_id: `local-${Date.now()}`,
+    age_tier: ageTier,
+    topic,
+    emoji: t.emoji,
+    source: "static-preview",
+    title_ar_tashkeel: `مُغَامَرَةُ ${name} فِي ${t.ar}`,
+    title_ar_plain: `مغامرة ${name} في ${t.ar}`,
+    title_translations: {
+      en: `${name}'s Adventure in ${t.en}`,
+      fr: `L'aventure de ${name} dans ${t.fr}`,
+      de: `${name}s Abenteuer: ${t.de}`,
+      es: `La aventura de ${name} en ${t.es}`,
+    },
+    scenes: [
+      {
+        scene_number: 1,
+        emoji: t.emoji,
+        text_ar_tashkeel: `فِي صَبَاحٍ جَمِيلٍ، بَدَأَ ${name} رِحْلَةً جَدِيدَةً لِاسْتِكْشَافِ ${t.ar}.`,
+        text_ar_plain: `في صباح جميل، بدأ ${name} رحلة جديدة لاستكشاف ${t.ar}.`,
+        glossary: [
+          { word_ar: "صَبَاحٍ", translations: { en: "morning", fr: "matin", de: "Morgen", es: "mañana" } },
+          { word_ar: "رِحْلَةً", translations: { en: "journey", fr: "voyage", de: "Reise", es: "viaje" } },
+        ],
+      },
+      {
+        scene_number: 2,
+        emoji: "✨",
+        text_ar_tashkeel: `تَعَلَّمَ ${name} كَلِمَاتٍ عَرَبِيَّةً جَدِيدَةً وَكَانَ فَرِحًا جِدًّا!`,
+        text_ar_plain: `تعلم ${name} كلمات عربية جديدة وكان فرحا جدا!`,
+        glossary: [
+          { word_ar: "كَلِمَاتٍ", translations: { en: "words", fr: "mots", de: "Wörter", es: "palabras" } },
+          { word_ar: "فَرِحًا", translations: { en: "happy", fr: "heureux", de: "glücklich", es: "feliz" } },
+        ],
+      },
+    ],
+    questions: [
+      {
+        question_ar: `كَيْفَ كَانَ شُعُورُ ${name}؟`,
+        question_translations: {
+          en: `How did ${name} feel?`,
+          fr: `Comment ${name} se sentait-il ?`,
+          de: `Wie fühlte sich ${name}?`,
+          es: `¿Cómo se sintió ${name}?`,
+        },
+        options_ar: ["فَرِحًا جِدًّا", "حَزِينًا", "غَاضِبًا"],
+        correct_index: 0,
+      },
+    ],
+  };
+}
+
 async function init() {
   saveProgress();
-  const res = await fetch("/api/stories");
-  state.stories = await res.json();
+  state.stories = await loadStoriesWithFallback();
   renderLibrary();
   renderFlashcards();
 
@@ -412,19 +485,31 @@ async function init() {
 
   $("generateStoryBtn").addEventListener("click", async () => {
     const btn = $("generateStoryBtn");
+    const heroName = $("heroNameInput").value;
+    const topic = $("topicSelect").value;
     btn.textContent = "Creating...";
     btn.disabled = true;
     try {
-      const resp = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          child_name: $("heroNameInput").value,
-          age_tier: state.tier,
-          topic: $("topicSelect").value,
-        }),
-      });
-      const story = await resp.json();
+      let story;
+      try {
+        const resp = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            child_name: heroName,
+            age_tier: state.tier,
+            topic,
+          }),
+        });
+        if (resp.ok && (resp.headers.get("content-type") || "").includes("json")) {
+          story = await resp.json();
+        }
+      } catch {
+        // Static hosting fallback
+      }
+      if (!story) {
+        story = buildClientFallbackStory(heroName, state.tier, topic);
+      }
       state.stories.unshift(story);
       $("createModal").classList.add("hidden");
       openStory(story);
