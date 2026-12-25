@@ -429,27 +429,156 @@ function getLearnedLetters() {
   try { return JSON.parse(localStorage.getItem("rawinest_letters") || "[]"); } catch { return []; }
 }
 
+let selectedLetterIdx = 0;
+
+function drawTraceGuide(item) {
+  const canvas = $("traceCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.font = "800 120px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(20, 160, 152, 0.14)";
+  ctx.fillText(item.ch, canvas.width / 2, canvas.height / 2 + 8);
+  ctx.restore();
+}
+
+function initTraceCanvas() {
+  const canvas = $("traceCanvas");
+  if (!canvas || canvas.dataset.bound) return;
+  canvas.dataset.bound = "1";
+  const ctx = canvas.getContext("2d");
+  let drawing = false;
+
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return {
+      x: (p.clientX - r.left) * (canvas.width / r.width),
+      y: (p.clientY - r.top) * (canvas.height / r.height),
+    };
+  };
+
+  const start = (e) => {
+    drawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+  const move = (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.strokeStyle = ARABIC_ALPHABET[selectedLetterIdx]?.color || "#14a098";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  };
+  const end = () => { drawing = false; };
+
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", move, { passive: false });
+  window.addEventListener("touchend", end);
+
+  $("adClearTraceBtn")?.addEventListener("click", () => {
+    drawTraceGuide(ARABIC_ALPHABET[selectedLetterIdx]);
+  });
+}
+
+function updateDiscoveryPanel(item, autoSpeak = false) {
+  const learned = getLearnedLetters();
+  const isLearned = learned.includes(item.ch);
+  $("adGlyph").textContent = item.ch;
+  $("adGlyph").style.color = item.color;
+  $("adName").textContent = `${item.name} · ${item.latin}`;
+  $("adStatePill").textContent = isLearned ? "✅ Mastered!" : "Letter discovery";
+  $("adWordAr").textContent = item.word;
+  $("adEmoji").textContent = item.emoji;
+  $("adTranslations").innerHTML = ["en", "fr", "de", "es"]
+    .map((c) => `<div class="tr-pill"><strong>${c.toUpperCase()}</strong>: ${item.tr[c]}</div>`)
+    .join("");
+  $("adMarkBtn").textContent = isLearned ? "✅ Learned!" : "✅ Mark as Learned";
+
+  $("adListenBtn").onclick = () => speakArabic(item.name);
+  $("adListenWordBtn").onclick = () => speakArabic(item.word);
+  $("adTraceToggleBtn").onclick = () => {
+    const wrap = $("adTraceWrap");
+    wrap.classList.toggle("hidden");
+    if (!wrap.classList.contains("hidden")) {
+      initTraceCanvas();
+      drawTraceGuide(item);
+    }
+  };
+  $("adMarkBtn").onclick = () => {
+    const arr = getLearnedLetters();
+    if (!arr.includes(item.ch)) {
+      arr.push(item.ch);
+      localStorage.setItem("rawinest_letters", JSON.stringify(arr));
+      saveProgress();
+    }
+    renderAlphabet();
+  };
+
+  if (!$("adTraceWrap")?.classList.contains("hidden")) {
+    drawTraceGuide(item);
+  }
+  if (autoSpeak) speakArabic(`${item.name}، ${item.word}`);
+}
+
 function renderAlphabet() {
   const grid = $("alphabetGrid");
   if (!grid) return;
   const learned = getLearnedLetters();
+  const pct = Math.round((learned.length / 28) * 100);
   if ($("alphaLearnedCount")) $("alphaLearnedCount").textContent = learned.length;
-  grid.innerHTML = "";
+  if ($("alphaJourneyFill")) $("alphaJourneyFill").style.width = `${pct}%`;
 
-  ARABIC_ALPHABET.forEach((item) => {
+  const achievePill = $("alphaAchievePill");
+  const achieveHint = $("alphaAchieveHint");
+  if (achievePill && achieveHint) {
+    if (learned.length >= 28) {
+      achievePill.textContent = "🏆 Alphabet Master!";
+      achieveHint.textContent = "Amazing! You learned all 28 Arabic letters!";
+    } else if (learned.length >= 14) {
+      achievePill.textContent = "🌟 Halfway Hero";
+      achieveHint.textContent = "Halfway there! Keep going!";
+    } else if (learned.length >= 7) {
+      achievePill.textContent = "🚀 Rising Reader";
+      achieveHint.textContent = "7+ letters learned — wonderful progress!";
+    } else {
+      achievePill.textContent = "First steps";
+      achieveHint.textContent = "Keep discovering new letters!";
+    }
+  }
+
+  grid.innerHTML = "";
+  ARABIC_ALPHABET.forEach((item, idx) => {
     const isLearned = learned.includes(item.ch);
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "alpha-tile" + (isLearned ? " learned" : "");
+    btn.className = "alpha-tile" + (isLearned ? " learned" : "") + (idx === selectedLetterIdx ? " selected" : "");
     btn.style.background = item.color;
     btn.innerHTML = `
       ${isLearned ? '<span class="at-check">✅</span>' : ''}
       <span class="at-char">${item.ch}</span>
       <span class="at-sub">${item.emoji} ${item.latin}</span>
     `;
-    btn.addEventListener("click", () => openLetterModal(item));
+    btn.addEventListener("click", () => {
+      selectedLetterIdx = idx;
+      grid.querySelectorAll(".alpha-tile").forEach((t, i) => t.classList.toggle("selected", i === idx));
+      updateDiscoveryPanel(item, true);
+    });
     grid.appendChild(btn);
   });
+
+  updateDiscoveryPanel(ARABIC_ALPHABET[selectedLetterIdx] || ARABIC_ALPHABET[0], false);
 }
 
 function openLetterModal(item) {

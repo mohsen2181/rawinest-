@@ -221,17 +221,73 @@
       <main id="alphabetPanel" class="hidden">
         <div class="section-head">
           <div>
-            <h2>🎨 Arabic Letters (2–5) · <span dir="rtl">حُرُوفِي المُلَوَّنَة</span></h2>
-            <p class="hint" style="margin:2px 0 0">Tap any colorful letter to hear it, see an example word &amp; collect stars!</p>
+            <h2>🌈 Let's Learn Arabic! · <span dir="rtl">حُرُوفِي المُلَوَّنَة</span></h2>
+            <p class="hint" style="margin:2px 0 0">Tap a letter to discover its sound, example word, and trace it!</p>
           </div>
-          <button id="backFromAlphaBtn" class="ghost-btn" type="button">← Home</button>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="create-tier-pill">Sprout · 2–5</span>
+            <button id="backFromAlphaBtn" class="ghost-btn" type="button">← Home</button>
+          </div>
         </div>
 
-        <div class="alpha-stats">
-          <span>🌟 <strong id="alphaLearnedCount">0</strong> / 28 letters learned</span>
+        <div class="alpha-journey">
+          <div class="p-row">
+            <strong>Your learning journey</strong>
+            <span><strong id="alphaLearnedCount">0</strong> / 28 letters</span>
+          </div>
+          <div class="progress-track">
+            <div id="alphaJourneyFill" class="progress-fill" style="width:0%"></div>
+          </div>
         </div>
 
-        <div id="alphabetGrid" class="alphabet-grid" dir="rtl"></div>
+        <div class="alpha-split">
+          <!-- LEFT: 28-LETTER GRID -->
+          <div class="alpha-left">
+            <div class="alpha-subhead">
+              <strong>Explore the letters</strong>
+              <span class="hint">Tap any letter to discover it</span>
+            </div>
+            <div id="alphabetGrid" class="alphabet-grid" dir="rtl"></div>
+          </div>
+
+          <!-- RIGHT: STICKY DISCOVERY PANEL -->
+          <aside id="alphaDiscover" class="alpha-discover">
+            <div class="ad-top-label">Let's discover!</div>
+            <div id="adGlyph" class="ad-glyph" dir="rtl">أ</div>
+            <div id="adName" class="ad-name">أَلِف · Alif</div>
+            <span id="adStatePill" class="ad-pill">Letter discovery</span>
+
+            <div class="ad-word-box">
+              <div class="ad-word-label">Example word</div>
+              <div id="adWordAr" class="ar-text ad-word-ar" dir="rtl">أَسَدٌ</div>
+              <div id="adEmoji" class="ad-emoji">🦁</div>
+              <div id="adTranslations" class="translation-grid"></div>
+            </div>
+
+            <div class="ad-actions">
+              <button id="adListenBtn" class="primary-btn ad-btn" type="button">🔊 Listen</button>
+              <button id="adListenWordBtn" class="ghost-btn ad-btn" type="button">🔊 Word</button>
+              <button id="adTraceToggleBtn" class="ghost-btn ad-btn" type="button">✏️ Trace the letter</button>
+              <button id="adMarkBtn" class="primary-btn ad-btn ad-mark" type="button">✅ Mark as Learned</button>
+            </div>
+
+            <div id="adTraceWrap" class="ad-trace-wrap hidden">
+              <div class="ad-trace-head">
+                <span>Trace with mouse or finger:</span>
+                <button id="adClearTraceBtn" class="link-btn" type="button">Clear</button>
+              </div>
+              <canvas id="traceCanvas" width="260" height="170"></canvas>
+            </div>
+          </aside>
+        </div>
+
+        <div class="alpha-achieve-bar">
+          <div>
+            <strong>⭐ Little learner achievements</strong>
+            <div class="hint" id="alphaAchieveHint">Keep discovering new letters!</div>
+          </div>
+          <span class="create-tier-pill" id="alphaAchievePill">First steps</span>
+        </div>
       </main>
 
       <!-- FLASHCARDS VIEW -->
