@@ -118,6 +118,10 @@ function storyCoverUrl(story) {
     space: "/images/explorer-star-sami.svg",
     football: "/images/topic-football.svg",
     science: "/images/topic-science.svg",
+    ocean: "/images/explorer-star-sami.svg",
+    heritage: "/images/navigator-library-secret.svg",
+    cooking: "/images/sprout-little-cat.svg",
+    nature: "/images/topic-animals.svg",
   };
   return byTopic[story.topic] || "/images/explorer-star-sami.svg";
 }
