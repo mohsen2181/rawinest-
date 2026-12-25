@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Football Adventure">
+  <defs>
+    <linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4FC3F7"/>
+      <stop offset="100%" stop-color="#E1F5FE"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#fSky)"/>
+  <circle cx="140" cy="90" r="46" fill="#FFF176"/>
+  <rect y="290" width="800" height="190" fill="#43A047"/>
+  <rect y="335" width="800" height="48" fill="#4CAF50"/>
+  <rect y="425" width="800" height="55" fill="#4CAF50"/>
+  <!-- Goal net -->
+  <rect x="220" y="160" width="360" height="150" rx="8" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+  <g stroke="#FFFFFF" stroke-width="2" opacity="0.55">
+    <line x1="280" y1="160" x2="280" y2="310"/><line x1="340" y1="160" x2="340" y2="310"/>
+    <line x1="400" y1="160" x2="400" y2="310"/><line x1="460" y1="160" x2="460" y2="310"/>
+    <line x1="520" y1="160" x2="520" y2="310"/>
+    <line x1="220" y1="210" x2="580" y2="210"/><line x1="220" y1="260" x2="580" y2="260"/>
+  </g>
+  <!-- Big shining soccer ball -->
+  <g transform="translate(400,360)">
+    <ellipse cx="0" cy="58" rx="60" ry="14" fill="#1B5E20" opacity="0.3"/>
+    <circle r="58" fill="#FFFFFF" stroke="#263238" stroke-width="4"/>
+    <polygon points="0,-24 22,-7 14,18 -14,18 -22,-7" fill="#263238"/>
+    <line x1="0" y1="-24" x2="0" y2="-56" stroke="#263238" stroke-width="4"/>
+    <line x1="22" y1="-7" x2="54" y2="-18" stroke="#263238" stroke-width="4"/>
+    <line x1="-22" y1="-7" x2="-54" y2="-18" stroke="#263238" stroke-width="4"/>
+  </g>
+  <text x="595" y="130" font-size="38" fill="#FFD54F">✦</text>
+  <text x="165" y="210" font-size="28" fill="#FFD54F">✦</text>
+</svg>

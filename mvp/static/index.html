@@ -160,12 +160,25 @@
           <div class="section-head">
             <h2 id="libraryHeading">Pick a Story</h2>
             <div class="tiers">
-              <button class="tier-btn" data-tier="all" type="button">All</button>
+              <button class="tier-btn active" data-tier="all" type="button">All Ages</button>
               <button class="tier-btn" data-tier="sprout" type="button">🌱 2–5</button>
-              <button class="tier-btn active" data-tier="explorer" type="button">🧭 6–9</button>
+              <button class="tier-btn" data-tier="explorer" type="button">🧭 6–9</button>
               <button class="tier-btn" data-tier="navigator" type="button">🚀 10–14</button>
             </div>
           </div>
+
+          <div class="library-toolbar">
+            <input id="storySearchInput" class="search-input" type="search" placeholder="🔍 Search stories..." />
+            <div class="topic-pills">
+              <button class="topic-pill active" data-topic="all" type="button">All</button>
+              <button class="topic-pill" data-topic="animals" type="button">🦁 Animals</button>
+              <button class="topic-pill" data-topic="space" type="button">🚀 Space</button>
+              <button class="topic-pill" data-topic="science" type="button">🔬 Science</button>
+              <button class="topic-pill" data-topic="football" type="button">⚽ Football</button>
+            </div>
+          </div>
+
+          <div id="libraryMeta" class="library-meta">0 stories available · 0 completed</div>
           <div id="storyGrid" class="story-grid"></div>
         </section>
       </main>

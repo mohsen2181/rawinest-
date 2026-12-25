@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Science Discovery">
+  <defs>
+    <linearGradient id="sBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E0F7FA"/>
+      <stop offset="100%" stop-color="#EDE7F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#sBg)"/>
+  <rect y="360" width="800" height="120" fill="#B0BEC5"/>
+  <!-- Atom rings -->
+  <g transform="translate(400,150)" fill="none" stroke="#5E35B1" stroke-width="5" opacity="0.7">
+    <ellipse rx="115" ry="38" transform="rotate(25)"/>
+    <ellipse rx="115" ry="38" transform="rotate(-25)"/>
+    <ellipse rx="115" ry="38" transform="rotate(90)"/>
+    <circle r="18" fill="#FF7043" stroke="none"/>
+  </g>
+  <!-- Flask 1 -->
+  <g transform="translate(260,295)">
+    <path d="M -18 -75 L 18 -75 L 18 -20 L 65 70 L -65 70 L -18 -20 Z" fill="#FFFFFF" stroke="#00838F" stroke-width="6"/>
+    <path d="M -42 28 L 42 28 L 58 65 L -58 65 Z" fill="#26C6DA" opacity="0.85"/>
+    <circle cx="-10" cy="-100" r="11" fill="#4DD0E1"/>
+    <circle cx="16" cy="-126" r="8" fill="#80DEEA"/>
+  </g>
+  <!-- Flask 2 -->
+  <g transform="translate(540,305)">
+    <path d="M -18 -65 L 18 -65 L 18 -15 L 58 60 L -58 60 L -18 -15 Z" fill="#FFFFFF" stroke="#6A1B9A" stroke-width="6"/>
+    <path d="M -36 22 L 36 22 L 52 55 L -52 55 Z" fill="#AB47BC" opacity="0.85"/>
+    <circle cx="8" cy="-95" r="10" fill="#CE93D8"/>
+  </g>
+  <text x="145" y="135" font-size="34" fill="#FFB300">✦</text>
+  <text x="645" y="155" font-size="30" fill="#26A69A">✦</text>
+</svg>

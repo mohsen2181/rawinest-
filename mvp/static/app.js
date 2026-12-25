@@ -95,7 +95,9 @@ function loadProgress() {
 
 const state = {
   stories: [],
-  tier: "explorer",
+  tier: "all",
+  topicFilter: "all",
+  searchQuery: "",
   lang: "en",
   activeStory: null,
   sceneIndex: 0,
@@ -105,6 +107,17 @@ const state = {
   flashFlipped: false,
   progress: loadProgress(),
 };
+
+function storyCoverUrl(story) {
+  if (story.cover_url) return story.cover_url;
+  const byTopic = {
+    animals: "/images/topic-animals.svg",
+    space: "/images/explorer-star-sami.svg",
+    football: "/images/topic-football.svg",
+    science: "/images/topic-science.svg",
+  };
+  return byTopic[story.topic] || "/images/explorer-star-sami.svg";
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -135,27 +148,50 @@ function updateContinueCard() {
 
   let story = null;
   let sceneIdx = 0;
+  let hasStarted = false;
+
   if (state.progress.lastRead) {
-    story = state.stories.find((s) => s.story_id === state.progress.lastRead.storyId) || null;
-    sceneIdx = state.progress.lastRead.sceneIndex || 0;
+    const matched = state.stories.find((s) => s.story_id === state.progress.lastRead.storyId);
+    if (matched) {
+      story = matched;
+      sceneIdx = state.progress.lastRead.sceneIndex || 0;
+      hasStarted = true;
+    }
   }
   if (!story) {
     story = state.stories.find((s) => !state.progress.completed.includes(s.story_id)) || state.stories[0];
     sceneIdx = 0;
+    hasStarted = false;
   }
 
   const total = Math.max(1, (story.scenes || []).length);
   const completed = state.progress.completed.includes(story.story_id);
-  const pct = completed ? 100 : (state.progress.lastRead?.storyId === story.story_id ? Math.round(((sceneIdx + 1) / total) * 100) : 0);
+  const pct = completed ? 100 : (hasStarted ? Math.round(((sceneIdx + 1) / total) * 100) : 0);
 
-  $("continueTag").textContent = t.continueTag;
+  if (completed) {
+    $("continueTag").textContent = "✅ Completed";
+    $("continuePct").textContent = "Completed";
+    $("continueFill").style.width = "100%";
+    $("continueFill").parentElement.classList.remove("hidden");
+    $("resumeStoryBtn").textContent = "↺ Read Again";
+  } else if (hasStarted && pct > 0) {
+    $("continueTag").textContent = t.continueTag;
+    $("continuePct").textContent = `${pct}% complete`;
+    $("continueFill").style.width = `${pct}%`;
+    $("continueFill").parentElement.classList.remove("hidden");
+    $("resumeStoryBtn").textContent = t.resumeBtn;
+  } else {
+    $("continueTag").textContent = "✨ Recommended for You";
+    $("continuePct").textContent = "Not started";
+    $("continueFill").style.width = "0%";
+    $("continueFill").parentElement.classList.add("hidden");
+    $("resumeStoryBtn").textContent = t.startBtn;
+  }
+
   $("continueTitleAr").textContent = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
   $("continueTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
-  $("continuePct").textContent = `${pct}% complete`;
-  $("continueFill").style.width = `${pct}%`;
-  $("continueImg").src = story.cover_url || "/images/explorer-star-sami.svg";
-  $("resumeStoryBtn").textContent = pct > 0 && pct < 100 ? t.resumeBtn : t.startBtn;
-  $("resumeStoryBtn").onclick = () => openStory(story, pct < 100 ? sceneIdx : 0);
+  $("continueImg").src = storyCoverUrl(story);
+  $("resumeStoryBtn").onclick = () => openStory(story, completed ? 0 : sceneIdx);
 }
 
 function renderWordsPreview() {
@@ -345,22 +381,34 @@ function selectTier(tier, scrollToLibrary = false) {
 function renderLibrary() {
   const grid = $("storyGrid");
   grid.innerHTML = "";
-  const list = state.tier === "all"
-    ? state.stories
-    : state.stories.filter((s) => s.age_tier === state.tier);
+  const q = state.searchQuery.trim().toLowerCase();
+  const list = state.stories.filter((s) => {
+    const matchTier = state.tier === "all" || s.age_tier === state.tier;
+    const matchTopic = state.topicFilter === "all" || s.topic === state.topicFilter;
+    const hay = `${s.title_ar_plain || ""} ${s.title_translations?.en || ""} ${s.title_translations?.fr || ""} ${s.title_translations?.de || ""} ${s.title_translations?.es || ""} ${s.topic || ""}`.toLowerCase();
+    const matchQuery = !q || hay.includes(q);
+    return matchTier && matchTopic && matchQuery;
+  });
 
-  (list.length ? list : state.stories).forEach((story) => {
+  const doneCount = list.filter((s) => state.progress.completed.includes(s.story_id)).length;
+  if ($("libraryMeta")) {
+    $("libraryMeta").textContent = `${list.length} stor${list.length === 1 ? "y" : "ies"} available · ${doneCount} completed`;
+  }
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>No stories match your filter. Try clearing search or picking another topic!</p></div>`;
+    return;
+  }
+
+  list.forEach((story) => {
     const card = document.createElement("div");
     card.className = "story-card";
     const arTitle = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
     const trTitle = story.title_translations?.[state.lang] || story.title_translations?.en || "";
     const done = state.progress.completed.includes(story.story_id) ? " • ✅" : "";
     const aiBadge = story.source === "bedrock" ? `<span class="badge ai-badge">✨ AI</span>` : "";
-    const visual = story.cover_url
-      ? `<img class="cover-thumb" src="${story.cover_url}" alt="${trTitle}" />`
-      : `<div class="emoji">${story.emoji || "📖"}</div>`;
     card.innerHTML = `
-      ${visual}
+      <img class="cover-thumb" src="${storyCoverUrl(story)}" alt="${trTitle}" />
       <div>
         <div class="ar-title" dir="rtl">${arTitle}</div>
         <div class="tr-title">${trTitle}</div>
@@ -424,16 +472,10 @@ function renderScene() {
   };
   localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
 
-  const imgUrl = scene.illustration_url || story.cover_url;
-  if (imgUrl) {
-    $("sceneImg").src = imgUrl;
-    $("sceneImg").classList.remove("hidden");
-    $("sceneEmoji").classList.add("hidden");
-  } else {
-    $("sceneImg").classList.add("hidden");
-    $("sceneEmoji").classList.remove("hidden");
-    $("sceneEmoji").textContent = scene.emoji || story.emoji || "📖";
-  }
+  const imgUrl = scene.illustration_url || storyCoverUrl(story);
+  $("sceneImg").src = imgUrl;
+  $("sceneImg").classList.remove("hidden");
+  $("sceneEmoji").classList.add("hidden");
 
   $("storyTitleAr").textContent = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
   $("storyTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
@@ -643,6 +685,20 @@ async function init() {
   // Library tier filter pills
   document.querySelectorAll(".tier-btn").forEach((btn) => {
     btn.addEventListener("click", () => selectTier(btn.dataset.tier, false));
+  });
+
+  // Search and topic filters
+  $("storySearchInput")?.addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderLibrary();
+  });
+  document.querySelectorAll(".topic-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".topic-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.topicFilter = pill.dataset.topic;
+      renderLibrary();
+    });
   });
 
   // Flashcards controls

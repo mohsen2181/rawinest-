@@ -102,9 +102,8 @@ body {
 .main-area {
   flex: 1;
   min-width: 0;
-  padding: 20px 26px 40px;
-  max-width: 1180px;
-  margin: 0 auto;
+  padding: 20px 28px 40px;
+  max-width: 1400px;
 }
 
 .welcome-bar {
@@ -330,6 +329,40 @@ select, input[type="text"], input[type="password"] {
 }
 
 /* ---------- STORY LIBRARY GRID ---------- */
+.library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.search-input {
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: inherit;
+  background: #fff;
+}
+.library-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.topic-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.topic-pill {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active { background: var(--text); color: #fff; border-color: var(--text); font-weight: 700; }
+
 .tiers { display: flex; gap: 6px; flex-wrap: wrap; }
 .tier-btn {
   border: 1px solid var(--border);
