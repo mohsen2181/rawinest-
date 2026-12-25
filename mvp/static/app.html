@@ -470,17 +470,12 @@
     </div>
   </div>
 
-  <!-- PARENT DASHBOARD MODAL (PIN-PROTECTED) -->
+  <!-- PARENT DASHBOARD MODAL -->
   <div id="parentModal" class="modal hidden">
     <div class="modal-card">
       <button id="closeParentModal" class="modal-close" type="button">✕</button>
-      <h3>🔒 Parent Dashboard</h3>
-      <div id="parentGate">
-        <p>Enter PIN (demo: <strong>1234</strong>):</p>
-        <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" />
-        <button id="unlockParentBtn" class="primary-btn full" type="button">Unlock</button>
-      </div>
-      <div id="parentPanel" class="hidden">
+      <h3>📊 Parent Dashboard</h3>
+      <div id="parentPanel">
         <label class="field">
           <span>Child Display Name</span>
           <input id="childNameInput" type="text" placeholder="e.g. Yomna" />

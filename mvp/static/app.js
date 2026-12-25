@@ -148,8 +148,16 @@ function getBadges() {
 
 function updateWelcome() {
   const t = UI_TEXT[state.lang] || UI_TEXT.en;
-  const displayName = (state.progress.childName || "").trim() || "Explorer";
-  $("welcomeHeading").textContent = t.hello(displayName);
+  const displayName = (state.progress.childName || "").trim();
+  const bareGreeting = {
+    en: "Hello! ✨",
+    fr: "Bonjour ! ✨",
+    de: "Hallo! ✨",
+    es: "¡Hola! ✨",
+  };
+  $("welcomeHeading").textContent = displayName
+    ? t.hello(displayName)
+    : (bareGreeting[state.lang] || bareGreeting.en);
   $("welcomeSub").textContent = t.ready;
 }
 
@@ -831,9 +839,7 @@ function openCreateModal() {
 function openParentModal() {
   updateParentDashboard();
   $("childNameInput").value = state.progress.childName || "";
-  $("parentGate").classList.remove("hidden");
-  $("parentPanel").classList.add("hidden");
-  $("parentPinInput").value = "";
+  $("parentPanel").classList.remove("hidden");
   $("parentModal").classList.remove("hidden");
 }
 
@@ -1092,16 +1098,10 @@ async function init() {
     }
   });
 
-  // PIN-protected Parent Dashboard
+  // Parent Dashboard
   $("parentBtn").addEventListener("click", openParentModal);
   $("mobileParentBtn")?.addEventListener("click", openParentModal);
   $("closeParentModal").addEventListener("click", () => $("parentModal").classList.add("hidden"));
-  $("unlockParentBtn").addEventListener("click", () => {
-    if ($("parentPinInput").value === "1234") {
-      $("parentGate").classList.add("hidden");
-      $("parentPanel").classList.remove("hidden");
-    }
-  });
   $("childNameInput").addEventListener("input", (e) => {
     state.progress.childName = e.target.value;
     saveProgress();
