@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hikaya Kids — Arabic Stories MVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="tier-explorer">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🌙</span>
+        <div>
+          <h1>Hikaya Kids</h1>
+          <small>storrytelling.mycloudhomelab.click</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="langSelect" aria-label="Support Language">
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="de">DE</option>
+          <option value="es">ES</option>
+        </select>
+        <button id="parentBtn" class="icon-btn" title="Parent Zone">🔒</button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="homeView">
+      <div class="stats-bar">
+        <span>⭐ <strong id="starsCount">0</strong></span>
+        <span>🔥 <strong id="streakCount">1</strong> day</span>
+        <span>📚 <strong id="wordsCount">0</strong> words</span>
+      </div>
+
+      <section class="tiers">
+        <button class="tier-btn" data-tier="sprout">🌱 Sprout (2–5)</button>
+        <button class="tier-btn active" data-tier="explorer">🧭 Explorer (6–9)</button>
+        <button class="tier-btn" data-tier="navigator">🚀 Navigator (10–14)</button>
+      </section>
+
+      <div class="section-head">
+        <h2 id="libraryHeading">Pick a Story</h2>
+        <button id="openCreateBtn" class="primary-btn">✨ Create Story</button>
+      </div>
+
+      <div id="storyGrid" class="story-grid"></div>
+    </main>
+
+    <!-- READER VIEW -->
+    <main id="readerView" class="hidden">
+      <div class="reader-top">
+        <button id="backHomeBtn" class="ghost-btn">← Library</button>
+        <label class="toggle-wrap">
+          <span>تشكيل</span>
+          <input type="checkbox" id="tashkeelToggle" checked />
+        </label>
+      </div>
+
+      <div class="reader-card">
+        <div id="sceneEmoji" class="scene-emoji">🌟</div>
+        <h2 id="storyTitleAr" class="ar-text title-ar" dir="rtl"></h2>
+        <p id="storyTitleTr" class="subtitle"></p>
+
+        <div id="sceneText" class="ar-text scene-text" dir="rtl"></div>
+
+        <div class="audio-row">
+          <button id="readAloudBtn" class="primary-btn">🔊 Read Aloud</button>
+          <button id="speedBtn" class="ghost-btn">1.0×</button>
+        </div>
+
+        <p class="hint" id="tapHint">Tap a word below to hear &amp; translate it:</p>
+        <div id="glossaryRow" class="glossary-row" dir="rtl"></div>
+      </div>
+
+      <div id="quizBox" class="quiz-box hidden">
+        <h3 id="quizTitle">Quick Quiz</h3>
+        <p id="quizQAr" class="ar-text" dir="rtl"></p>
+        <p id="quizQTr" class="subtitle"></p>
+        <div id="quizOptions" class="quiz-options" dir="rtl"></div>
+        <p id="quizFeedback" class="quiz-feedback"></p>
+      </div>
+
+      <div class="reader-nav">
+        <button id="prevSceneBtn" class="ghost-btn">Back</button>
+        <span id="sceneCounter">1 / 3</span>
+        <button id="nextSceneBtn" class="primary-btn">Next</button>
+      </div>
+    </main>
+
+    <!-- WORD POPUP -->
+    <div id="wordModal" class="modal hidden">
+      <div class="modal-card">
+        <button id="closeWordModal" class="modal-close">✕</button>
+        <div id="modalWordAr" class="ar-text modal-word" dir="rtl"></div>
+        <button id="speakWordBtn" class="primary-btn small">🔊 Listen</button>
+        <div id="modalTranslations" class="translation-grid"></div>
+      </div>
+    </div>
+
+    <!-- CREATE STORY MODAL -->
+    <div id="createModal" class="modal hidden">
+      <div class="modal-card">
+        <button id="closeCreateModal" class="modal-close">✕</button>
+        <h3>✨ Create My Story</h3>
+        <label class="field">
+          <span>Hero Name</span>
+          <input id="heroNameInput" type="text" placeholder="e.g. سَامِي or Lina" value="سَامِي" />
+        </label>
+        <label class="field">
+          <span>Topic</span>
+          <select id="topicSelect">
+            <option value="space">🚀 Space</option>
+            <option value="animals">🦁 Animals</option>
+            <option value="football">⚽ Football</option>
+            <option value="science">🔬 Science</option>
+          </select>
+        </label>
+        <button id="generateStoryBtn" class="primary-btn full">Generate Story</button>
+      </div>
+    </div>
+
+    <!-- PARENT MODAL -->
+    <div id="parentModal" class="modal hidden">
+      <div class="modal-card">
+        <button id="closeParentModal" class="modal-close">✕</button>
+        <h3>🔒 Parent Zone</h3>
+        <div id="parentGate">
+          <p>Enter PIN (demo: <strong>1234</strong>):</p>
+          <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" />
+          <button id="unlockParentBtn" class="primary-btn full">Unlock</button>
+        </div>
+        <div id="parentPanel" class="hidden">
+          <p><strong>Completed Stories:</strong> <span id="pCompleted">0</span></p>
+          <p><strong>Words Explored:</strong> <span id="pWords">0</span></p>
+          <p><strong>Active Domain:</strong> storrytelling.mycloudhomelab.click</p>
+          <button id="resetProgressBtn" class="ghost-btn full">Reset Local Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
