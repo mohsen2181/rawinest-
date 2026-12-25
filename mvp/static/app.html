@@ -31,6 +31,9 @@
         <button id="navWords" class="nav-item" type="button">
           <span class="nav-ico">⭐</span><span>My Words</span>
         </button>
+        <button id="navAlphabet" class="nav-item" type="button">
+          <span class="nav-ico">🎨</span><span>Arabic Letters</span>
+        </button>
         <button id="navCreate" class="nav-item" type="button">
           <span class="nav-ico">✨</span><span>Create Story</span>
         </button>
@@ -187,6 +190,23 @@
         </section>
       </main>
 
+      <!-- ARABIC ALPHABET VIEW (SPROUT 2–5) -->
+      <main id="alphabetPanel" class="hidden">
+        <div class="section-head">
+          <div>
+            <h2>🎨 Arabic Letters (2–5) · <span dir="rtl">حُرُوفِي المُلَوَّنَة</span></h2>
+            <p class="hint" style="margin:2px 0 0">Tap any colorful letter to hear it, see an example word &amp; collect stars!</p>
+          </div>
+          <button id="backFromAlphaBtn" class="ghost-btn" type="button">← Home</button>
+        </div>
+
+        <div class="alpha-stats">
+          <span>🌟 <strong id="alphaLearnedCount">0</strong> / 28 letters learned</span>
+        </div>
+
+        <div id="alphabetGrid" class="alphabet-grid" dir="rtl"></div>
+      </main>
+
       <!-- FLASHCARDS VIEW -->
       <main id="wordsPanel" class="hidden">
         <div class="section-head">
@@ -290,6 +310,25 @@
           <button id="nextSceneBtn" class="primary-btn" type="button">Next</button>
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- LETTER POPUP MODAL -->
+  <div id="letterModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeLetterModal" class="modal-close" type="button">✕</button>
+      <div id="lmGlyph" class="lm-glyph" dir="rtl">أ</div>
+      <div id="lmName" class="lm-name">أَلِف (Alif)</div>
+      <div class="lm-example">
+        <span id="lmEmoji" class="lm-emoji">🦁</span>
+        <span id="lmWordAr" class="ar-text lm-word" dir="rtl">أَسَدٌ</span>
+      </div>
+      <div id="lmTranslations" class="translation-grid"></div>
+      <div class="lm-actions">
+        <button id="lmSpeakLetterBtn" class="primary-btn small" type="button">🔊 Letter</button>
+        <button id="lmSpeakWordBtn" class="primary-btn small" type="button">🔊 Word</button>
+        <button id="lmMarkBtn" class="ghost-btn" type="button">✅ Learned!</button>
+      </div>
     </div>
   </div>
 

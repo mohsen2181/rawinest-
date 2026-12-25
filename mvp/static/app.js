@@ -363,9 +363,93 @@ function setActiveNav(activeId) {
   if ($(activeId)) $(activeId).classList.add("active");
 }
 
+const ARABIC_ALPHABET = [
+  { ch: "أ", name: "أَلِف", latin: "Alif", word: "أَسَدٌ", emoji: "🦁", color: "#EF4444", tr: { en: "Lion", fr: "Lion", de: "Löwe", es: "León" } },
+  { ch: "ب", name: "بَاء", latin: "Ba", word: "بَطَّةٌ", emoji: "🦆", color: "#F97316", tr: { en: "Duck", fr: "Canard", de: "Ente", es: "Pato" } },
+  { ch: "ت", name: "تَاء", latin: "Ta", word: "تُفَّاحَةٌ", emoji: "🍎", color: "#EAB308", tr: { en: "Apple", fr: "Pomme", de: "Apfel", es: "Manzana" } },
+  { ch: "ث", name: "ثَاء", latin: "Tha", word: "ثَعْلَبٌ", emoji: "🦊", color: "#84CC16", tr: { en: "Fox", fr: "Renard", de: "Fuchs", es: "Zorro" } },
+  { ch: "ج", name: "جِيم", latin: "Jim", word: "جَمَلٌ", emoji: "🐪", color: "#22C55E", tr: { en: "Camel", fr: "Chameau", de: "Kamel", es: "Camello" } },
+  { ch: "ح", name: "حَاء", latin: "Ha", word: "حِصَانٌ", emoji: "🐴", color: "#14B8A6", tr: { en: "Horse", fr: "Cheval", de: "Pferd", es: "Caballo" } },
+  { ch: "خ", name: "خَاء", latin: "Kha", word: "خَرُوفٌ", emoji: "🐑", color: "#06B6D4", tr: { en: "Sheep", fr: "Mouton", de: "Schaf", es: "Oveja" } },
+  { ch: "د", name: "دَال", latin: "Dal", word: "دُبٌّ", emoji: "🐻", color: "#3B82F6", tr: { en: "Bear", fr: "Ours", de: "Bär", es: "Oso" } },
+  { ch: "ذ", name: "ذَال", latin: "Dhal", word: "ذُرَةٌ", emoji: "🌽", color: "#6366F1", tr: { en: "Corn", fr: "Maïs", de: "Mais", es: "Maíz" } },
+  { ch: "ر", name: "رَاء", latin: "Ra", word: "رُمَّانٌ", emoji: "🫐", color: "#8B5CF6", tr: { en: "Pomegranate", fr: "Grenade", de: "Granatapfel", es: "Granada" } },
+  { ch: "ز", name: "زَاي", latin: "Zay", word: "زَرَافَةٌ", emoji: "🦒", color: "#A855F7", tr: { en: "Giraffe", fr: "Girafe", de: "Giraffe", es: "Jirafa" } },
+  { ch: "س", name: "سِين", latin: "Sin", word: "سَمَكَةٌ", emoji: "🐟", color: "#D946EF", tr: { en: "Fish", fr: "Poisson", de: "Fisch", es: "Pez" } },
+  { ch: "ش", name: "شِين", latin: "Shin", word: "شَمْسٌ", emoji: "☀️", color: "#EC4899", tr: { en: "Sun", fr: "Soleil", de: "Sonne", es: "Sol" } },
+  { ch: "ص", name: "صَاد", latin: "Sad", word: "صَارُوخٌ", emoji: "🚀", color: "#F43F5E", tr: { en: "Rocket", fr: "Fusée", de: "Rakete", es: "Cohete" } },
+  { ch: "ض", name: "ضَاد", latin: "Dad", word: "ضِفْدَعٌ", emoji: "🐸", color: "#10B981", tr: { en: "Frog", fr: "Grenouille", de: "Frosch", es: "Rana" } },
+  { ch: "ط", name: "طَاء", latin: "Ta", word: "طَائِرٌ", emoji: "🐦", color: "#0EA5E9", tr: { en: "Bird", fr: "Oiseau", de: "Vogel", es: "Pájaro" } },
+  { ch: "ظ", name: "ظَاء", latin: "Dha", word: "ظَرْفٌ", emoji: "✉️", color: "#64748B", tr: { en: "Envelope", fr: "Enveloppe", de: "Umschlag", es: "Sobre" } },
+  { ch: "ع", name: "عَيْن", latin: "Ayn", word: "عِنَبٌ", emoji: "🍇", color: "#7C3AED", tr: { en: "Grapes", fr: "Raisins", de: "Trauben", es: "Uvas" } },
+  { ch: "غ", name: "غَيْن", latin: "Ghayn", word: "غَيْمَةٌ", emoji: "☁️", color: "#0284C7", tr: { en: "Cloud", fr: "Nuage", de: "Wolke", es: "Nube" } },
+  { ch: "ف", name: "فَاء", latin: "Fa", word: "فِيلٌ", emoji: "🐘", color: "#0D9488", tr: { en: "Elephant", fr: "Éléphant", de: "Elefant", es: "Elefante" } },
+  { ch: "ق", name: "قَاف", latin: "Qaf", word: "قَمَرٌ", emoji: "🌙", color: "#4F46E5", tr: { en: "Moon", fr: "Lune", de: "Mond", es: "Luna" } },
+  { ch: "ك", name: "كَاف", latin: "Kaf", word: "كِتَابٌ", emoji: "📖", color: "#EA580C", tr: { en: "Book", fr: "Livre", de: "Buch", es: "Libro" } },
+  { ch: "ل", name: "لَام", latin: "Lam", word: "لَيْمُونٌ", emoji: "🍋", color: "#CA8A04", tr: { en: "Lemon", fr: "Citron", de: "Zitrone", es: "Limón" } },
+  { ch: "م", name: "مِيم", latin: "Mim", word: "مَوْزٌ", emoji: "🍌", color: "#D97706", tr: { en: "Banana", fr: "Banane", de: "Banane", es: "Plátano" } },
+  { ch: "ن", name: "نُون", latin: "Nun", word: "نَجْمَةٌ", emoji: "⭐", color: "#DB2777", tr: { en: "Star", fr: "Étoile", de: "Stern", es: "Estrella" } },
+  { ch: "هـ", name: "هَاء", latin: "Ha", word: "هِلَالٌ", emoji: "🌙", color: "#059669", tr: { en: "Crescent", fr: "Croissant", de: "Mondsichel", es: "Media luna" } },
+  { ch: "و", name: "وَاو", latin: "Waw", word: "وَرْدَةٌ", emoji: "🌹", color: "#E11D48", tr: { en: "Rose", fr: "Rose", de: "Rose", es: "Rosa" } },
+  { ch: "ي", name: "يَاء", latin: "Ya", word: "يَدٌ", emoji: "✋", color: "#2563EB", tr: { en: "Hand", fr: "Main", de: "Hand", es: "Mano" } },
+];
+
+function getLearnedLetters() {
+  try { return JSON.parse(localStorage.getItem("rawinest_letters") || "[]"); } catch { return []; }
+}
+
+function renderAlphabet() {
+  const grid = $("alphabetGrid");
+  if (!grid) return;
+  const learned = getLearnedLetters();
+  if ($("alphaLearnedCount")) $("alphaLearnedCount").textContent = learned.length;
+  grid.innerHTML = "";
+
+  ARABIC_ALPHABET.forEach((item) => {
+    const isLearned = learned.includes(item.ch);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "alpha-tile" + (isLearned ? " learned" : "");
+    btn.style.background = item.color;
+    btn.innerHTML = `
+      ${isLearned ? '<span class="at-check">✅</span>' : ''}
+      <span class="at-char">${item.ch}</span>
+      <span class="at-sub">${item.emoji} ${item.latin}</span>
+    `;
+    btn.addEventListener("click", () => openLetterModal(item));
+    grid.appendChild(btn);
+  });
+}
+
+function openLetterModal(item) {
+  $("lmGlyph").textContent = item.ch;
+  $("lmGlyph").style.color = item.color;
+  $("lmName").textContent = `${item.name} (${item.latin})`;
+  $("lmEmoji").textContent = item.emoji;
+  $("lmWordAr").textContent = item.word;
+  $("lmTranslations").innerHTML = ["en", "fr", "de", "es"]
+    .map((c) => `<div class="tr-pill"><strong>${c.toUpperCase()}</strong>: ${item.tr[c]}</div>`)
+    .join("");
+
+  $("lmSpeakLetterBtn").onclick = () => speakArabic(item.name);
+  $("lmSpeakWordBtn").onclick = () => speakArabic(item.word);
+  $("lmMarkBtn").onclick = () => {
+    const arr = getLearnedLetters();
+    if (!arr.includes(item.ch)) {
+      arr.push(item.ch);
+      localStorage.setItem("rawinest_letters", JSON.stringify(arr));
+      renderAlphabet();
+    }
+    $("letterModal").classList.add("hidden");
+  };
+
+  $("letterModal").classList.remove("hidden");
+  speakArabic(`${item.name}، ${item.word}`);
+}
+
 function showView(viewId) {
-  ["homeView", "wordsPanel", "readerView"].forEach((id) => {
-    $(id).classList.toggle("hidden", id !== viewId);
+  ["homeView", "wordsPanel", "alphabetPanel", "readerView"].forEach((id) => {
+    $(id)?.classList.toggle("hidden", id !== viewId);
   });
 }
 
@@ -783,6 +867,14 @@ async function init() {
     state.flashFlipped = false;
     renderFlashcards();
   });
+  $("navAlphabet")?.addEventListener("click", () => {
+    window.speechSynthesis?.cancel();
+    showView("alphabetPanel");
+    setActiveNav("navAlphabet");
+    renderAlphabet();
+  });
+  $("backFromAlphaBtn")?.addEventListener("click", () => $("navHome").click());
+  $("closeLetterModal")?.addEventListener("click", () => $("letterModal").classList.add("hidden"));
   $("navCreate").addEventListener("click", openCreateModal);
 
   $("viewAllWordsBtn").addEventListener("click", () => $("navWords").click());
