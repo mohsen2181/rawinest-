@@ -1,8 +1,13 @@
 const UI_TEXT = {
   en: {
+    hello: (n) => `Hello ${n}! ✨`,
+    ready: "Ready for a new Arabic adventure?",
     pick: "Pick a Story",
     create: "✨ Create Story",
-    hint: "Tap a word below to hear, translate & save it:",
+    continueTag: "▶ Continue Reading",
+    resumeBtn: "▶ Resume Story",
+    startBtn: "▶ Start Reading",
+    hint: "Tap a word below or inside the sentence to hear, translate & save it:",
     choiceTitle: "What happens next?",
     quiz: "Quick Quiz",
     read: "🔊 Read Aloud",
@@ -14,8 +19,13 @@ const UI_TEXT = {
     emptySub: "Open any story and tap a highlighted Arabic word to collect flashcards!",
   },
   fr: {
+    hello: (n) => `Bonjour ${n} ! ✨`,
+    ready: "Prêt pour une nouvelle aventure en arabe ?",
     pick: "Choisis une histoire",
     create: "✨ Créer",
+    continueTag: "▶ Reprendre la lecture",
+    resumeBtn: "▶ Reprendre",
+    startBtn: "▶ Commencer",
     hint: "Touche un mot pour l'écouter, le traduire et l'enregistrer :",
     choiceTitle: "Que se passe-t-il ensuite ?",
     quiz: "Mini Quiz",
@@ -28,8 +38,13 @@ const UI_TEXT = {
     emptySub: "Ouvre une histoire et touche un mot pour créer des cartes !",
   },
   de: {
+    hello: (n) => `Hallo ${n}! ✨`,
+    ready: "Bereit für ein neues Arabisch-Abenteuer?",
     pick: "Wähle eine Geschichte",
     create: "✨ Erstellen",
+    continueTag: "▶ Weiterlesen",
+    resumeBtn: "▶ Fortsetzen",
+    startBtn: "▶ Starten",
     hint: "Tippe auf ein Wort zum Hören, Übersetzen & Speichern:",
     choiceTitle: "Was passiert als Nächstes?",
     quiz: "Kurzes Quiz",
@@ -42,8 +57,13 @@ const UI_TEXT = {
     emptySub: "Öffne eine Geschichte und tippe auf ein Wort für Lernkarten!",
   },
   es: {
+    hello: (n) => `¡Hola ${n}! ✨`,
+    ready: "¿Listo para una nueva aventura en árabe?",
     pick: "Elige un cuento",
     create: "✨ Crear",
+    continueTag: "▶ Seguir leyendo",
+    resumeBtn: "▶ Continuar",
+    startBtn: "▶ Empezar",
     hint: "Toca una palabra para escucharla, traducirla y guardarla:",
     choiceTitle: "¿Qué pasa después?",
     quiz: "Mini Quiz",
@@ -61,12 +81,15 @@ function loadProgress() {
   try {
     const raw = JSON.parse(localStorage.getItem("rawinest_progress") || "{}");
     return {
+      childName: raw.childName || "",
       stars: raw.stars || 0,
+      streak: raw.streak || 1,
       completed: Array.isArray(raw.completed) ? raw.completed : [],
-      words: Array.isArray(raw.words) ? raw.words : [], // [{word_ar, translations, mastered}]
+      words: Array.isArray(raw.words) ? raw.words : [],
+      lastRead: raw.lastRead || null, // { storyId, sceneIndex, totalScenes }
     };
   } catch {
-    return { stars: 0, completed: [], words: [] };
+    return { childName: "", stars: 0, streak: 1, completed: [], words: [], lastRead: null };
   }
 }
 
@@ -99,6 +122,83 @@ function getBadges() {
   return badges;
 }
 
+function updateWelcome() {
+  const t = UI_TEXT[state.lang] || UI_TEXT.en;
+  const displayName = (state.progress.childName || "").trim() || "Explorer";
+  $("welcomeHeading").textContent = t.hello(displayName);
+  $("welcomeSub").textContent = t.ready;
+}
+
+function updateContinueCard() {
+  const t = UI_TEXT[state.lang] || UI_TEXT.en;
+  if (!state.stories.length) return;
+
+  let story = null;
+  let sceneIdx = 0;
+  if (state.progress.lastRead) {
+    story = state.stories.find((s) => s.story_id === state.progress.lastRead.storyId) || null;
+    sceneIdx = state.progress.lastRead.sceneIndex || 0;
+  }
+  if (!story) {
+    story = state.stories.find((s) => !state.progress.completed.includes(s.story_id)) || state.stories[0];
+    sceneIdx = 0;
+  }
+
+  const total = Math.max(1, (story.scenes || []).length);
+  const completed = state.progress.completed.includes(story.story_id);
+  const pct = completed ? 100 : (state.progress.lastRead?.storyId === story.story_id ? Math.round(((sceneIdx + 1) / total) * 100) : 0);
+
+  $("continueTag").textContent = t.continueTag;
+  $("continueTitleAr").textContent = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
+  $("continueTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
+  $("continuePct").textContent = `${pct}% complete`;
+  $("continueFill").style.width = `${pct}%`;
+  $("continueImg").src = story.cover_url || "/images/explorer-star-sami.svg";
+  $("resumeStoryBtn").textContent = pct > 0 && pct < 100 ? t.resumeBtn : t.startBtn;
+  $("resumeStoryBtn").onclick = () => openStory(story, pct < 100 ? sceneIdx : 0);
+}
+
+function renderWordsPreview() {
+  const box = $("wordsPreviewList");
+  if (!box) return;
+  box.innerHTML = "";
+
+  // Show user's real saved words first; if none yet, preview 3 starter words from library
+  let preview = state.progress.words.slice(0, 3);
+  if (!preview.length && state.stories.length) {
+    const starter = [];
+    for (const s of state.stories) {
+      for (const sc of (s.scenes || [])) {
+        for (const w of (sc.glossary || [])) {
+          if (starter.length < 3 && !starter.some((x) => x.word_ar === w.word_ar)) {
+            starter.push(w);
+          }
+        }
+      }
+    }
+    preview = starter;
+  }
+
+  preview.forEach((w) => {
+    const row = document.createElement("div");
+    row.className = "word-preview-row";
+    const tr = w.translations?.[state.lang] || w.translations?.en || "-";
+    row.innerHTML = `
+      <div>
+        <div class="w-tr">${tr}</div>
+        <div class="w-ar" dir="rtl">${w.word_ar}</div>
+      </div>
+      <button class="w-snd" type="button" title="Listen">🔊</button>
+    `;
+    row.querySelector(".w-snd").addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakArabic(w.word_ar);
+    });
+    row.addEventListener("click", () => openWordPopup(w));
+    box.appendChild(row);
+  });
+}
+
 function updateParentDashboard() {
   const totalWords = state.progress.words.length;
   const mastered = state.progress.words.filter((w) => w.mastered).length;
@@ -108,6 +208,7 @@ function updateParentDashboard() {
   if ($("pMasteryFill")) $("pMasteryFill").style.width = `${pct}%`;
 
   const tierLabels = {
+    all: "All Levels (2–14)",
     sprout: "🌱 Sprout (2–5)",
     explorer: "🧭 Explorer (6–9)",
     navigator: "🚀 Navigator (10–14)",
@@ -124,9 +225,7 @@ function updateParentDashboard() {
 
   const recEl = $("pRecommend");
   if (recEl) {
-    const unread = state.stories.find(
-      (s) => !state.progress.completed.includes(s.story_id)
-    );
+    const unread = state.stories.find((s) => !state.progress.completed.includes(s.story_id));
     if (unread) {
       const tr = unread.title_translations?.[state.lang] || unread.title_translations?.en || unread.title_ar_plain;
       const newCount = (unread.scenes || []).reduce((acc, sc) => acc + (sc.glossary || []).length, 0);
@@ -142,12 +241,16 @@ function saveProgress() {
   const totalWords = state.progress.words.length;
   const mastered = state.progress.words.filter((w) => w.mastered).length;
   $("starsCount").textContent = state.progress.stars;
+  $("streakCount").textContent = state.progress.streak;
   $("wordsCount").textContent = totalWords;
   $("tabWordsCount").textContent = totalWords;
   $("masteredCount").textContent = mastered;
   $("pCompleted").textContent = state.progress.completed.length;
   $("pWords").textContent = totalWords;
   $("pMastered").textContent = mastered;
+  updateWelcome();
+  updateContinueCard();
+  renderWordsPreview();
   updateParentDashboard();
 }
 
@@ -181,7 +284,7 @@ async function speakArabic(text) {
       }
     }
   } catch {
-    // Offline/local fallback to browser TTS
+    // Fallback to browser TTS
   }
 
   if (!("speechSynthesis" in window)) return;
@@ -189,6 +292,17 @@ async function speakArabic(text) {
   utter.lang = "ar-SA";
   utter.rate = state.speed;
   window.speechSynthesis.speak(utter);
+}
+
+function setActiveNav(activeId) {
+  document.querySelectorAll(".side-nav .nav-item").forEach((b) => b.classList.remove("active"));
+  if ($(activeId)) $(activeId).classList.add("active");
+}
+
+function showView(viewId) {
+  ["homeView", "wordsPanel", "readerView"].forEach((id) => {
+    $(id).classList.toggle("hidden", id !== viewId);
+  });
 }
 
 function applyLocale() {
@@ -205,18 +319,37 @@ function applyLocale() {
   $("flashMasterBtn").textContent = t.knowIt;
   $("emptyWordsTitle").textContent = t.emptyTitle;
   $("emptyWordsSub").textContent = t.emptySub;
+  updateWelcome();
+  updateContinueCard();
+  renderWordsPreview();
   renderLibrary();
   renderFlashcards();
   if (state.activeStory) renderScene();
 }
 
+function selectTier(tier, scrollToLibrary = false) {
+  state.tier = tier;
+  if (tier !== "all") {
+    document.body.className = `tier-${tier}`;
+    state.showTashkeel = tier !== "navigator";
+  }
+  document.querySelectorAll(".tier-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tier === tier);
+  });
+  renderLibrary();
+  if (scrollToLibrary) {
+    $("librarySection")?.scrollIntoView({ behavior: "smooth" });
+  }
+}
+
 function renderLibrary() {
   const grid = $("storyGrid");
   grid.innerHTML = "";
-  const filtered = state.stories.filter((s) => s.age_tier === state.tier);
-  const list = filtered.length ? filtered : state.stories;
+  const list = state.tier === "all"
+    ? state.stories
+    : state.stories.filter((s) => s.age_tier === state.tier);
 
-  list.forEach((story) => {
+  (list.length ? list : state.stories).forEach((story) => {
     const card = document.createElement("div");
     card.className = "story-card";
     const arTitle = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
@@ -263,13 +396,19 @@ function renderFlashcards() {
   $("flashcard").classList.toggle("mastered", Boolean(w.mastered));
 }
 
-function openStory(story) {
+function openStory(story, startScene = 0) {
   state.activeStory = story;
-  state.sceneIndex = 0;
+  state.sceneIndex = Math.min(startScene, Math.max(0, (story.scenes || []).length - 1));
   state.showTashkeel = story.age_tier !== "navigator";
   $("tashkeelToggle").checked = state.showTashkeel;
-  $("homeView").classList.add("hidden");
-  $("readerView").classList.remove("hidden");
+  state.progress.lastRead = {
+    storyId: story.story_id,
+    sceneIndex: state.sceneIndex,
+    totalScenes: (story.scenes || []).length,
+  };
+  saveProgress();
+  showView("readerView");
+  setActiveNav("navStories");
   renderScene();
 }
 
@@ -277,6 +416,13 @@ function renderScene() {
   const story = state.activeStory;
   const scene = story.scenes[state.sceneIndex];
   const isLast = state.sceneIndex === story.scenes.length - 1;
+
+  state.progress.lastRead = {
+    storyId: story.story_id,
+    sceneIndex: state.sceneIndex,
+    totalScenes: story.scenes.length,
+  };
+  localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
 
   const imgUrl = scene.illustration_url || story.cover_url;
   if (imgUrl) {
@@ -288,8 +434,10 @@ function renderScene() {
     $("sceneEmoji").classList.remove("hidden");
     $("sceneEmoji").textContent = scene.emoji || story.emoji || "📖";
   }
+
   $("storyTitleAr").textContent = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
   $("storyTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
+
   const pct = Math.round(((state.sceneIndex + 1) / story.scenes.length) * 100);
   if ($("readerProgressFill")) $("readerProgressFill").style.width = `${pct}%`;
 
@@ -299,7 +447,6 @@ function renderScene() {
   const glossary = scene.glossary || [];
   const savedSet = new Set(state.progress.words.map((x) => stripTashkeel(x.word_ar)));
 
-  // Split preserving whitespace so every Arabic word in context can be tapped
   rawText.split(/(\s+)/).forEach((token) => {
     if (!token || /^\s+$/.test(token)) {
       sceneTextEl.appendChild(document.createTextNode(token));
@@ -314,7 +461,6 @@ function renderScene() {
       const span = document.createElement("span");
       span.className = "inline-word" + (savedSet.has(stripTashkeel(match.word_ar)) ? " saved" : "");
       span.textContent = token;
-      span.title = "Tap to hear & translate";
       span.addEventListener("click", () => {
         span.classList.add("saved");
         openWordPopup(match);
@@ -324,14 +470,14 @@ function renderScene() {
       sceneTextEl.appendChild(document.createTextNode(token));
     }
   });
+
   $("sceneCounter").textContent = `${state.sceneIndex + 1} / ${story.scenes.length}`;
   $("prevSceneBtn").disabled = state.sceneIndex === 0;
   $("nextSceneBtn").disabled = isLast;
 
-  // Glossary chips
   const glossaryRow = $("glossaryRow");
   glossaryRow.innerHTML = "";
-  (scene.glossary || []).forEach((w) => {
+  glossary.forEach((w) => {
     const chip = document.createElement("button");
     chip.className = "word-chip";
     chip.textContent = w.word_ar;
@@ -339,7 +485,6 @@ function renderScene() {
     glossaryRow.appendChild(chip);
   });
 
-  // Interactive Story Choices
   const choiceBox = $("choiceBox");
   const outcomeBox = $("choiceOutcome");
   outcomeBox.classList.add("hidden");
@@ -351,7 +496,7 @@ function renderScene() {
       const btn = document.createElement("button");
       btn.className = "choice-opt";
       const sub = ch.label_translations?.[state.lang] || ch.label_translations?.en || "";
-      btn.innerHTML = `<div>${ch.label_ar}</div><small dir="ltr" style="color:#5d6f72">${sub}</small>`;
+      btn.innerHTML = `<div>${ch.label_ar}</div><small dir="ltr" style="color:#5c7175">${sub}</small>`;
       btn.addEventListener("click", () => {
         opts.querySelectorAll(".choice-opt").forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
@@ -367,7 +512,6 @@ function renderScene() {
     choiceBox.classList.add("hidden");
   }
 
-  // Quick Quiz on last scene
   const quizBox = $("quizBox");
   if (isLast && story.questions && story.questions.length) {
     quizBox.classList.remove("hidden");
@@ -394,8 +538,7 @@ function renderScene() {
           }
           if (summaryEl) {
             const storyWordCount = (story.scenes || []).reduce((a, sc) => a + (sc.glossary || []).length, 0);
-            const badges = getBadges();
-            summaryEl.innerHTML = `🌟 Story complete! <strong>${storyWordCount} Arabic words</strong> practiced • ${badges.length} badge(s) unlocked!`;
+            summaryEl.innerHTML = `🌟 Story complete! <strong>${storyWordCount} Arabic words</strong> practiced • ${getBadges().length} badge(s) unlocked!`;
             summaryEl.classList.remove("hidden");
           }
         } else {
@@ -441,93 +584,65 @@ async function loadStoriesWithFallback() {
       return await res.json();
     }
   } catch {
-    // Fall back to static stories.json when hosted on S3/CloudFront
+    // Static fallback
   }
   const res = await fetch("./stories.json");
   return await res.json();
 }
 
-function buildClientFallbackStory(childName, ageTier, topic) {
-  const name = (childName || "سَامِي").trim();
-  const map = {
-    space: { ar: "الفَضَاء", en: "Space", fr: "l'espace", de: "den Weltraum", es: "el espacio", emoji: "🚀" },
-    animals: { ar: "الحَيَوَانَات", en: "Animals", fr: "les animaux", de: "Tiere", es: "los animales", emoji: "🦁" },
-    football: { ar: "كُرَة القَدَم", en: "Football", fr: "le football", de: "Fußball", es: "el fútbol", emoji: "⚽" },
-    science: { ar: "العُلُوم", en: "Science", fr: "la science", de: "Wissenschaft", es: "la ciencia", emoji: "🔬" },
-  };
-  const t = map[topic] || map.space;
-  return {
-    story_id: `local-${Date.now()}`,
-    age_tier: ageTier,
-    topic,
-    emoji: t.emoji,
-    source: "static-preview",
-    title_ar_tashkeel: `مُغَامَرَةُ ${name} فِي ${t.ar}`,
-    title_ar_plain: `مغامرة ${name} في ${t.ar}`,
-    title_translations: {
-      en: `${name}'s Adventure in ${t.en}`,
-      fr: `L'aventure de ${name} dans ${t.fr}`,
-      de: `${name}s Abenteuer: ${t.de}`,
-      es: `La aventura de ${name} en ${t.es}`,
-    },
-    scenes: [
-      {
-        scene_number: 1,
-        emoji: t.emoji,
-        text_ar_tashkeel: `فِي صَبَاحٍ جَمِيلٍ، بَدَأَ ${name} رِحْلَةً جَدِيدَةً لِاسْتِكْشَافِ ${t.ar}.`,
-        text_ar_plain: `في صباح جميل، بدأ ${name} رحلة جديدة لاستكشاف ${t.ar}.`,
-        glossary: [
-          { word_ar: "صَبَاحٍ", translations: { en: "morning", fr: "matin", de: "Morgen", es: "mañana" } },
-          { word_ar: "رِحْلَةً", translations: { en: "journey", fr: "voyage", de: "Reise", es: "viaje" } },
-        ],
-      },
-      {
-        scene_number: 2,
-        emoji: "✨",
-        text_ar_tashkeel: `تَعَلَّمَ ${name} كَلِمَاتٍ عَرَبِيَّةً جَدِيدَةً وَكَانَ فَرِحًا جِدًّا!`,
-        text_ar_plain: `تعلم ${name} كلمات عربية جديدة وكان فرحا جدا!`,
-        glossary: [
-          { word_ar: "كَلِمَاتٍ", translations: { en: "words", fr: "mots", de: "Wörter", es: "palabras" } },
-          { word_ar: "فَرِحًا", translations: { en: "happy", fr: "heureux", de: "glücklich", es: "feliz" } },
-        ],
-      },
-    ],
-    questions: [
-      {
-        question_ar: `كَيْفَ كَانَ شُعُورُ ${name}؟`,
-        question_translations: {
-          en: `How did ${name} feel?`,
-          fr: `Comment ${name} se sentait-il ?`,
-          de: `Wie fühlte sich ${name}?`,
-          es: `¿Cómo se sintió ${name}?`,
-        },
-        options_ar: ["فَرِحًا جِدًّا", "حَزِينًا", "غَاضِبًا"],
-        correct_index: 0,
-      },
-    ],
-  };
+function openParentModal() {
+  updateParentDashboard();
+  $("childNameInput").value = state.progress.childName || "";
+  $("parentGate").classList.remove("hidden");
+  $("parentPanel").classList.add("hidden");
+  $("parentPinInput").value = "";
+  $("parentModal").classList.remove("hidden");
 }
 
 async function init() {
-  saveProgress();
   state.stories = await loadStoriesWithFallback();
+  saveProgress();
   renderLibrary();
   renderFlashcards();
 
-  // Mode Tabs
-  $("tabStories").addEventListener("click", () => {
-    $("tabStories").classList.add("active");
-    $("tabWords").classList.remove("active");
-    $("storiesPanel").classList.remove("hidden");
-    $("wordsPanel").classList.add("hidden");
+  // Sidebar navigation
+  $("navHome").addEventListener("click", () => {
+    window.speechSynthesis?.cancel();
+    state.activeStory = null;
+    showView("homeView");
+    setActiveNav("navHome");
+    updateContinueCard();
+    renderWordsPreview();
+    renderLibrary();
   });
-  $("tabWords").addEventListener("click", () => {
-    $("tabWords").classList.add("active");
-    $("tabStories").classList.remove("active");
-    $("wordsPanel").classList.remove("hidden");
-    $("storiesPanel").classList.add("hidden");
+  $("navStories").addEventListener("click", () => {
+    window.speechSynthesis?.cancel();
+    state.activeStory = null;
+    showView("homeView");
+    setActiveNav("navStories");
+    $("librarySection")?.scrollIntoView({ behavior: "smooth" });
+  });
+  $("navWords").addEventListener("click", () => {
+    window.speechSynthesis?.cancel();
+    showView("wordsPanel");
+    setActiveNav("navWords");
     state.flashFlipped = false;
     renderFlashcards();
+  });
+  $("navCreate").addEventListener("click", () => $("createModal").classList.remove("hidden"));
+
+  $("viewAllWordsBtn").addEventListener("click", () => $("navWords").click());
+  $("practiceWordsBtn").addEventListener("click", () => $("navWords").click());
+  $("backFromWordsBtn").addEventListener("click", () => $("navHome").click());
+
+  // Illustrated age-category cards
+  document.querySelectorAll(".age-card").forEach((card) => {
+    card.addEventListener("click", () => selectTier(card.dataset.tier, true));
+  });
+
+  // Library tier filter pills
+  document.querySelectorAll(".tier-btn").forEach((btn) => {
+    btn.addEventListener("click", () => selectTier(btn.dataset.tier, false));
   });
 
   // Flashcards controls
@@ -561,31 +676,12 @@ async function init() {
     renderFlashcards();
   });
 
-  // Tier switcher
-  document.querySelectorAll(".tier-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tier-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.tier = btn.dataset.tier;
-      document.body.className = `tier-${state.tier}`;
-      state.showTashkeel = state.tier !== "navigator";
-      renderLibrary();
-    });
-  });
-
   $("langSelect").addEventListener("change", (e) => {
     state.lang = e.target.value;
     applyLocale();
   });
 
-  $("backHomeBtn").addEventListener("click", () => {
-    window.speechSynthesis?.cancel();
-    $("readerView").classList.add("hidden");
-    $("homeView").classList.remove("hidden");
-    state.activeStory = null;
-    renderLibrary();
-    renderFlashcards();
-  });
+  $("backHomeBtn").addEventListener("click", () => $("navHome").click());
 
   $("tashkeelToggle").addEventListener("change", (e) => {
     state.showTashkeel = e.target.checked;
@@ -622,47 +718,33 @@ async function init() {
 
   $("generateStoryBtn").addEventListener("click", async () => {
     const btn = $("generateStoryBtn");
-    const heroName = $("heroNameInput").value;
-    const topic = $("topicSelect").value;
     btn.textContent = "Creating...";
     btn.disabled = true;
     try {
-      let story;
-      try {
-        const resp = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            child_name: heroName,
-            age_tier: state.tier,
-            topic,
-          }),
-        });
-        if (resp.ok && (resp.headers.get("content-type") || "").includes("json")) {
-          story = await resp.json();
-        }
-      } catch {
-        // Static hosting fallback
+      const resp = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          child_name: $("heroNameInput").value,
+          age_tier: state.tier === "all" ? "explorer" : state.tier,
+          topic: $("topicSelect").value,
+        }),
+      });
+      if (resp.ok) {
+        const story = await resp.json();
+        state.stories.unshift(story);
+        $("createModal").classList.add("hidden");
+        openStory(story);
       }
-      if (!story) {
-        story = buildClientFallbackStory(heroName, state.tier, topic);
-      }
-      state.stories.unshift(story);
-      $("createModal").classList.add("hidden");
-      openStory(story);
     } finally {
       btn.textContent = "Generate Story";
       btn.disabled = false;
     }
   });
 
-  $("parentBtn").addEventListener("click", () => {
-    updateParentDashboard();
-    $("parentGate").classList.remove("hidden");
-    $("parentPanel").classList.add("hidden");
-    $("parentPinInput").value = "";
-    $("parentModal").classList.remove("hidden");
-  });
+  // PIN-protected Parent Dashboard
+  $("parentBtn").addEventListener("click", openParentModal);
+  $("mobileParentBtn")?.addEventListener("click", openParentModal);
   $("closeParentModal").addEventListener("click", () => $("parentModal").classList.add("hidden"));
   $("unlockParentBtn").addEventListener("click", () => {
     if ($("parentPinInput").value === "1234") {
@@ -670,8 +752,12 @@ async function init() {
       $("parentPanel").classList.remove("hidden");
     }
   });
+  $("childNameInput").addEventListener("input", (e) => {
+    state.progress.childName = e.target.value;
+    saveProgress();
+  });
   $("resetProgressBtn").addEventListener("click", () => {
-    state.progress = { stars: 0, completed: [], words: [] };
+    state.progress = { childName: "", stars: 0, streak: 1, completed: [], words: [], lastRead: null };
     state.flashIndex = 0;
     saveProgress();
     renderLibrary();

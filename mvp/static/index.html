@@ -3,65 +3,180 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RawiNest — Arabic Stories MVP</title>
+  <title>RawiNest — Storytelling &amp; Vocabulary Companion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="tier-explorer">
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="logo">🪺</span>
+  <div class="desktop-shell">
+    <!-- PERSISTENT LEFT SIDEBAR (collapses nicely on mobile) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-circle">🪺</div>
         <div>
           <h1>RawiNest</h1>
-          <small>Storytelling &amp; vocabulary companion (2–14)</small>
+          <small>Storytelling. Learning. Growing.</small>
         </div>
       </div>
-      <div class="topbar-actions">
-        <select id="langSelect" aria-label="Support Language">
-          <option value="en">EN</option>
-          <option value="fr">FR</option>
-          <option value="de">DE</option>
-          <option value="es">ES</option>
-        </select>
-        <button id="parentBtn" class="icon-btn" title="Parent Zone">🔒</button>
-      </div>
-    </header>
 
-    <!-- HOME VIEW -->
-    <main id="homeView">
-      <div class="stats-bar">
-        <span>⭐ <strong id="starsCount">0</strong></span>
-        <span>🔥 <strong id="streakCount">1</strong> day</span>
-        <span>📚 <strong id="wordsCount">0</strong> words</span>
-      </div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button id="navHome" class="nav-item active" type="button">
+          <span class="nav-ico">🏠</span><span>Home</span>
+        </button>
+        <button id="navStories" class="nav-item" type="button">
+          <span class="nav-ico">📖</span><span>My Stories</span>
+        </button>
+        <button id="navWords" class="nav-item" type="button">
+          <span class="nav-ico">⭐</span><span>My Words</span>
+        </button>
+        <button id="navCreate" class="nav-item" type="button">
+          <span class="nav-ico">✨</span><span>Create Story</span>
+        </button>
+      </nav>
 
-      <!-- MODE TABS: STORIES | FLASHCARDS -->
-      <div class="mode-tabs">
-        <button id="tabStories" class="mode-tab active">📖 Stories</button>
-        <button id="tabWords" class="mode-tab">🗂️ My Words (<span id="tabWordsCount">0</span>)</button>
+      <div class="sidebar-footer">
+        <button id="parentBtn" class="nav-item parent-nav" type="button" title="PIN-protected Parent Dashboard">
+          <span class="nav-ico">🔒</span><span>Parent Zone</span>
+        </button>
       </div>
+    </aside>
 
-      <!-- STORIES PANEL -->
-      <section id="storiesPanel">
-        <section class="tiers">
-          <button class="tier-btn" data-tier="sprout">🌱 Sprout (2–5)</button>
-          <button class="tier-btn active" data-tier="explorer">🧭 Explorer (6–9)</button>
-          <button class="tier-btn" data-tier="navigator">🚀 Navigator (10–14)</button>
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-area">
+      <!-- TOP WELCOME BAR -->
+      <header class="welcome-bar">
+        <div class="welcome-left">
+          <div class="avatar-circle" id="childAvatar">👧</div>
+          <div>
+            <h2 id="welcomeHeading">Hello Explorer! ✨</h2>
+            <p id="welcomeSub">Ready for a new Arabic adventure?</p>
+          </div>
+        </div>
+
+        <div class="welcome-right">
+          <div class="stats-pill">
+            <span>⭐ <strong id="starsCount">0</strong> <small>Stars</small></span>
+            <span class="divider"></span>
+            <span>🔥 <strong id="streakCount">1</strong> <small>day</small></span>
+            <span class="divider"></span>
+            <span>📘 <strong id="wordsCount">0</strong> <small>Words</small></span>
+          </div>
+
+          <select id="langSelect" aria-label="Support Language">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="es">ES</option>
+          </select>
+
+          <button id="mobileParentBtn" class="icon-btn mobile-only" title="Parent Zone">🔒</button>
+        </div>
+      </header>
+
+      <!-- HOME DASHBOARD VIEW -->
+      <main id="homeView">
+        <!-- HERO ROW: CONTINUE READING + MY WORDS PREVIEW -->
+        <div class="hero-grid">
+          <!-- CONTINUE READING CARD -->
+          <section id="continueCard" class="continue-card">
+            <div class="continue-body">
+              <span class="pill-tag" id="continueTag">▶ Continue Reading</span>
+              <h3 id="continueTitleAr" class="ar-text" dir="rtl">—</h3>
+              <p id="continueTitleTr" class="continue-sub"></p>
+
+              <div class="continue-progress">
+                <span id="continuePct">0% complete</span>
+                <div class="progress-track">
+                  <div id="continueFill" class="progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <button id="resumeStoryBtn" class="primary-btn cta-btn" type="button">
+                ▶ Resume Story
+              </button>
+            </div>
+            <div class="continue-art">
+              <img id="continueImg" src="/images/explorer-star-sami.svg" alt="Story cover" />
+            </div>
+          </section>
+
+          <!-- MY WORDS PREVIEW CARD -->
+          <section class="words-preview-card">
+            <div class="card-head">
+              <h3>⭐ My Words</h3>
+              <button id="viewAllWordsBtn" class="link-btn" type="button">View all →</button>
+            </div>
+            <div id="wordsPreviewList" class="words-preview-list"></div>
+            <button id="practiceWordsBtn" class="practice-btn" type="button">
+              🎮 Practice Words
+            </button>
+          </section>
+        </div>
+
+        <!-- EXPLORE STORIES: 3 ILLUSTRATED AGE-CATEGORY CARDS -->
+        <section class="explore-section">
+          <div class="section-head">
+            <h2 id="exploreHeading">✨ Explore Stories</h2>
+            <button id="openCreateBtn" class="primary-btn" type="button">✨ Create Story</button>
+          </div>
+
+          <div class="age-cards-grid">
+            <button class="age-card sprout-card" data-tier="sprout" type="button">
+              <img src="/images/sprout-little-cat.svg" alt="Sprout (2-5)" />
+              <div class="age-card-body">
+                <span class="age-badge sprout-badge">Sprout (2–5)</span>
+                <h3>Magical Tales</h3>
+                <p>Short stories with gentle audio &amp; pictures</p>
+                <span class="explore-chip">Explore →</span>
+              </div>
+            </button>
+
+            <button class="age-card explorer-card" data-tier="explorer" type="button">
+              <img src="/images/explorer-star-sami.svg" alt="Explorer (6-9)" />
+              <div class="age-card-body">
+                <span class="age-badge explorer-badge">Explorer (6–9)</span>
+                <h3>Adventure Stories</h3>
+                <p>Fun stories, choices &amp; new vocabulary</p>
+                <span class="explore-chip">Explore →</span>
+              </div>
+            </button>
+
+            <button class="age-card navigator-card" data-tier="navigator" type="button">
+              <img src="/images/navigator-library-secret.svg" alt="Navigator (10-14)" />
+              <div class="age-card-body">
+                <span class="age-badge navigator-badge">Navigator (10–14)</span>
+                <h3>Epic Adventures</h3>
+                <p>Deeper stories, science &amp; big ideas</p>
+                <span class="explore-chip">Explore →</span>
+              </div>
+            </button>
+          </div>
         </section>
 
+        <!-- STORY LIBRARY GRID -->
+        <section id="librarySection" class="library-section">
+          <div class="section-head">
+            <h2 id="libraryHeading">Pick a Story</h2>
+            <div class="tiers">
+              <button class="tier-btn" data-tier="all" type="button">All</button>
+              <button class="tier-btn" data-tier="sprout" type="button">🌱 2–5</button>
+              <button class="tier-btn active" data-tier="explorer" type="button">🧭 6–9</button>
+              <button class="tier-btn" data-tier="navigator" type="button">🚀 10–14</button>
+            </div>
+          </div>
+          <div id="storyGrid" class="story-grid"></div>
+        </section>
+      </main>
+
+      <!-- FLASHCARDS VIEW -->
+      <main id="wordsPanel" class="hidden">
         <div class="section-head">
-          <h2 id="libraryHeading">Pick a Story</h2>
-          <button id="openCreateBtn" class="primary-btn">✨ Create Story</button>
+          <h2>🗂️ My Words Flashcards (<span id="tabWordsCount">0</span>)</h2>
+          <button id="backFromWordsBtn" class="ghost-btn" type="button">← Home</button>
         </div>
 
-        <div id="storyGrid" class="story-grid"></div>
-      </section>
-
-      <!-- FLASHCARDS PANEL -->
-      <section id="wordsPanel" class="hidden">
         <div id="wordsEmpty" class="empty-state">
           <div class="scene-emoji">🗂️</div>
           <h3 id="emptyWordsTitle">No words saved yet</h3>
@@ -77,7 +192,7 @@
           <div id="flashcard" class="flashcard" role="button" tabindex="0">
             <div id="flashFront">
               <div id="flashWordAr" class="ar-text modal-word" dir="rtl"></div>
-              <button id="flashSpeakBtn" class="primary-btn small">🔊 Listen</button>
+              <button id="flashSpeakBtn" class="primary-btn small" type="button">🔊 Listen</button>
               <p class="hint" id="flipHint">Tap card to reveal meaning</p>
             </div>
             <div id="flashBack" class="hidden">
@@ -87,163 +202,168 @@
           </div>
 
           <div class="flash-actions">
-            <button id="flashPrevBtn" class="ghost-btn">Back</button>
-            <button id="flashMasterBtn" class="primary-btn">✅ I know it!</button>
-            <button id="flashNextBtn" class="ghost-btn">Next</button>
+            <button id="flashPrevBtn" class="ghost-btn" type="button">Back</button>
+            <button id="flashMasterBtn" class="primary-btn" type="button">✅ I know it!</button>
+            <button id="flashNextBtn" class="ghost-btn" type="button">Next</button>
           </div>
         </div>
-      </section>
-    </main>
+      </main>
 
-    <!-- READER VIEW -->
-    <main id="readerView" class="hidden">
-      <div class="reader-top">
-        <button id="backHomeBtn" class="ghost-btn">← Library</button>
-        <label class="toggle-wrap">
-          <span>تشكيل</span>
-          <input type="checkbox" id="tashkeelToggle" checked />
-        </label>
-      </div>
-
-      <div class="progress-track" aria-label="Reading progress">
-        <div id="readerProgressFill" class="progress-fill" style="width: 33%"></div>
-      </div>
-
-      <div class="reader-card">
-        <img id="sceneImg" class="scene-img hidden" alt="Story illustration" />
-        <div id="sceneEmoji" class="scene-emoji">🌟</div>
-        <h2 id="storyTitleAr" class="ar-text title-ar" dir="rtl"></h2>
-        <p id="storyTitleTr" class="subtitle"></p>
-
-        <div id="sceneText" class="ar-text scene-text" dir="rtl"></div>
-
-        <div class="audio-row">
-          <button id="readAloudBtn" class="primary-btn">🔊 Read Aloud</button>
-          <select id="voiceSelect" aria-label="Narrator Voice">
-            <option value="Hala">🎙️ Hala</option>
-            <option value="Zayd">🎙️ Zayd</option>
-          </select>
-          <button id="speedBtn" class="ghost-btn">1.0×</button>
+      <!-- READER VIEW -->
+      <main id="readerView" class="hidden">
+        <div class="reader-top">
+          <button id="backHomeBtn" class="ghost-btn" type="button">← Back Home</button>
+          <label class="toggle-wrap">
+            <span>تشكيل</span>
+            <input type="checkbox" id="tashkeelToggle" checked />
+          </label>
         </div>
 
-        <p class="hint" id="tapHint">Tap a word below to hear, translate &amp; save it:</p>
-        <div id="glossaryRow" class="glossary-row" dir="rtl"></div>
-      </div>
-
-      <!-- INTERACTIVE STORY CHOICES -->
-      <div id="choiceBox" class="choice-box hidden">
-        <h3 id="choiceTitle">What happens next?</h3>
-        <div id="choiceOptions" class="choice-options" dir="rtl"></div>
-        <div id="choiceOutcome" class="choice-outcome hidden">
-          <div id="outcomeEmoji" class="outcome-emoji">✨</div>
-          <p id="outcomeAr" class="ar-text" dir="rtl"></p>
-          <p id="outcomeTr" class="subtitle"></p>
+        <div class="progress-track" aria-label="Reading progress">
+          <div id="readerProgressFill" class="progress-fill" style="width: 33%"></div>
         </div>
-      </div>
 
-      <!-- QUICK QUIZ -->
-      <div id="quizBox" class="quiz-box hidden">
-        <h3 id="quizTitle">Quick Quiz</h3>
-        <p id="quizQAr" class="ar-text" dir="rtl"></p>
-        <p id="quizQTr" class="subtitle"></p>
-        <div id="quizOptions" class="quiz-options" dir="rtl"></div>
-        <p id="quizFeedback" class="quiz-feedback"></p>
-        <div id="storySummary" class="story-summary hidden"></div>
-      </div>
+        <div class="reader-card">
+          <img id="sceneImg" class="scene-img hidden" alt="Story illustration" />
+          <div id="sceneEmoji" class="scene-emoji">🌟</div>
+          <h2 id="storyTitleAr" class="ar-text title-ar" dir="rtl"></h2>
+          <p id="storyTitleTr" class="subtitle"></p>
 
-      <div class="reader-nav">
-        <button id="prevSceneBtn" class="ghost-btn">Back</button>
-        <span id="sceneCounter">1 / 3</span>
-        <button id="nextSceneBtn" class="primary-btn">Next</button>
-      </div>
-    </main>
+          <div id="sceneText" class="ar-text scene-text" dir="rtl"></div>
 
-    <!-- WORD POPUP -->
-    <div id="wordModal" class="modal hidden">
-      <div class="modal-card">
-        <button id="closeWordModal" class="modal-close">✕</button>
-        <div id="modalWordAr" class="ar-text modal-word" dir="rtl"></div>
-        <button id="speakWordBtn" class="primary-btn small">🔊 Listen</button>
-        <div id="modalTranslations" class="translation-grid"></div>
-        <p class="saved-badge">🗂️ Saved to My Words!</p>
-      </div>
+          <div class="audio-row">
+            <button id="readAloudBtn" class="primary-btn" type="button">🔊 Read Aloud</button>
+            <select id="voiceSelect" aria-label="Narrator Voice">
+              <option value="Hala">🎙️ Hala</option>
+              <option value="Zayd">🎙️ Zayd</option>
+            </select>
+            <button id="speedBtn" class="ghost-btn" type="button">1.0×</button>
+          </div>
+
+          <p class="hint" id="tapHint">Tap a word below or inside the sentence to hear, translate &amp; save it:</p>
+          <div id="glossaryRow" class="glossary-row" dir="rtl"></div>
+        </div>
+
+        <!-- INTERACTIVE STORY CHOICES -->
+        <div id="choiceBox" class="choice-box hidden">
+          <h3 id="choiceTitle">What happens next?</h3>
+          <div id="choiceOptions" class="choice-options" dir="rtl"></div>
+          <div id="choiceOutcome" class="choice-outcome hidden">
+            <div id="outcomeEmoji" class="outcome-emoji">✨</div>
+            <p id="outcomeAr" class="ar-text" dir="rtl"></p>
+            <p id="outcomeTr" class="subtitle"></p>
+          </div>
+        </div>
+
+        <!-- QUICK QUIZ -->
+        <div id="quizBox" class="quiz-box hidden">
+          <h3 id="quizTitle">Quick Quiz</h3>
+          <p id="quizQAr" class="ar-text" dir="rtl"></p>
+          <p id="quizQTr" class="subtitle"></p>
+          <div id="quizOptions" class="quiz-options" dir="rtl"></div>
+          <p id="quizFeedback" class="quiz-feedback"></p>
+          <div id="storySummary" class="story-summary hidden"></div>
+        </div>
+
+        <div class="reader-nav">
+          <button id="prevSceneBtn" class="ghost-btn" type="button">Back</button>
+          <span id="sceneCounter">1 / 3</span>
+          <button id="nextSceneBtn" class="primary-btn" type="button">Next</button>
+        </div>
+      </main>
     </div>
+  </div>
 
-    <!-- CREATE STORY MODAL -->
-    <div id="createModal" class="modal hidden">
-      <div class="modal-card">
-        <button id="closeCreateModal" class="modal-close">✕</button>
-        <h3>✨ Create My Story</h3>
-        <label class="field">
-          <span>Hero Name</span>
-          <input id="heroNameInput" type="text" placeholder="e.g. سَامِي or Lina" value="سَامِي" />
-        </label>
-        <label class="field">
-          <span>Topic</span>
-          <select id="topicSelect">
-            <option value="space">🚀 Space</option>
-            <option value="animals">🦁 Animals</option>
-            <option value="football">⚽ Football</option>
-            <option value="science">🔬 Science</option>
-          </select>
-        </label>
-        <button id="generateStoryBtn" class="primary-btn full">Generate Story</button>
-      </div>
+  <!-- WORD POPUP -->
+  <div id="wordModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeWordModal" class="modal-close" type="button">✕</button>
+      <div id="modalWordAr" class="ar-text modal-word" dir="rtl"></div>
+      <button id="speakWordBtn" class="primary-btn small" type="button">🔊 Listen</button>
+      <div id="modalTranslations" class="translation-grid"></div>
+      <p class="saved-badge">🗂️ Saved to My Words!</p>
     </div>
+  </div>
 
-    <!-- PARENT MODAL -->
-    <div id="parentModal" class="modal hidden">
-      <div class="modal-card">
-        <button id="closeParentModal" class="modal-close">✕</button>
-        <h3>🔒 Parent Zone</h3>
-        <div id="parentGate">
-          <p>Enter PIN (demo: <strong>1234</strong>):</p>
-          <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" />
-          <button id="unlockParentBtn" class="primary-btn full">Unlock</button>
+  <!-- CREATE STORY MODAL -->
+  <div id="createModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeCreateModal" class="modal-close" type="button">✕</button>
+      <h3>✨ Create My Story</h3>
+      <label class="field">
+        <span>Hero Name</span>
+        <input id="heroNameInput" type="text" placeholder="e.g. سَامِي or Lina" value="سَامِي" />
+      </label>
+      <label class="field">
+        <span>Topic</span>
+        <select id="topicSelect">
+          <option value="space">🚀 Space</option>
+          <option value="animals">🦁 Animals</option>
+          <option value="football">⚽ Football</option>
+          <option value="science">🔬 Science</option>
+        </select>
+      </label>
+      <button id="generateStoryBtn" class="primary-btn full" type="button">Generate Story</button>
+    </div>
+  </div>
+
+  <!-- PARENT DASHBOARD MODAL (PIN-PROTECTED) -->
+  <div id="parentModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeParentModal" class="modal-close" type="button">✕</button>
+      <h3>🔒 Parent Dashboard</h3>
+      <div id="parentGate">
+        <p>Enter PIN (demo: <strong>1234</strong>):</p>
+        <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" />
+        <button id="unlockParentBtn" class="primary-btn full" type="button">Unlock</button>
+      </div>
+      <div id="parentPanel" class="hidden">
+        <label class="field">
+          <span>Child Display Name</span>
+          <input id="childNameInput" type="text" placeholder="e.g. Yomna" />
+        </label>
+
+        <div class="parent-stats-grid">
+          <div class="p-stat">
+            <strong id="pCompleted">0</strong>
+            <span>Stories</span>
+          </div>
+          <div class="p-stat">
+            <strong id="pWords">0</strong>
+            <span>Words</span>
+          </div>
+          <div class="p-stat">
+            <strong id="pMastered">0</strong>
+            <span>Mastered</span>
+          </div>
         </div>
-        <div id="parentPanel" class="hidden">
-          <div class="parent-stats-grid">
-            <div class="p-stat">
-              <strong id="pCompleted">0</strong>
-              <span>Stories</span>
-            </div>
-            <div class="p-stat">
-              <strong id="pWords">0</strong>
-              <span>Words</span>
-            </div>
-            <div class="p-stat">
-              <strong id="pMastered">0</strong>
-              <span>Mastered</span>
-            </div>
-          </div>
 
-          <div class="p-section">
-            <div class="p-row">
-              <span>Vocabulary Mastery</span>
-              <strong id="pMasteryPct">0%</strong>
-            </div>
-            <div class="progress-track">
-              <div id="pMasteryFill" class="progress-fill" style="width: 0%"></div>
-            </div>
+        <div class="p-section">
+          <div class="p-row">
+            <span>Vocabulary Mastery</span>
+            <strong id="pMasteryPct">0%</strong>
           </div>
-
-          <div class="p-section">
-            <div class="p-label">Active Level</div>
-            <div id="pTierLabel" class="p-pill">Explorer (6–9)</div>
+          <div class="progress-track">
+            <div id="pMasteryFill" class="progress-fill" style="width: 0%"></div>
           </div>
-
-          <div class="p-section">
-            <div class="p-label">Badges Earned</div>
-            <div id="pBadges" class="badges-row"></div>
-          </div>
-
-          <div class="p-section">
-            <div class="p-label">Recommended Next</div>
-            <div id="pRecommend" class="p-recommend">—</div>
-          </div>
-
-          <button id="resetProgressBtn" class="ghost-btn full">Reset Local Progress</button>
         </div>
+
+        <div class="p-section">
+          <div class="p-label">Active Level</div>
+          <div id="pTierLabel" class="p-pill">Explorer (6–9)</div>
+        </div>
+
+        <div class="p-section">
+          <div class="p-label">Badges Earned</div>
+          <div id="pBadges" class="badges-row"></div>
+        </div>
+
+        <div class="p-section">
+          <div class="p-label">Recommended Next</div>
+          <div id="pRecommend" class="p-recommend">—</div>
+        </div>
+
+        <button id="resetProgressBtn" class="ghost-btn full" type="button">Reset Local Progress</button>
       </div>
     </div>
   </div>
