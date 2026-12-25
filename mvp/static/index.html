@@ -16,7 +16,7 @@
         <span class="logo">🪺</span>
         <div>
           <h1>RawiNest</h1>
-          <small>storrytelling.mycloudhomelab.click</small>
+          <small>Storytelling &amp; vocabulary companion (2–14)</small>
         </div>
       </div>
       <div class="topbar-actions">
@@ -105,6 +105,10 @@
         </label>
       </div>
 
+      <div class="progress-track" aria-label="Reading progress">
+        <div id="readerProgressFill" class="progress-fill" style="width: 33%"></div>
+      </div>
+
       <div class="reader-card">
         <img id="sceneImg" class="scene-img hidden" alt="Story illustration" />
         <div id="sceneEmoji" class="scene-emoji">🌟</div>
@@ -144,6 +148,7 @@
         <p id="quizQTr" class="subtitle"></p>
         <div id="quizOptions" class="quiz-options" dir="rtl"></div>
         <p id="quizFeedback" class="quiz-feedback"></p>
+        <div id="storySummary" class="story-summary hidden"></div>
       </div>
 
       <div class="reader-nav">
@@ -197,10 +202,46 @@
           <button id="unlockParentBtn" class="primary-btn full">Unlock</button>
         </div>
         <div id="parentPanel" class="hidden">
-          <p><strong>Completed Stories:</strong> <span id="pCompleted">0</span></p>
-          <p><strong>Words Saved:</strong> <span id="pWords">0</span></p>
-          <p><strong>Words Mastered:</strong> <span id="pMastered">0</span></p>
-          <p><strong>Active Domain:</strong> storrytelling.mycloudhomelab.click</p>
+          <div class="parent-stats-grid">
+            <div class="p-stat">
+              <strong id="pCompleted">0</strong>
+              <span>Stories</span>
+            </div>
+            <div class="p-stat">
+              <strong id="pWords">0</strong>
+              <span>Words</span>
+            </div>
+            <div class="p-stat">
+              <strong id="pMastered">0</strong>
+              <span>Mastered</span>
+            </div>
+          </div>
+
+          <div class="p-section">
+            <div class="p-row">
+              <span>Vocabulary Mastery</span>
+              <strong id="pMasteryPct">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="pMasteryFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-section">
+            <div class="p-label">Active Level</div>
+            <div id="pTierLabel" class="p-pill">Explorer (6–9)</div>
+          </div>
+
+          <div class="p-section">
+            <div class="p-label">Badges Earned</div>
+            <div id="pBadges" class="badges-row"></div>
+          </div>
+
+          <div class="p-section">
+            <div class="p-label">Recommended Next</div>
+            <div id="pRecommend" class="p-recommend">—</div>
+          </div>
+
           <button id="resetProgressBtn" class="ghost-btn full">Reset Local Progress</button>
         </div>
       </div>

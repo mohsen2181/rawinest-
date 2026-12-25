@@ -85,6 +85,58 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+function stripTashkeel(str) {
+  return (str || "").replace(/[\u064B-\u065F\u0670]/g, "");
+}
+
+function getBadges() {
+  const badges = [];
+  if (state.progress.completed.length >= 1) badges.push("🏅 First Story");
+  if (state.progress.completed.length >= 3) badges.push("🏆 Bookworm");
+  if (state.progress.words.length >= 3) badges.push("📚 Word Collector");
+  if (state.progress.words.filter((w) => w.mastered).length >= 3) badges.push("🎓 Fast Learner");
+  if (state.progress.stars >= 2) badges.push("⭐ Star Reader");
+  return badges;
+}
+
+function updateParentDashboard() {
+  const totalWords = state.progress.words.length;
+  const mastered = state.progress.words.filter((w) => w.mastered).length;
+  const pct = totalWords ? Math.round((mastered / totalWords) * 100) : 0;
+
+  if ($("pMasteryPct")) $("pMasteryPct").textContent = `${pct}%`;
+  if ($("pMasteryFill")) $("pMasteryFill").style.width = `${pct}%`;
+
+  const tierLabels = {
+    sprout: "🌱 Sprout (2–5)",
+    explorer: "🧭 Explorer (6–9)",
+    navigator: "🚀 Navigator (10–14)",
+  };
+  if ($("pTierLabel")) $("pTierLabel").textContent = tierLabels[state.tier] || state.tier;
+
+  const badgesEl = $("pBadges");
+  if (badgesEl) {
+    const badges = getBadges();
+    badgesEl.innerHTML = badges.length
+      ? badges.map((b) => `<span class="badge-chip">${b}</span>`).join("")
+      : `<span class="hint">Complete a story or save 3 words to unlock badges!</span>`;
+  }
+
+  const recEl = $("pRecommend");
+  if (recEl) {
+    const unread = state.stories.find(
+      (s) => !state.progress.completed.includes(s.story_id)
+    );
+    if (unread) {
+      const tr = unread.title_translations?.[state.lang] || unread.title_translations?.en || unread.title_ar_plain;
+      const newCount = (unread.scenes || []).reduce((acc, sc) => acc + (sc.glossary || []).length, 0);
+      recEl.textContent = `${unread.emoji || "📖"} ${tr} (${newCount} words to learn)`;
+    } else {
+      recEl.textContent = "🎉 All current stories completed! Create a new AI story.";
+    }
+  }
+}
+
 function saveProgress() {
   localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
   const totalWords = state.progress.words.length;
@@ -96,6 +148,7 @@ function saveProgress() {
   $("pCompleted").textContent = state.progress.completed.length;
   $("pWords").textContent = totalWords;
   $("pMastered").textContent = mastered;
+  updateParentDashboard();
 }
 
 let activeAudio = null;
@@ -237,7 +290,40 @@ function renderScene() {
   }
   $("storyTitleAr").textContent = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
   $("storyTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
-  $("sceneText").textContent = state.showTashkeel ? scene.text_ar_tashkeel : scene.text_ar_plain;
+  const pct = Math.round(((state.sceneIndex + 1) / story.scenes.length) * 100);
+  if ($("readerProgressFill")) $("readerProgressFill").style.width = `${pct}%`;
+
+  const rawText = state.showTashkeel ? scene.text_ar_tashkeel : scene.text_ar_plain;
+  const sceneTextEl = $("sceneText");
+  sceneTextEl.innerHTML = "";
+  const glossary = scene.glossary || [];
+  const savedSet = new Set(state.progress.words.map((x) => stripTashkeel(x.word_ar)));
+
+  // Split preserving whitespace so every Arabic word in context can be tapped
+  rawText.split(/(\s+)/).forEach((token) => {
+    if (!token || /^\s+$/.test(token)) {
+      sceneTextEl.appendChild(document.createTextNode(token));
+      return;
+    }
+    const cleanTok = stripTashkeel(token).replace(/[.,،!؟:;()"«»]/g, "");
+    const match = glossary.find((g) => {
+      const cleanGloss = stripTashkeel(g.word_ar).replace(/[.,،!؟:;()"«»]/g, "");
+      return cleanGloss && (cleanTok === cleanGloss || cleanTok.includes(cleanGloss));
+    });
+    if (match) {
+      const span = document.createElement("span");
+      span.className = "inline-word" + (savedSet.has(stripTashkeel(match.word_ar)) ? " saved" : "");
+      span.textContent = token;
+      span.title = "Tap to hear & translate";
+      span.addEventListener("click", () => {
+        span.classList.add("saved");
+        openWordPopup(match);
+      });
+      sceneTextEl.appendChild(span);
+    } else {
+      sceneTextEl.appendChild(document.createTextNode(token));
+    }
+  });
   $("sceneCounter").textContent = `${state.sceneIndex + 1} / ${story.scenes.length}`;
   $("prevSceneBtn").disabled = state.sceneIndex === 0;
   $("nextSceneBtn").disabled = isLast;
@@ -289,6 +375,8 @@ function renderScene() {
     $("quizQAr").textContent = q.question_ar;
     $("quizQTr").textContent = q.question_translations?.[state.lang] || q.question_translations?.en || "";
     $("quizFeedback").textContent = "";
+    const summaryEl = $("storySummary");
+    if (summaryEl) summaryEl.classList.add("hidden");
     const opts = $("quizOptions");
     opts.innerHTML = "";
     q.options_ar.forEach((optText, idx) => {
@@ -303,6 +391,12 @@ function renderScene() {
             state.progress.completed.push(story.story_id);
             state.progress.stars += 1;
             saveProgress();
+          }
+          if (summaryEl) {
+            const storyWordCount = (story.scenes || []).reduce((a, sc) => a + (sc.glossary || []).length, 0);
+            const badges = getBadges();
+            summaryEl.innerHTML = `🌟 Story complete! <strong>${storyWordCount} Arabic words</strong> practiced • ${badges.length} badge(s) unlocked!`;
+            summaryEl.classList.remove("hidden");
           }
         } else {
           btn.classList.add("wrong");
@@ -563,6 +657,7 @@ async function init() {
   });
 
   $("parentBtn").addEventListener("click", () => {
+    updateParentDashboard();
     $("parentGate").classList.remove("hidden");
     $("parentPanel").classList.add("hidden");
     $("parentPinInput").value = "";
