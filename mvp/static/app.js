@@ -101,6 +101,8 @@ const state = {
   createTopic: "space",
   createLangMode: "ar",
   createLength: "short",
+  createMultiChar: true,
+  createCharacters: ["grandpa", "grandma", "dad", "mom", "child"],
   lang: "en",
   activeStory: null,
   sceneIndex: 0,
@@ -299,7 +301,16 @@ function saveProgress() {
 
 let activeAudio = null;
 
-async function speakArabic(text) {
+const SPEAKER_EMOJI = {
+  narrator: "📖",
+  grandpa: "👴",
+  grandma: "👵",
+  dad: "👨",
+  mom: "👩",
+  child: "🧒",
+};
+
+async function speakArabic(text, character = "") {
   if (!text) return;
   if (activeAudio) {
     activeAudio.pause();
@@ -314,7 +325,7 @@ async function speakArabic(text) {
     const resp = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice }),
+      body: JSON.stringify({ text, voice, character }),
     });
     if (resp.ok) {
       const data = await resp.json();
@@ -322,7 +333,11 @@ async function speakArabic(text) {
         const audio = new Audio(data.audio_url);
         audio.playbackRate = state.speed;
         activeAudio = audio;
-        await audio.play();
+        await new Promise((resolve) => {
+          audio.onended = resolve;
+          audio.onerror = resolve;
+          audio.play().catch(resolve);
+        });
         return;
       }
     }
@@ -331,10 +346,14 @@ async function speakArabic(text) {
   }
 
   if (!("speechSynthesis" in window)) return;
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "ar-SA";
-  utter.rate = state.speed;
-  window.speechSynthesis.speak(utter);
+  await new Promise((resolve) => {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "ar-SA";
+    utter.rate = state.speed;
+    utter.onend = resolve;
+    utter.onerror = resolve;
+    window.speechSynthesis.speak(utter);
+  });
 }
 
 function setActiveNav(activeId) {
@@ -533,6 +552,51 @@ function renderScene() {
     chip.addEventListener("click", () => openWordPopup(w));
     glossaryRow.appendChild(chip);
   });
+
+  // Family Cast multi-character dialogue bubbles
+  const dlgEl = $("dialogueList");
+  const playCastBtn = $("playCastBtn");
+  const dialogue = Array.isArray(scene.dialogue) ? scene.dialogue : [];
+  if (dialogue.length && dlgEl && playCastBtn) {
+    dlgEl.innerHTML = "";
+    dlgEl.classList.remove("hidden");
+    playCastBtn.classList.remove("hidden");
+    const bubbles = [];
+    dialogue.forEach((line) => {
+      const spk = (line.speaker || "narrator").toLowerCase();
+      const b = document.createElement("div");
+      b.className = `dialogue-bubble spk-${spk}`;
+      const lineText = state.showTashkeel ? (line.text_ar_tashkeel || line.text_ar_plain) : (line.text_ar_plain || line.text_ar_tashkeel);
+      b.innerHTML = `
+        <div style="flex:1">
+          <div class="dlg-speaker">${SPEAKER_EMOJI[spk] || "🎙️"} ${line.name_ar || spk}</div>
+          <div class="dlg-text">${lineText}</div>
+        </div>
+        <button class="dlg-play" type="button" title="Play line">🔊</button>
+      `;
+      b.querySelector(".dlg-play").addEventListener("click", async () => {
+        bubbles.forEach((x) => x.classList.remove("speaking"));
+        b.classList.add("speaking");
+        await speakArabic(line.text_ar_tashkeel || line.text_ar_plain, spk);
+        b.classList.remove("speaking");
+      });
+      dlgEl.appendChild(b);
+      bubbles.push(b);
+    });
+    playCastBtn.onclick = async () => {
+      playCastBtn.disabled = true;
+      for (let i = 0; i < dialogue.length; i++) {
+        bubbles.forEach((x) => x.classList.remove("speaking"));
+        bubbles[i].classList.add("speaking");
+        await speakArabic(dialogue[i].text_ar_tashkeel || dialogue[i].text_ar_plain, (dialogue[i].speaker || "narrator").toLowerCase());
+        bubbles[i].classList.remove("speaking");
+      }
+      playCastBtn.disabled = false;
+    };
+  } else if (dlgEl && playCastBtn) {
+    dlgEl.classList.add("hidden");
+    playCastBtn.classList.add("hidden");
+  }
 
   const choiceBox = $("choiceBox");
   const outcomeBox = $("choiceOutcome");
@@ -819,6 +883,27 @@ async function init() {
       state.createLength = pill.dataset.length;
     });
   });
+  document.querySelectorAll("#createCastPills .seg-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#createCastPills .seg-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.createMultiChar = pill.dataset.cast === "family";
+      $("createCharChips")?.classList.toggle("hidden", !state.createMultiChar);
+    });
+  });
+
+  document.querySelectorAll("#createCharChips .char-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      chip.classList.toggle("active");
+      const active = [...document.querySelectorAll("#createCharChips .char-chip.active")].map((c) => c.dataset.char);
+      if (!active.length) {
+        chip.classList.add("active");
+        state.createCharacters = [chip.dataset.char];
+      } else {
+        state.createCharacters = active;
+      }
+    });
+  });
 
   $("generateStoryBtn").addEventListener("click", async () => {
     const btn = $("generateStoryBtn");
@@ -834,6 +919,8 @@ async function init() {
           topic: state.createTopic,
           story_language: state.createLangMode,
           story_length: state.createLength,
+          multi_character: state.createMultiChar,
+          characters: state.createCharacters,
         }),
       });
       if (resp.ok) {

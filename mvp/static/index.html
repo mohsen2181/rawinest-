@@ -247,9 +247,11 @@
           <p id="storyTitleTr" class="subtitle"></p>
 
           <div id="sceneText" class="ar-text scene-text" dir="rtl"></div>
+          <div id="dialogueList" class="dialogue-list hidden" dir="rtl"></div>
 
           <div class="audio-row">
             <button id="readAloudBtn" class="primary-btn" type="button">🔊 Read Aloud</button>
+            <button id="playCastBtn" class="primary-btn cast-btn hidden" type="button">🎭 Play Cast Voices</button>
             <select id="voiceSelect" aria-label="Narrator Voice">
               <option value="Hala">🎙️ Hala</option>
               <option value="Zayd">🎙️ Zayd</option>
@@ -381,6 +383,21 @@
           <button type="button" class="seg-pill active" data-length="short">Short · 5 min</button>
           <button type="button" class="seg-pill" data-length="medium">Medium · 10 min</button>
           <button type="button" class="seg-pill" data-length="long">Long · 15 min</button>
+        </div>
+      </div>
+
+      <div class="create-step">
+        <div class="step-label">5. Storytelling cast</div>
+        <div class="seg-pills" id="createCastPills">
+          <button type="button" class="seg-pill" data-cast="single">🎙️ Single Narrator</button>
+          <button type="button" class="seg-pill active" data-cast="family">👨‍👩‍👧‍👦 Family Cast</button>
+        </div>
+        <div class="cast-chips" id="createCharChips">
+          <button type="button" class="char-chip active" data-char="grandpa">👴 Grandpa</button>
+          <button type="button" class="char-chip active" data-char="grandma">👵 Grandma</button>
+          <button type="button" class="char-chip active" data-char="dad">👨 Dad</button>
+          <button type="button" class="char-chip active" data-char="mom">👩 Mom</button>
+          <button type="button" class="char-chip active" data-char="child">🧒 Child</button>
         </div>
       </div>
 

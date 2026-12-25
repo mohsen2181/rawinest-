@@ -78,9 +78,27 @@ def _list_stories() -> list:
     return generated + _load_seed_stories()
 
 
-def _generate_story(child_name: str, age_tier: str, topic: str) -> dict:
+def _generate_story(
+    child_name: str,
+    age_tier: str,
+    topic: str,
+    multi_character: bool = False,
+    characters: list | None = None,
+) -> dict:
     name = (child_name or "سَامِي").strip()[:40]
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
+
+    valid_cast = ["grandpa", "grandma", "dad", "mom", "child"]
+    selected = [c for c in (characters or valid_cast) if c in valid_cast] or valid_cast
+    cast_names = ", ".join(["narrator"] + selected)
+
+    cast_rule = (
+        f" Include this exact cast: {cast_names}. "
+        "For EACH scene, include a 'dialogue' array of 2-3 short spoken lines with keys "
+        f"{{speaker (one of: {cast_names}), name_ar, text_ar_tashkeel, text_ar_plain}}. "
+        if multi_character
+        else ""
+    )
 
     system = [
         {
@@ -91,6 +109,7 @@ def _generate_story(child_name: str, age_tier: str, topic: str) -> dict:
                 "Use accurate Arabic diacritics (tashkeel) in text_ar_tashkeel and title_ar_tashkeel, "
                 "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
                 "Translate title, each glossary word (2-3 per scene), choices, and quiz question into en, fr, de, and es."
+                + cast_rule
             )
         }
     ]
@@ -101,10 +120,12 @@ def _generate_story(child_name: str, age_tier: str, topic: str) -> dict:
         "Output ONLY JSON with this exact schema:\n"
         '{"title_ar_tashkeel":"...","title_ar_plain":"...","emoji":"single emoji",'
         '"title_translations":{"en":"...","fr":"...","de":"...","es":"..."},'
-        f'"age_tier":"{age_tier}","topic":"{topic}",'
+        f'"age_tier":"{age_tier}","topic":"{topic}","multi_character":{str(multi_character).lower()},'
         '"scenes":[{"scene_number":1,"emoji":"single emoji","text_ar_tashkeel":"...","text_ar_plain":"...",'
+        '"dialogue":[{"speaker":"narrator","name_ar":"الرَّاوِي","text_ar_tashkeel":"...","text_ar_plain":"..."}],'
         '"glossary":[{"word_ar":"...","translations":{"en":"...","fr":"...","de":"...","es":"..."}}]},'
         '{"scene_number":2,"emoji":"single emoji","text_ar_tashkeel":"...","text_ar_plain":"...",'
+        '"dialogue":[{"speaker":"grandpa","name_ar":"الجَدُّ","text_ar_tashkeel":"...","text_ar_plain":"..."}],'
         '"glossary":[{"word_ar":"...","translations":{"en":"...","fr":"...","de":"...","es":"..."}}],'
         '"choices":[{"label_ar":"...","label_translations":{"en":"...","fr":"...","de":"...","es":"..."},'
         '"outcome_ar":"...","outcome_translations":{"en":"...","fr":"...","de":"...","es":"..."},"outcome_emoji":"✨"},'
@@ -149,7 +170,17 @@ def _generate_story(child_name: str, age_tier: str, topic: str) -> dict:
     return story
 
 
-def _synthesize_cached_tts(text: str, voice_id: str = "Hala") -> dict:
+CHARACTER_VOICES = {
+    "narrator": ("Hala", "neural", "92%"),
+    "mom":      ("Hala", "neural", "96%"),
+    "child":    ("Zeina", "standard", "105%"),
+    "dad":      ("Zayd", "neural", "96%"),
+    "grandpa":  ("Zayd", "neural", "82%"),
+    "grandma":  ("Hala", "neural", "80%"),
+}
+
+
+def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "") -> dict:
     clean = (text or "").strip()[:500]
     if not clean:
         return {"error": "Empty text"}
@@ -159,8 +190,15 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala") -> dict:
         "Zayd": ("neural", "arb"),
         "Zeina": ("standard", "arb"),
     }
-    voice = voice_id if voice_id in allowed_voices else "Hala"
-    engine, lang_code = allowed_voices[voice]
+
+    char_key = (character or "").strip().lower()
+    if char_key in CHARACTER_VOICES:
+        voice, engine, rate = CHARACTER_VOICES[char_key]
+        lang_code = "arb"
+    else:
+        voice = voice_id if voice_id in allowed_voices else "Hala"
+        engine, lang_code = allowed_voices[voice]
+        rate = "92%"
 
     # Escape XML special characters before wrapping in SSML for warmer storytelling pacing.
     ssml_body = (
@@ -168,14 +206,20 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala") -> dict:
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
-    ssml_text = f'<speak><prosody rate="92%">{ssml_body}</prosody></speak>'
+    ssml_text = f'<speak><prosody rate="{rate}">{ssml_body}</prosody></speak>'
 
-    digest = hashlib.sha256(f"{voice}:{engine}:92:{clean}".encode("utf-8")).hexdigest()[:20]
+    digest = hashlib.sha256(f"{voice}:{engine}:{rate}:{clean}".encode("utf-8")).hexdigest()[:20]
     s3_key = f"audio/{digest}.mp3"
 
     try:
         s3.head_object(Bucket=BUCKET_NAME, Key=s3_key)
-        return {"audio_url": f"/{s3_key}", "voice": voice, "engine": engine, "cached": True}
+        return {
+            "audio_url": f"/{s3_key}",
+            "voice": voice,
+            "engine": engine,
+            "character": char_key or None,
+            "cached": True,
+        }
     except ClientError:
         pass
 
@@ -195,7 +239,13 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala") -> dict:
         ContentType="audio/mpeg",
         CacheControl="public, max-age=31536000, immutable",
     )
-    return {"audio_url": f"/{s3_key}", "voice": voice, "engine": engine, "cached": False}
+    return {
+        "audio_url": f"/{s3_key}",
+        "voice": voice,
+        "engine": engine,
+        "character": char_key or None,
+        "cached": False,
+    }
 
 
 def lambda_handler(event, _context):
@@ -226,6 +276,8 @@ def lambda_handler(event, _context):
                 body.get("child_name", "سَامِي"),
                 body.get("age_tier", "explorer"),
                 body.get("topic", "space"),
+                bool(body.get("multi_character", False)),
+                body.get("characters"),
             )
             return _response(201, story)
         except Exception as exc:
@@ -234,7 +286,11 @@ def lambda_handler(event, _context):
     if method == "POST" and path.endswith("/api/tts"):
         try:
             body = json.loads(event.get("body") or "{}")
-            result = _synthesize_cached_tts(body.get("text", ""), body.get("voice", "Hala"))
+            result = _synthesize_cached_tts(
+                body.get("text", ""),
+                body.get("voice", "Hala"),
+                body.get("character", ""),
+            )
             if "error" in result:
                 return _response(400, result)
             return _response(200, result)
