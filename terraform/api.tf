@@ -69,6 +69,17 @@ resource "aws_dynamodb_table" "stories" {
   }
 }
 
+resource "aws_dynamodb_table" "waitlist" {
+  name         = "rawinest-mvp-waitlist"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "email"
+
+  attribute {
+    name = "email"
+    type = "S"
+  }
+}
+
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -99,7 +110,7 @@ resource "aws_iam_role_policy" "api_lambda_access" {
       {
         Effect   = "Allow"
         Action   = ["dynamodb:Scan", "dynamodb:GetItem", "dynamodb:PutItem"]
-        Resource = aws_dynamodb_table.stories.arn
+        Resource = [aws_dynamodb_table.stories.arn, aws_dynamodb_table.waitlist.arn]
       },
       {
         Effect   = "Allow"
@@ -132,8 +143,9 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      TABLE_NAME        = aws_dynamodb_table.stories.name
-      BUCKET_NAME       = aws_s3_bucket.site.bucket
+      TABLE_NAME          = aws_dynamodb_table.stories.name
+      WAITLIST_TABLE_NAME = aws_dynamodb_table.waitlist.name
+      BUCKET_NAME         = aws_s3_bucket.site.bucket
       BEDROCK_MODEL_ID  = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
       GUARDRAIL_ID      = aws_bedrock_guardrail.child_safe.guardrail_id
       GUARDRAIL_VERSION = aws_bedrock_guardrail_version.child_safe.version
@@ -174,6 +186,12 @@ resource "aws_apigatewayv2_route" "generate" {
 resource "aws_apigatewayv2_route" "tts" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "POST /api/tts"
+  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+}
+
+resource "aws_apigatewayv2_route" "waitlist" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "POST /api/waitlist"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
 }
 

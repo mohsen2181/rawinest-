@@ -20,6 +20,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 TABLE_NAME = os.environ["TABLE_NAME"]
+WAITLIST_TABLE_NAME = os.environ.get("WAITLIST_TABLE_NAME", "")
 BUCKET_NAME = os.environ["BUCKET_NAME"]
 BEDROCK_MODEL_ID = os.environ.get(
     "BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
@@ -448,6 +449,27 @@ def lambda_handler(event, _context):
             if "error" in result:
                 return _response(400, result)
             return _response(200, result)
+        except Exception as exc:
+            return _response(500, {"error": str(exc)})
+
+    if method == "POST" and path.endswith("/api/waitlist"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            email = (body.get("email") or "").strip().lower()
+            if not email or "@" not in email or len(email) > 160:
+                return _response(400, {"error": "Please enter a valid email address."})
+            if not WAITLIST_TABLE_NAME:
+                return _response(500, {"error": "Waitlist table not configured."})
+            wl_table = boto3.resource("dynamodb").Table(WAITLIST_TABLE_NAME)
+            wl_table.put_item(
+                Item={
+                    "email": email,
+                    "language": (body.get("language") or "en")[:8],
+                    "child_age": str(body.get("child_age") or "")[:20],
+                    "created_at": int(time.time()),
+                }
+            )
+            return _response(201, {"status": "joined", "email": email})
         except Exception as exc:
             return _response(500, {"error": str(exc)})
 
