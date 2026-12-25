@@ -850,6 +850,7 @@ async function init() {
   applyLocale();
 
   // Sidebar navigation
+  $("brandHomeBtn")?.addEventListener("click", () => $("navHome").click());
   $("navHome").addEventListener("click", () => {
     window.speechSynthesis?.cancel();
     state.activeStory = null;

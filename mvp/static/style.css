@@ -54,21 +54,36 @@ body {
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 6px;
+  gap: 11px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 16px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.sidebar-brand:hover {
+  background: #f0faf9;
+  transform: translateY(-1px);
 }
 .logo-circle {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   border-radius: 14px;
-  background: #e6f6f4;
+  background: linear-gradient(135deg, #dff6f3, #e8f1fb);
+  box-shadow: 0 3px 10px rgba(20, 160, 152, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.6rem;
+  font-size: 1.55rem;
 }
-.sidebar-brand h1 { margin: 0; font-size: 1.25rem; line-height: 1.1; }
-.sidebar-brand small { color: var(--muted); font-size: 0.72rem; }
+.brand-text { min-width: 0; }
+.sidebar-brand h1 { margin: 0; font-size: 1.28rem; font-weight: 800; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; }
+.sidebar-brand small { display: block; color: var(--accent-dark); font-size: 0.72rem; font-weight: 700; white-space: nowrap; margin-top: 2px; }
 
 .side-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
