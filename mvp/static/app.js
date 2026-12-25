@@ -703,6 +703,16 @@ async function loadStoriesWithFallback() {
   return await res.json();
 }
 
+function resetCreateModalView() {
+  document.querySelector(".create-body")?.classList.remove("hidden");
+  $("createFooter")?.classList.remove("hidden");
+  $("createProgressView")?.classList.add("hidden");
+  document.querySelectorAll("#genStepsList li").forEach((li, i) => {
+    li.classList.remove("done", "active");
+    if (i === 0) li.classList.add("active");
+  });
+}
+
 function openCreateModal() {
   const tierLabels = {
     all: "Explorer · 6–9",
@@ -716,6 +726,7 @@ function openCreateModal() {
   if (state.progress.childName && $("heroNameInput")) {
     $("heroNameInput").value = state.progress.childName;
   }
+  resetCreateModalView();
   $("createModal").classList.remove("hidden");
 }
 
@@ -920,8 +931,22 @@ async function init() {
 
   $("generateStoryBtn").addEventListener("click", async () => {
     const btn = $("generateStoryBtn");
-    btn.textContent = "✨ Creating your Arabic story...";
+    const stepEls = [...document.querySelectorAll("#genStepsList li")];
+    document.querySelector(".create-body")?.classList.add("hidden");
+    $("createFooter")?.classList.add("hidden");
+    $("createProgressView")?.classList.remove("hidden");
     btn.disabled = true;
+
+    let idx = 0;
+    const stepTimer = setInterval(() => {
+      if (idx < stepEls.length - 1) {
+        stepEls[idx].classList.remove("active");
+        stepEls[idx].classList.add("done");
+        idx++;
+        stepEls[idx].classList.add("active");
+      }
+    }, 3200);
+
     try {
       const resp = await fetch("/api/generate", {
         method: "POST",
@@ -938,11 +963,23 @@ async function init() {
       });
       if (resp.ok) {
         const story = await resp.json();
+        stepEls.forEach((el) => {
+          el.classList.remove("active");
+          el.classList.add("done");
+        });
         state.stories.unshift(story);
-        $("createModal").classList.add("hidden");
-        openStory(story);
+        setTimeout(() => {
+          $("createModal").classList.add("hidden");
+          resetCreateModalView();
+          openStory(story);
+        }, 450);
+      } else {
+        resetCreateModalView();
       }
+    } catch {
+      resetCreateModalView();
     } finally {
+      clearInterval(stepTimer);
       btn.textContent = "✨ Generate My Story";
       btn.disabled = false;
     }

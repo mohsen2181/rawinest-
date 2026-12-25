@@ -374,9 +374,9 @@
           <div class="create-step">
             <div class="step-label">3. Story language</div>
             <div class="seg-pills" id="createLangPills">
-              <button type="button" class="seg-pill active" data-lang-mode="ar">Arabic</button>
-              <button type="button" class="seg-pill" data-lang-mode="bilingual">Bilingual</button>
-              <button type="button" class="seg-pill" data-lang-mode="support">Support</button>
+              <button type="button" class="seg-pill active" data-lang-mode="ar">🇸🇦 Arabic</button>
+              <button type="button" class="seg-pill" data-lang-mode="en">🇬🇧 English</button>
+              <button type="button" class="seg-pill" data-lang-mode="bilingual">🌍 Bilingual</button>
             </div>
           </div>
 
@@ -396,6 +396,7 @@
             <button type="button" class="seg-pill" data-cast="single">🎙️ Single Narrator</button>
             <button type="button" class="seg-pill active" data-cast="family">👨‍👩‍👧‍👦 Family Cast</button>
           </div>
+          <p class="cast-helper">Single Narrator: one voice tells the story · Family Cast: each selected character speaks with their own voice.</p>
           <div class="cast-chips" id="createCharChips">
             <button type="button" class="char-chip active" data-char="grandpa">👴 Grandpa</button>
             <button type="button" class="char-chip active" data-char="grandma">👵 Grandma</button>
@@ -411,7 +412,19 @@
         </div>
       </div>
 
-      <div class="create-footer">
+      <!-- PLAYFUL GENERATION SEQUENCE -->
+      <div id="createProgressView" class="create-progress-view hidden">
+        <div class="gen-orb">📖✨</div>
+        <h3>Your story is coming to life...</h3>
+        <ol class="gen-steps" id="genStepsList">
+          <li class="active"><span class="gs-dot">1</span> Creating your adventure</li>
+          <li><span class="gs-dot">2</span> Preparing characters and scenes</li>
+          <li><span class="gs-dot">3</span> Finding new Arabic vocabulary</li>
+          <li><span class="gs-dot">4</span> Preparing neural narration</li>
+        </ol>
+      </div>
+
+      <div class="create-footer" id="createFooter">
         <button id="cancelCreateBtn" class="ghost-btn" type="button">Cancel</button>
         <button id="generateStoryBtn" class="primary-btn create-cta" type="button">✨ Generate My Story</button>
       </div>

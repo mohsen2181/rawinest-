@@ -637,7 +637,8 @@ select, input[type="text"], input[type="password"] {
   animation: modalPop 0.18s ease-out;
 }
 .create-modal-card {
-  max-width: 620px;
+  max-width: 720px;
+  max-height: 85vh;
   text-align: left;
   padding: 0;
   display: flex;
@@ -802,6 +803,59 @@ select, input[type="text"], input[type="password"] {
 .create-summary-box strong { display: block; font-size: 0.86rem; margin-bottom: 2px; color: var(--text); }
 .create-summary-box p { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .create-cta { padding: 10px 22px; border-radius: 999px; font-size: 0.96rem; flex: 1; max-width: 260px; }
+.cast-helper { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-6px) scale(1.06); }
+}
+.create-progress-view {
+  padding: 36px 26px;
+  text-align: center;
+}
+.gen-orb {
+  font-size: 3.2rem;
+  margin-bottom: 10px;
+  animation: gentleFloat 1.6s ease-in-out infinite;
+}
+.create-progress-view h3 { margin: 0 0 18px; font-size: 1.3rem; }
+.gen-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+.gen-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f6faf9;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.gen-steps li.active { background: #e6f6f4; color: var(--accent-dark); font-weight: 800; }
+.gen-steps li.done { background: #dcfce7; color: #166534; }
+.gs-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dceceb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.gen-steps li.active .gs-dot { background: var(--accent); color: #fff; }
+.gen-steps li.done .gs-dot { background: #22c55e; color: #fff; }
 .modal-close {
   position: absolute;
   top: 12px;
