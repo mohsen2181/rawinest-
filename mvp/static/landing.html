@@ -8,42 +8,65 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --accent: #14a098; --accent-dark: #0f7e78; --bg: #eef7f6; --text: #182b2d; --muted: #556b6f; }
+    :root { --accent: #14a098; --accent-dark: #0f7e78; --bg: #eef7f6; --text: #182b2d; --muted: #556b6f; --border: #dceceb; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Cairo", system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 60px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 42px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 999px; font-family: inherit; font-weight: 800; text-decoration: none; cursor: pointer; border: none; font-size: 0.98rem; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 20px 60px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.38rem; color: var(--text); text-decoration: none; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 999px; font-family: inherit; font-weight: 800; text-decoration: none; cursor: pointer; border: none; font-size: 0.96rem; transition: transform 0.12s ease, background 0.12s ease; }
+    .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-dark); }
-    .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; align-items: center; margin-bottom: 52px; }
+    .btn-ghost { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; align-items: center; margin-bottom: 48px; }
     .badge { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; margin-bottom: 12px; }
-    h1 { font-size: 2.6rem; line-height: 1.18; margin: 0 0 14px; }
-    .lead { font-size: 1.12rem; color: var(--muted); line-height: 1.6; margin: 0 0 22px; }
-    .hero-card { background: #fff; border-radius: 26px; padding: 18px; box-shadow: 0 18px 42px rgba(20, 160, 152, 0.14); }
+    h1 { font-size: 2.55rem; line-height: 1.16; margin: 0 0 14px; }
+    .lead { font-size: 1.1rem; color: var(--muted); line-height: 1.6; margin: 0 0 22px; }
+    .hero-card { background: #fff; border-radius: 26px; padding: 16px; box-shadow: 0 18px 42px rgba(20, 160, 152, 0.14); }
     .hero-card img { width: 100%; border-radius: 18px; display: block; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 48px; }
+
+    /* Interactive Free Story Preview */
+    .preview-section { background: #fff; border: 1px solid var(--border); border-radius: 28px; padding: 28px; margin-bottom: 46px; box-shadow: 0 12px 32px rgba(20, 160, 152, 0.08); }
+    .preview-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .preview-head h2 { margin: 0; font-size: 1.45rem; }
+    .preview-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .preview-controls select { font-family: inherit; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; background: #f8fbfb; }
+    .toggle-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.9rem; background: #f5fbfa; border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; }
+    .preview-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 24px; align-items: center; }
+    .preview-img { width: 100%; border-radius: 18px; display: block; }
+    .preview-ar { font-size: 1.65rem; line-height: 2; font-weight: 700; margin: 10px 0 14px; text-align: right; }
+    .preview-word { display: inline-block; padding: 0 6px; margin: 0 2px; border-radius: 8px; background: #e6f6f4; color: var(--accent-dark); border-bottom: 2px dashed var(--accent); cursor: pointer; }
+    .preview-word:hover { background: #c7ebe6; }
+    .preview-tr-box { background: #f4fbfa; border: 1px solid #cfeae6; border-radius: 14px; padding: 10px 14px; font-size: 0.95rem; margin-bottom: 14px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .preview-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 44px; }
     .card { background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04); }
-    .card h3 { margin: 8px 0 6px; font-size: 1.15rem; }
+    .card h3 { margin: 8px 0 6px; font-size: 1.14rem; }
     .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
     .tiers img { width: 100%; height: 140px; object-fit: cover; border-radius: 14px; margin-bottom: 10px; }
-    .waitlist { background: linear-gradient(125deg, #0f7e78, #14a098); color: #fff; border-radius: 28px; padding: 36px 28px; text-align: center; }
+
+    .waitlist { background: linear-gradient(125deg, #0f7e78, #14a098); color: #fff; border-radius: 28px; padding: 38px 28px; text-align: center; }
     .waitlist h2 { margin: 0 0 8px; font-size: 1.9rem; }
-    .waitlist p { margin: 0 0 20px; opacity: 0.92; }
-    .wl-form { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 720px; margin: 0 auto; }
-    .wl-form input, .wl-form select { padding: 12px 16px; border-radius: 999px; border: none; font-family: inherit; font-size: 0.96rem; min-width: 180px; }
+    .waitlist p { margin: 0 0 20px; opacity: 0.94; }
+    .wl-form { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 740px; margin: 0 auto; }
+    .wl-form input, .wl-form select { padding: 12px 16px; border-radius: 999px; border: none; font-family: inherit; font-size: 0.96rem; min-width: 155px; }
     .wl-form input[type="email"] { flex: 1; min-width: 240px; }
     .wl-msg { margin-top: 12px; font-weight: 700; min-height: 24px; }
-    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 38px; }
-    @media (max-width: 820px) { .hero, .grid-3 { grid-template-columns: 1fr; } h1 { font-size: 2rem; } }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 36px; }
+    @media (max-width: 820px) { .hero, .preview-grid, .grid-3 { grid-template-columns: 1fr; } h1 { font-size: 2rem; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="brand"><span>🪺</span> RawiNest</div>
-      <a href="/" class="btn btn-primary">▶ Try Live Demo</a>
+      <a href="/" class="brand"><span>🪺</span> RawiNest</a>
+      <div class="header-actions">
+        <a href="#preview" class="btn btn-ghost">Free Story Preview</a>
+        <a href="/app.html" class="btn btn-primary">▶ Open Full App</a>
+      </div>
     </header>
 
     <section class="hero">
@@ -51,15 +74,50 @@
         <span class="badge">Ages 2–14 · Arabic + EN / FR / DE / ES</span>
         <h1>Screen time you feel proud of.</h1>
         <p class="lead">
-          A personalized Arabic storytelling and vocabulary-learning companion for children growing up abroad — with <strong>neural voice narration</strong>, <strong>live <em>tashkeel</em></strong>, <strong>Family Cast audio</strong>, and <strong>zero ads</strong>.
+          A personalized Arabic storytelling and vocabulary-learning companion for children growing up abroad — with <strong>neural Arabic narration</strong>, <strong>live <em>tashkeel</em></strong>, <strong>Family Cast audio</strong>, and <strong>zero ads</strong>.
         </p>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           <a href="#waitlist" class="btn btn-primary">Join Family Early Access</a>
-          <a href="/" class="btn" style="background:#fff;color:var(--text)">Explore App →</a>
+          <a href="#preview" class="btn btn-ghost">Try Free Story ↓</a>
         </div>
       </div>
       <div class="hero-card">
         <img src="/images/explorer-star-sami.svg" alt="RawiNest storybook illustration" />
+      </div>
+    </section>
+
+    <!-- INTERACTIVE FREE STORY PREVIEW (NO SIGNUP REQUIRED) -->
+    <section id="preview" class="preview-section">
+      <div class="preview-head">
+        <h2>✨ Try a Free Story Preview</h2>
+        <div class="preview-controls">
+          <label class="toggle-pill">
+            <span>تشكيل</span>
+            <input type="checkbox" id="pvTashkeel" checked />
+          </label>
+          <select id="pvLang" aria-label="Translation language">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="es">ES</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="preview-grid">
+        <img src="/images/explorer-star-sami.svg" alt="Little Star Sami" class="preview-img" />
+        <div>
+          <span class="badge" style="margin-bottom:6px">Explorer (6–9) · Space</span>
+          <h3 id="pvTitle" style="margin:0 0 2px;font-size:1.3rem">Little Star Sami</h3>
+          <div id="pvText" class="preview-ar" dir="rtl"></div>
+          <div id="pvTrBox" class="preview-tr-box">
+            <span id="pvTrText">👆 Tap any highlighted Arabic word above to hear &amp; translate it!</span>
+          </div>
+          <div class="preview-actions">
+            <button id="pvListenBtn" type="button" class="btn btn-primary">🔊 Listen (Hala Neural)</button>
+            <a href="/app.html" class="btn btn-ghost">Create Your Child's Story →</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -121,11 +179,78 @@
     </section>
 
     <footer>
-      🪺 RawiNest · Safe, ad-free Arabic learning for families worldwide · Built on AWS
+      🪺 RawiNest · Safe, ad-free Arabic learning for families worldwide · <a href="/app.html" style="color:var(--accent-dark);font-weight:700">Open Full App</a>
     </footer>
   </div>
 
   <script>
+    const PV_TITLES = {
+      en: "Little Star Sami",
+      fr: "La petite étoile Sami",
+      de: "Der kleine Stern Sami",
+      es: "La pequeña estrella Sami",
+    };
+    const PV_GLOSSARY = {
+      "مساء": { ar: "مَسَاءٍ", tr: { en: "evening", fr: "soir", de: "Abend", es: "tarde / noche" } },
+      "السماء": { ar: "السَّمَاءِ", tr: { en: "sky", fr: "ciel", de: "Himmel", es: "cielo" } },
+      "نجما": { ar: "نَجْمًا", tr: { en: "star", fr: "étoile", de: "Stern", es: "estrella" } },
+      "القمر": { ar: "القَمَرِ", tr: { en: "moon", fr: "lune", de: "Mond", es: "luna" } },
+    };
+    const PV_TASHKEEL = "فِي مَسَاءٍ هَادِئٍ، نَظَرَ سَامِي إِلَى السَّمَاءِ وَرَأَى نَجْمًا يَلْمَعُ قُرْبَ القَمَرِ.";
+    const PV_PLAIN = "في مساء هادئ، نظر سامي إلى السماء ورأى نجما يلمع قرب القمر.";
+
+    let pvAudio = null;
+    async function playPreviewAudio(text) {
+      if (pvAudio) { pvAudio.pause(); pvAudio = null; }
+      try {
+        const r = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, voice: "Hala" }),
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.audio_url) { pvAudio = new Audio(d.audio_url); await pvAudio.play(); return; }
+        }
+      } catch {}
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(text); u.lang = "ar-SA"; window.speechSynthesis.speak(u);
+      }
+    }
+
+    function stripT(s) { return (s || "").replace(/[\u064B-\u065F\u0670]/g, ""); }
+
+    function renderPreview() {
+      const lang = document.getElementById("pvLang").value;
+      const withT = document.getElementById("pvTashkeel").checked;
+      document.getElementById("pvTitle").textContent = PV_TITLES[lang] || PV_TITLES.en;
+      const box = document.getElementById("pvText");
+      box.innerHTML = "";
+      (withT ? PV_TASHKEEL : PV_PLAIN).split(/(\s+)/).forEach((tok) => {
+        if (/^\s+$/.test(tok)) { box.appendChild(document.createTextNode(tok)); return; }
+        const clean = stripT(tok).replace(/[.,،!؟]/g, "");
+        const g = PV_GLOSSARY[clean];
+        if (g) {
+          const sp = document.createElement("span");
+          sp.className = "preview-word";
+          sp.textContent = tok;
+          sp.onclick = () => {
+            document.getElementById("pvTrText").innerHTML =
+              `<strong>${g.ar}</strong> — ${lang.toUpperCase()}: <strong>${g.tr[lang]}</strong>`;
+            playPreviewAudio(g.ar);
+          };
+          box.appendChild(sp);
+        } else {
+          box.appendChild(document.createTextNode(tok));
+        }
+      });
+    }
+
+    document.getElementById("pvTashkeel").addEventListener("change", renderPreview);
+    document.getElementById("pvLang").addEventListener("change", renderPreview);
+    document.getElementById("pvListenBtn").addEventListener("click", () => playPreviewAudio(PV_TASHKEEL));
+    renderPreview();
+
     document.getElementById("wlForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("wlMsg");
