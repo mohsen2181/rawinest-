@@ -13,13 +13,13 @@ const state = {
   sceneIndex: 0,
   showTashkeel: true,
   speed: 1.0,
-  progress: JSON.parse(localStorage.getItem("hikaya_progress") || '{"stars":0,"completed":[],"words":[]}'),
+  progress: JSON.parse(localStorage.getItem("rawinest_progress") || '{"stars":0,"completed":[],"words":[]}'),
 };
 
 const $ = (id) => document.getElementById(id);
 
 function saveProgress() {
-  localStorage.setItem("hikaya_progress", JSON.stringify(state.progress));
+  localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
   $("starsCount").textContent = state.progress.stars;
   $("wordsCount").textContent = state.progress.words.length;
   $("pCompleted").textContent = state.progress.completed.length;

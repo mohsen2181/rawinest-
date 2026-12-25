@@ -1,5 +1,5 @@
 """
-Hikaya Kids — Local MVP Server (zero external dependencies required).
+RawiNest — Local MVP Server (zero external dependencies required).
 
 Serves the mobile-first Arabic storytelling PWA from ./static and exposes:
   - GET  /api/stories      -> curated story library (Sprout 2-5, Explorer 6-9, Navigator 10-14)
@@ -143,7 +143,7 @@ def generate_bedrock_story(child_name: str, age_tier: str, topic: str) -> dict:
     return story
 
 
-class HikayaHandler(SimpleHTTPRequestHandler):
+class RawiNestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(STATIC_DIR), **kwargs)
 
@@ -185,8 +185,8 @@ class HikayaHandler(SimpleHTTPRequestHandler):
 
 def main():
     port = int(os.environ.get("PORT", "8080"))
-    server = ThreadingHTTPServer(("0.0.0.0", port), HikayaHandler)
-    print(f"Hikaya Kids MVP running on http://0.0.0.0:{port} (Bedrock={USE_BEDROCK})")
+    server = ThreadingHTTPServer(("0.0.0.0", port), RawiNestHandler)
+    print(f"RawiNest MVP running on http://0.0.0.0:{port} (Bedrock={USE_BEDROCK})")
     server.serve_forever()
 
 

@@ -5,17 +5,17 @@ import 'models/age_tier.dart';
 import 'screens/home_screen.dart';
 
 void main() {
-  runApp(const HikayaKidsApp());
+  runApp(const RawiNestApp());
 }
 
-class HikayaKidsApp extends StatefulWidget {
-  const HikayaKidsApp({super.key});
+class RawiNestApp extends StatefulWidget {
+  const RawiNestApp({super.key});
 
   @override
-  State<HikayaKidsApp> createState() => _HikayaKidsAppState();
+  State<RawiNestApp> createState() => _RawiNestAppState();
 }
 
-class _HikayaKidsAppState extends State<HikayaKidsApp> {
+class _RawiNestAppState extends State<RawiNestApp> {
   AgeTier _activeTier = AgeTier.explorer;
   String _supportLanguage = 'en';
 
@@ -27,7 +27,7 @@ class _HikayaKidsAppState extends State<HikayaKidsApp> {
     );
 
     return MaterialApp(
-      title: 'Hikaya Kids',
+      title: 'RawiNest',
       debugShowCheckedModeBanner: false,
       theme: baseTheme.copyWith(
         textTheme: GoogleFonts.cairoTextTheme(baseTheme.textTheme),

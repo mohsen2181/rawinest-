@@ -30,7 +30,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hikaya Kids'),
+        title: const Text('RawiNest'),
         actions: [
           DropdownButtonHideUnderline(
             child: DropdownButton<String>(

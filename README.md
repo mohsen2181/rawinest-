@@ -1,4 +1,4 @@
-# Hikaya Kids (`hikaya_kids`)
+# RawiNest (`rawinest`)
 
 AI-powered Arabic story-learning mobile app for children aged **2–14** living abroad, supporting **Arabic (Fusha + optional dialect hints)** alongside **English, French, German, and Spanish**.
 
@@ -7,7 +7,7 @@ Built with **Flutter** (iOS & Android) and **AWS Serverless** (Cognito, API Gate
 ## Project Structure
 
 ```text
-hikaya_kids/
+rawinest/
 ├── docs/
 │   ├── ARCHITECTURE.md       # System design, DynamoDB schema, API spec, privacy & cost plan
 │   └── BEDROCK_PROMPT.md     # Structured JSON prompt, guardrails, and sample story payload

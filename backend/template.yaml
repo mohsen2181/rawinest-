@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Hikaya Kids — Serverless backend (Cognito, HTTP API, Lambda, DynamoDB, S3, Bedrock, Polly)
+Description: RawiNest — Serverless backend (Cognito, HTTP API, Lambda, DynamoDB, S3, Bedrock, Polly)
 
 Parameters:
   BedrockModelId:
@@ -15,12 +15,12 @@ Globals:
     MemorySize: 512
     Environment:
       Variables:
-        TABLE_NAME: !Ref HikayaTable
+        TABLE_NAME: !Ref RawiNestTable
         BUCKET_NAME: !Ref StoryAssetsBucket
         BEDROCK_MODEL_ID: !Ref BedrockModelId
 
 Resources:
-  HikayaTable:
+  RawiNestTable:
     Type: AWS::DynamoDB::Table
     Properties:
       BillingMode: PAY_PER_REQUEST
@@ -64,7 +64,7 @@ Resources:
   ParentUserPool:
     Type: AWS::Cognito::UserPool
     Properties:
-      UserPoolName: hikaya-parents
+      UserPoolName: rawinest-parents
       AutoVerifiedAttributes:
         - email
       UsernameAttributes:
@@ -79,7 +79,7 @@ Resources:
         - ALLOW_USER_SRP_AUTH
         - ALLOW_REFRESH_TOKEN_AUTH
 
-  HikayaApi:
+  RawiNestApi:
     Type: AWS::Serverless::HttpApi
     Properties:
       CorsConfiguration:
@@ -103,7 +103,7 @@ Resources:
       Handler: app.lambda_handler
       Policies:
         - DynamoDBCrudPolicy:
-            TableName: !Ref HikayaTable
+            TableName: !Ref RawiNestTable
         - S3WritePolicy:
             BucketName: !Ref StoryAssetsBucket
         - Statement:
@@ -119,7 +119,7 @@ Resources:
         GenerateStoryRoute:
           Type: HttpApi
           Properties:
-            ApiId: !Ref HikayaApi
+            ApiId: !Ref RawiNestApi
             Path: /stories/generate
             Method: POST
 
@@ -130,20 +130,20 @@ Resources:
       Handler: app.lambda_handler
       Policies:
         - DynamoDBReadPolicy:
-            TableName: !Ref HikayaTable
+            TableName: !Ref RawiNestTable
         - S3ReadPolicy:
             BucketName: !Ref StoryAssetsBucket
       Events:
         GetStoryRoute:
           Type: HttpApi
           Properties:
-            ApiId: !Ref HikayaApi
+            ApiId: !Ref RawiNestApi
             Path: /stories/{storyId}
             Method: GET
 
 Outputs:
   ApiEndpoint:
-    Value: !Sub https://${HikayaApi}.execute-api.${AWS::Region}.amazonaws.com
+    Value: !Sub https://${RawiNestApi}.execute-api.${AWS::Region}.amazonaws.com
   UserPoolId:
     Value: !Ref ParentUserPool
   UserPoolClientId:

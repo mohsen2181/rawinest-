@@ -22,7 +22,7 @@ variable "aws_region" {
 variable "domain_name" {
   type        = string
   default     = "storrytelling.mycloudhomelab.click"
-  description = "Custom domain name for the Hikaya Kids MVP."
+  description = "Custom domain name for the RawiNest MVP."
 }
 
 variable "hosted_zone_id" {

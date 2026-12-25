@@ -1,4 +1,4 @@
-# Hikaya Kids — Architecture Blueprint
+# RawiNest — Architecture Blueprint
 
 ## 1. High-Level AWS Architecture
 
@@ -41,7 +41,7 @@ Every generated story stores Arabic text (with and without *tashkeel*) **plus** 
 
 ---
 
-## 3. DynamoDB Single-Table Design (`HikayaTable`)
+## 3. DynamoDB Single-Table Design (`RawiNestTable`)
 
 Primary key: `PK` (String), `SK` (String)  
 GSI1 (`GSI1PK`, `GSI1SK`): query public/curated library stories by `ageTier` and `topic`.
