@@ -501,31 +501,38 @@
   <div id="parentModal" class="modal hidden">
     <div class="modal-card">
       <button id="closeParentModal" class="modal-close" type="button">✕</button>
-      <h3>📊 Parent Dashboard</h3>
+      <h3 id="pdTitle">📊 Parent Dashboard</h3>
       <div id="parentPanel">
         <label class="field">
-          <span>Child Display Name</span>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span id="pdChildLabel">Child Display Name</span>
+            <span id="pdSavedToast" class="pd-saved-toast hidden">✅ Saved!</span>
+          </div>
           <input id="childNameInput" type="text" placeholder="e.g. Yomna" />
         </label>
 
-        <div class="parent-stats-grid">
+        <div class="parent-stats-grid parent-stats-4">
           <div class="p-stat">
             <strong id="pCompleted">0</strong>
-            <span>Stories</span>
+            <span id="pdStatStories">Stories</span>
           </div>
           <div class="p-stat">
             <strong id="pWords">0</strong>
-            <span>Words</span>
+            <span id="pdStatWords">Words</span>
           </div>
           <div class="p-stat">
             <strong id="pMastered">0</strong>
-            <span>Mastered</span>
+            <span id="pdStatMastered">Mastered</span>
+          </div>
+          <div class="p-stat">
+            <strong id="pLetters">0/28</strong>
+            <span id="pdStatLetters">Letters</span>
           </div>
         </div>
 
         <div class="p-section">
           <div class="p-row">
-            <span>Vocabulary Mastery</span>
+            <span id="pdMasteryLabel">Vocabulary Mastery</span>
             <strong id="pMasteryPct">0%</strong>
           </div>
           <div class="progress-track">
@@ -534,17 +541,17 @@
         </div>
 
         <div class="p-section">
-          <div class="p-label">Active Level</div>
+          <div class="p-label" id="pdLevelLabel">Active Level</div>
           <div id="pTierLabel" class="p-pill">Explorer (6–9)</div>
         </div>
 
         <div class="p-section">
-          <div class="p-label">Badges Earned</div>
+          <div class="p-label" id="pdBadgesLabel">Badges Earned</div>
           <div id="pBadges" class="badges-row"></div>
         </div>
 
         <div class="p-section">
-          <div class="p-label">Recommended Next</div>
+          <div class="p-label" id="pdRecLabel">Recommended Next</div>
           <div id="pRecommend" class="p-recommend">—</div>
         </div>
 

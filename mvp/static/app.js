@@ -254,11 +254,34 @@ function renderWordsPreview() {
   });
 }
 
+const PARENT_I18N = {
+  en: { title: "📊 Parent Dashboard", child: "Child Display Name", saved: "✅ Saved!", stories: "Stories", words: "Words", mastered: "Mastered", letters: "Letters", mastery: "Vocabulary Mastery", level: "Active Level", badges: "Badges Earned", rec: "Recommended Next", reset: "Reset Local Progress", noBadges: "Complete a story or save 3 words to unlock badges!", toLearn: "words to learn" },
+  fr: { title: "📊 Tableau de bord parents", child: "Prénom de l'enfant", saved: "✅ Enregistré !", stories: "Histoires", words: "Mots", mastered: "Maîtrisés", letters: "Lettres", mastery: "Maîtrise du vocabulaire", level: "Niveau actif", badges: "Badges obtenus", rec: "Recommandé ensuite", reset: "Réinitialiser la progression", noBadges: "Termine une histoire ou enregistre 3 mots pour débloquer des badges !", toLearn: "mots à apprendre" },
+  de: { title: "📊 Eltern-Dashboard", child: "Name des Kindes", saved: "✅ Gespeichert!", stories: "Geschichten", words: "Wörter", mastered: "Gemeistert", letters: "Buchstaben", mastery: "Wortschatz-Beherrschung", level: "Aktives Niveau", badges: "Abzeichen", rec: "Als Nächstes empfohlen", reset: "Fortschritt zurücksetzen", noBadges: "Schließe eine Geschichte ab oder speichere 3 Wörter für Abzeichen!", toLearn: "Wörter zu lernen" },
+  es: { title: "📊 Panel de padres", child: "Nombre del niño/a", saved: "✅ ¡Guardado!", stories: "Cuentos", words: "Palabras", mastered: "Dominadas", letters: "Letras", mastery: "Dominio de vocabulario", level: "Nivel activo", badges: "Insignias ganadas", rec: "Recomendado siguiente", reset: "Restablecer progreso", noBadges: "¡Completa un cuento o guarda 3 palabras para desbloquear insignias!", toLearn: "palabras por aprender" },
+};
+
 function updateParentDashboard() {
+  const pt = PARENT_I18N[state.lang] || PARENT_I18N.en;
+  if ($("pdTitle")) $("pdTitle").textContent = pt.title;
+  if ($("pdChildLabel")) $("pdChildLabel").textContent = pt.child;
+  if ($("pdSavedToast")) $("pdSavedToast").textContent = pt.saved;
+  if ($("pdStatStories")) $("pdStatStories").textContent = pt.stories;
+  if ($("pdStatWords")) $("pdStatWords").textContent = pt.words;
+  if ($("pdStatMastered")) $("pdStatMastered").textContent = pt.mastered;
+  if ($("pdStatLetters")) $("pdStatLetters").textContent = pt.letters;
+  if ($("pdMasteryLabel")) $("pdMasteryLabel").textContent = pt.mastery;
+  if ($("pdLevelLabel")) $("pdLevelLabel").textContent = pt.level;
+  if ($("pdBadgesLabel")) $("pdBadgesLabel").textContent = pt.badges;
+  if ($("pdRecLabel")) $("pdRecLabel").textContent = pt.rec;
+  if ($("resetProgressBtn")) $("resetProgressBtn").textContent = pt.reset;
+
   const totalWords = state.progress.words.length;
   const mastered = state.progress.words.filter((w) => w.mastered).length;
+  const lettersLearned = getLearnedLetters().length;
   const pct = totalWords ? Math.round((mastered / totalWords) * 100) : 0;
 
+  if ($("pLetters")) $("pLetters").textContent = `${lettersLearned}/28`;
   if ($("pMasteryPct")) $("pMasteryPct").textContent = `${pct}%`;
   if ($("pMasteryFill")) $("pMasteryFill").style.width = `${pct}%`;
 
@@ -275,7 +298,7 @@ function updateParentDashboard() {
     const badges = getBadges();
     badgesEl.innerHTML = badges.length
       ? badges.map((b) => `<span class="badge-chip">${b}</span>`).join("")
-      : `<span class="hint">Complete a story or save 3 words to unlock badges!</span>`;
+      : `<span class="hint">${pt.noBadges}</span>`;
   }
 
   const recEl = $("pRecommend");
@@ -284,7 +307,7 @@ function updateParentDashboard() {
     if (unread) {
       const tr = unread.title_translations?.[state.lang] || unread.title_translations?.en || unread.title_ar_plain;
       const newCount = (unread.scenes || []).reduce((acc, sc) => acc + (sc.glossary || []).length, 0);
-      recEl.textContent = `${unread.emoji || "📖"} ${tr} (${newCount} words to learn)`;
+      recEl.textContent = `${unread.emoji || "📖"} ${tr} (${newCount} ${pt.toLearn})`;
     } else {
       recEl.textContent = "🎉 All current stories completed! Create a new AI story.";
     }
@@ -1161,9 +1184,16 @@ async function init() {
   $("parentBtn").addEventListener("click", openParentModal);
   $("mobileParentBtn")?.addEventListener("click", openParentModal);
   $("closeParentModal").addEventListener("click", () => $("parentModal").classList.add("hidden"));
+  let savedToastTimer = null;
   $("childNameInput").addEventListener("input", (e) => {
     state.progress.childName = e.target.value;
     saveProgress();
+    const toast = $("pdSavedToast");
+    if (toast) {
+      toast.classList.remove("hidden");
+      clearTimeout(savedToastTimer);
+      savedToastTimer = setTimeout(() => toast.classList.add("hidden"), 1500);
+    }
   });
   $("resetProgressBtn").addEventListener("click", () => {
     state.progress = { childName: "", stars: 0, streak: 1, completed: [], words: [], lastRead: null };
