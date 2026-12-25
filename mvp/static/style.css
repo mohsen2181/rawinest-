@@ -154,6 +154,22 @@ select, input[type="text"], input[type="password"] {
 
 .story-card:hover { transform: translateY(-2px); border-color: var(--accent); }
 .story-card .emoji { font-size: 2.4rem; }
+.story-card .cover-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.scene-img {
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
 .story-card .ar-title { font-weight: 800; font-size: 1.15rem; }
 .story-card .tr-title { color: var(--muted); font-size: 0.9rem; }
 .story-card .badge {

@@ -4,6 +4,7 @@
     "age_tier": "sprout",
     "topic": "animals",
     "emoji": "🐱",
+    "cover_url": "/images/sprout-little-cat.svg",
     "title_ar_tashkeel": "القِطَّةُ الصَّغِيرَةُ مِيمِي",
     "title_ar_plain": "القطة الصغيرة ميمي",
     "title_translations": {
@@ -81,6 +82,7 @@
     "age_tier": "explorer",
     "topic": "space",
     "emoji": "🌟",
+    "cover_url": "/images/explorer-star-sami.svg",
     "title_ar_tashkeel": "النَّجْمُ الصَّغِيرُ سَامِي",
     "title_ar_plain": "النجم الصغير سامي",
     "title_translations": {
@@ -157,6 +159,7 @@
     "age_tier": "navigator",
     "topic": "science",
     "emoji": "🧭",
+    "cover_url": "/images/navigator-library-secret.svg",
     "title_ar_tashkeel": "سِرُّ البُوصَلَةِ القَدِيمَةِ",
     "title_ar_plain": "سر البوصلة القديمة",
     "title_translations": {

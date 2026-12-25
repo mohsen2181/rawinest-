@@ -170,8 +170,11 @@ function renderLibrary() {
     const trTitle = story.title_translations?.[state.lang] || story.title_translations?.en || "";
     const done = state.progress.completed.includes(story.story_id) ? " • ✅" : "";
     const aiBadge = story.source === "bedrock" ? `<span class="badge ai-badge">✨ AI</span>` : "";
+    const visual = story.cover_url
+      ? `<img class="cover-thumb" src="${story.cover_url}" alt="${trTitle}" />`
+      : `<div class="emoji">${story.emoji || "📖"}</div>`;
     card.innerHTML = `
-      <div class="emoji">${story.emoji || "📖"}</div>
+      ${visual}
       <div>
         <div class="ar-title" dir="rtl">${arTitle}</div>
         <div class="tr-title">${trTitle}</div>
@@ -222,7 +225,16 @@ function renderScene() {
   const scene = story.scenes[state.sceneIndex];
   const isLast = state.sceneIndex === story.scenes.length - 1;
 
-  $("sceneEmoji").textContent = scene.emoji || story.emoji || "📖";
+  const imgUrl = scene.illustration_url || story.cover_url;
+  if (imgUrl) {
+    $("sceneImg").src = imgUrl;
+    $("sceneImg").classList.remove("hidden");
+    $("sceneEmoji").classList.add("hidden");
+  } else {
+    $("sceneImg").classList.add("hidden");
+    $("sceneEmoji").classList.remove("hidden");
+    $("sceneEmoji").textContent = scene.emoji || story.emoji || "📖";
+  }
   $("storyTitleAr").textContent = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
   $("storyTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
   $("sceneText").textContent = state.showTashkeel ? scene.text_ar_tashkeel : scene.text_ar_plain;
