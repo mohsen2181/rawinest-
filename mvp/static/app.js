@@ -111,10 +111,11 @@ async function speakArabic(text) {
   }
 
   try {
+    const voice = $("voiceSelect") ? $("voiceSelect").value : "Hala";
     const resp = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice: "Zeina" }),
+      body: JSON.stringify({ text, voice }),
     });
     if (resp.ok) {
       const data = await resp.json();
@@ -501,7 +502,7 @@ async function init() {
 
   $("readAloudBtn").addEventListener("click", () => {
     const scene = state.activeStory.scenes[state.sceneIndex];
-    speakArabic(scene.text_ar_plain);
+    speakArabic(scene.text_ar_tashkeel || scene.text_ar_plain);
   });
 
   $("speedBtn").addEventListener("click", () => {

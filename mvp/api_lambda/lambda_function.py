@@ -149,27 +149,43 @@ def _generate_story(child_name: str, age_tier: str, topic: str) -> dict:
     return story
 
 
-def _synthesize_cached_tts(text: str, voice_id: str = "Zeina") -> dict:
+def _synthesize_cached_tts(text: str, voice_id: str = "Hala") -> dict:
     clean = (text or "").strip()[:500]
     if not clean:
         return {"error": "Empty text"}
 
-    allowed_voices = {"Zeina"}
-    voice = voice_id if voice_id in allowed_voices else "Zeina"
-    digest = hashlib.sha256(f"{voice}:{clean}".encode("utf-8")).hexdigest()[:20]
+    allowed_voices = {
+        "Hala": ("neural", "arb"),
+        "Zayd": ("neural", "arb"),
+        "Zeina": ("standard", "arb"),
+    }
+    voice = voice_id if voice_id in allowed_voices else "Hala"
+    engine, lang_code = allowed_voices[voice]
+
+    # Escape XML special characters before wrapping in SSML for warmer storytelling pacing.
+    ssml_body = (
+        clean.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+    )
+    ssml_text = f'<speak><prosody rate="92%">{ssml_body}</prosody></speak>'
+
+    digest = hashlib.sha256(f"{voice}:{engine}:92:{clean}".encode("utf-8")).hexdigest()[:20]
     s3_key = f"audio/{digest}.mp3"
 
     try:
         s3.head_object(Bucket=BUCKET_NAME, Key=s3_key)
-        return {"audio_url": f"/{s3_key}", "voice": voice, "cached": True}
+        return {"audio_url": f"/{s3_key}", "voice": voice, "engine": engine, "cached": True}
     except ClientError:
         pass
 
     tts = polly.synthesize_speech(
-        Text=clean,
+        Text=ssml_text,
+        TextType="ssml",
         OutputFormat="mp3",
         VoiceId=voice,
-        LanguageCode="arb",
+        Engine=engine,
+        LanguageCode=lang_code,
     )
     audio_bytes = tts["AudioStream"].read()
     s3.put_object(
@@ -179,7 +195,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Zeina") -> dict:
         ContentType="audio/mpeg",
         CacheControl="public, max-age=31536000, immutable",
     )
-    return {"audio_url": f"/{s3_key}", "voice": voice, "cached": False}
+    return {"audio_url": f"/{s3_key}", "voice": voice, "engine": engine, "cached": False}
 
 
 def lambda_handler(event, _context):
@@ -218,7 +234,7 @@ def lambda_handler(event, _context):
     if method == "POST" and path.endswith("/api/tts"):
         try:
             body = json.loads(event.get("body") or "{}")
-            result = _synthesize_cached_tts(body.get("text", ""), body.get("voice", "Zeina"))
+            result = _synthesize_cached_tts(body.get("text", ""), body.get("voice", "Hala"))
             if "error" in result:
                 return _response(400, result)
             return _response(200, result)
