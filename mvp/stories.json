@@ -32,6 +32,22 @@
         "glossary": [
           {"word_ar": "تُحِبُّ", "translations": {"en": "loves", "fr": "aime", "de": "liebt", "es": "ama"}},
           {"word_ar": "الحَلِيبِ", "translations": {"en": "milk", "fr": "lait", "de": "Milch", "es": "leche"}}
+        ],
+        "choices": [
+          {
+            "label_ar": "تَلْعَبُ بِالكُرَةِ",
+            "label_translations": {"en": "Play with the ball", "fr": "Jouer avec la balle", "de": "Mit dem Ball spielen", "es": "Jugar con la pelota"},
+            "outcome_ar": "قَفَزَتْ مِيمِي فَرِحَةً وَرَاءَ الكُرَةِ الحَمْرَاءِ!",
+            "outcome_translations": {"en": "Mimi jumped happily after the red ball!", "fr": "Mimi a sauté joyeusement après la balle rouge !", "de": "Mimi sprang fröhlich dem roten Ball nach!", "es": "¡Mimi saltó feliz tras la pelota roja!"},
+            "outcome_emoji": "🧶"
+          },
+          {
+            "label_ar": "تَخْرُجُ إِلَى الحَدِيقَةِ",
+            "label_translations": {"en": "Go to the garden", "fr": "Aller au jardin", "de": "In den Garten gehen", "es": "Ir al jardín"},
+            "outcome_ar": "رَأَتْ مِيمِي فَرَاشَةً جَمِيلَةً فِي الحَدِيقَةِ!",
+            "outcome_translations": {"en": "Mimi saw a pretty butterfly in the garden!", "fr": "Mimi a vu un joli papillon dans le jardin !", "de": "Mimi sah einen hübschen Schmetterling im Garten!", "es": "¡Mimi vio una linda mariposa en el jardín!"},
+            "outcome_emoji": "🦋"
+          }
         ]
       },
       {
@@ -93,6 +109,22 @@
         "glossary": [
           {"word_ar": "التِّلِسْكُوبَ", "translations": {"en": "telescope", "fr": "télescope", "de": "Teleskop", "es": "telescopio"}},
           {"word_ar": "القَمَرَ", "translations": {"en": "moon", "fr": "lune", "de": "Mond", "es": "luna"}}
+        ],
+        "choices": [
+          {
+            "label_ar": "يَنْظُرُ إِلَى القَمَرِ",
+            "label_translations": {"en": "Look at the Moon", "fr": "Regarder la Lune", "de": "Den Mond ansehen", "es": "Mirar la Luna"},
+            "outcome_ar": "رَأَى سَامِي حُفَرًا دَائِرِيَّةً كَبِيرَةً عَلَى سَطْحِ القَمَرِ!",
+            "outcome_translations": {"en": "Sami saw big round craters on the Moon's surface!", "fr": "Sami a vu de grands cratères sur la Lune !", "de": "Sami sah große Krater auf dem Mond!", "es": "¡Sami vio grandes cráteres en la Luna!"},
+            "outcome_emoji": "🌕"
+          },
+          {
+            "label_ar": "يَبْحَثُ عَنِ المِرِّيخِ",
+            "label_translations": {"en": "Search for Mars", "fr": "Chercher Mars", "de": "Nach dem Mars suchen", "es": "Buscar Marte"},
+            "outcome_ar": "ظَهَرَ الكَوْكَبُ الأَحْمَرُ المِرِّيخُ يَتَأَلَّقُ بَيْنَ النُّجُومِ!",
+            "outcome_translations": {"en": "The red planet Mars appeared shining among the stars!", "fr": "La planète rouge Mars a brillé parmi les étoiles !", "de": "Der rote Planet Mars erschien zwischen den Sternen!", "es": "¡El planeta rojo Marte brilló entre las estrellas!"},
+            "outcome_emoji": "🪐"
+          }
         ]
       },
       {
@@ -153,6 +185,22 @@
         "glossary": [
           {"word_ar": "العُلَمَاءَ", "translations": {"en": "scientists / scholars", "fr": "savants", "de": "Wissenschaftler", "es": "científicos"}},
           {"word_ar": "الإِبْحَارِ", "translations": {"en": "sailing", "fr": "navigation", "de": "Segeln", "es": "navegación"}}
+        ],
+        "choices": [
+          {
+            "label_ar": "تَتَّبِعُ نَجْمَ الشَّمَالِ",
+            "label_translations": {"en": "Follow the North Star", "fr": "Suivre l'étoile du Nord", "de": "Dem Polarstern folgen", "es": "Seguir la Estrella Polar"},
+            "outcome_ar": "تَعَلَّمَتْ لَيْلَى كَيْفَ يَدُلُّ نَجْمُ الشَّمَالِ البَحَّارَةَ دَائِمًا إِلَى الجِهَةِ الصَّحِيحَةِ!",
+            "outcome_translations": {"en": "Layla learned how the North Star guides sailors safely!", "fr": "Layla a appris comment l'étoile du Nord guide les marins !", "de": "Layla lernte, wie der Polarstern Seeleute führt!", "es": "¡Layla aprendió cómo la Estrella Polar guía a los marineros!"},
+            "outcome_emoji": "⭐"
+          },
+          {
+            "label_ar": "تَفْتَحُ مَخْطُوطَةَ الأَسْطُرْلَابِ",
+            "label_translations": {"en": "Open the astrolabe scroll", "fr": "Ouvrir le manuscrit", "de": "Die Astrolabium-Rolle öffnen", "es": "Abrir el manuscrito"},
+            "outcome_ar": "وَجَدَتْ رَسْمًا دَقِيقًا يُبَيِّنُ كَيْفَ قَاسَتْ مَرْيَمُ الأَسْطُرْلَابِيُّ ارْتِفَاعَ الكَوَاكِبِ!",
+            "outcome_translations": {"en": "She found a diagram showing how Mariam al-Asturlabi measured planets!", "fr": "Elle a trouvé un schéma de Mariam al-Asturlabi !", "de": "Sie fand eine Zeichnung von Mariam al-Asturlabi!", "es": "¡Encontró un diagrama de Mariam al-Asturlabi!"},
+            "outcome_emoji": "📜"
+          }
         ]
       },
       {

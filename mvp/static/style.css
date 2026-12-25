@@ -51,7 +51,6 @@ body {
 .brand .logo { font-size: 1.8rem; }
 .brand h1 { margin: 0; font-size: 1.25rem; line-height: 1.1; }
 .brand small { color: var(--muted); font-size: 0.72rem; }
-
 .topbar-actions { display: flex; gap: 8px; align-items: center; }
 
 select, input[type="text"], input[type="password"] {
@@ -77,8 +76,31 @@ select, input[type="text"], input[type="password"] {
   background: var(--card);
   border-radius: 14px;
   padding: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mode-tab {
+  border: 1px solid #d5e0e2;
+  background: #fff;
+  border-radius: 12px;
+  padding: 9px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-tab.active {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
 }
 
 .tiers {
@@ -113,13 +135,9 @@ select, input[type="text"], input[type="password"] {
   align-items: center;
   margin-bottom: 12px;
 }
-
 .section-head h2 { margin: 0; font-size: 1.15rem; }
 
-.story-grid {
-  display: grid;
-  gap: 12px;
-}
+.story-grid { display: grid; gap: 12px; }
 
 .story-card {
   background: var(--card);
@@ -147,6 +165,11 @@ select, input[type="text"], input[type="password"] {
   background: #eef4f4;
   color: var(--accent-dark);
 }
+.story-card .ai-badge {
+  background: #ede9fe;
+  color: #5b21b6;
+  margin-left: 4px;
+}
 
 .primary-btn {
   background: var(--accent);
@@ -172,6 +195,57 @@ select, input[type="text"], input[type="password"] {
   cursor: pointer;
 }
 
+.empty-state {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 32px 20px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.flashcard-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.mastery-pill {
+  background: #dcfce7;
+  color: #166534;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.flashcard {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 32px 20px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid #e2ecee;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.flashcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+.flashcard.mastered { border-color: #22c55e; background: #f0fdf4; }
+.flash-main-tr { font-size: 1.5rem; font-weight: 800; color: var(--accent-dark); margin-bottom: 10px; }
+
+.flash-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
 .reader-top {
   display: flex;
   justify-content: space-between;
@@ -189,7 +263,7 @@ select, input[type="text"], input[type="password"] {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
-.scene-emoji { font-size: 3.4rem; margin-bottom: 6px; }
+.scene-emoji { font-size: 3.2rem; margin-bottom: 6px; }
 .ar-text { font-family: "Cairo", sans-serif; }
 .title-ar { margin: 0; font-size: 1.35rem; }
 .subtitle { color: var(--muted); margin: 4px 0 14px; font-size: 0.92rem; }
@@ -217,14 +291,7 @@ select, input[type="text"], input[type="password"] {
   cursor: pointer;
 }
 
-.reader-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-}
-
-.quiz-box {
+.choice-box, .quiz-box {
   background: var(--card);
   border-radius: 18px;
   padding: 16px;
@@ -233,19 +300,43 @@ select, input[type="text"], input[type="password"] {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.quiz-options { display: grid; gap: 8px; margin-top: 10px; }
-.quiz-opt {
-  padding: 10px;
+.choice-box { border: 2px solid #c6e4e1; }
+.choice-options, .quiz-options { display: grid; gap: 8px; margin-top: 10px; }
+
+.choice-opt, .quiz-opt {
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid #d5e0e2;
   background: #fff;
   font-family: "Cairo", sans-serif;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   cursor: pointer;
 }
+
+.choice-opt.selected {
+  background: #eef7f6;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.choice-outcome {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f0fdfa;
+}
+.outcome-emoji { font-size: 2rem; }
+
 .quiz-opt.correct { background: #dcfce7; border-color: #22c55e; }
 .quiz-opt.wrong { background: #fee2e2; border-color: #ef4444; }
 .quiz-feedback { font-weight: 700; margin-top: 8px; }
+
+.reader-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
 
 .modal {
   position: fixed;
@@ -285,13 +376,20 @@ select, input[type="text"], input[type="password"] {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .tr-pill {
   background: #f3f7f7;
   padding: 8px;
   border-radius: 10px;
   font-size: 0.9rem;
+}
+
+.saved-badge {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #166534;
 }
 
 .field {

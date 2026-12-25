@@ -38,18 +38,61 @@
         <span>📚 <strong id="wordsCount">0</strong> words</span>
       </div>
 
-      <section class="tiers">
-        <button class="tier-btn" data-tier="sprout">🌱 Sprout (2–5)</button>
-        <button class="tier-btn active" data-tier="explorer">🧭 Explorer (6–9)</button>
-        <button class="tier-btn" data-tier="navigator">🚀 Navigator (10–14)</button>
-      </section>
-
-      <div class="section-head">
-        <h2 id="libraryHeading">Pick a Story</h2>
-        <button id="openCreateBtn" class="primary-btn">✨ Create Story</button>
+      <!-- MODE TABS: STORIES | FLASHCARDS -->
+      <div class="mode-tabs">
+        <button id="tabStories" class="mode-tab active">📖 Stories</button>
+        <button id="tabWords" class="mode-tab">🗂️ My Words (<span id="tabWordsCount">0</span>)</button>
       </div>
 
-      <div id="storyGrid" class="story-grid"></div>
+      <!-- STORIES PANEL -->
+      <section id="storiesPanel">
+        <section class="tiers">
+          <button class="tier-btn" data-tier="sprout">🌱 Sprout (2–5)</button>
+          <button class="tier-btn active" data-tier="explorer">🧭 Explorer (6–9)</button>
+          <button class="tier-btn" data-tier="navigator">🚀 Navigator (10–14)</button>
+        </section>
+
+        <div class="section-head">
+          <h2 id="libraryHeading">Pick a Story</h2>
+          <button id="openCreateBtn" class="primary-btn">✨ Create Story</button>
+        </div>
+
+        <div id="storyGrid" class="story-grid"></div>
+      </section>
+
+      <!-- FLASHCARDS PANEL -->
+      <section id="wordsPanel" class="hidden">
+        <div id="wordsEmpty" class="empty-state">
+          <div class="scene-emoji">🗂️</div>
+          <h3 id="emptyWordsTitle">No words saved yet</h3>
+          <p id="emptyWordsSub">Open any story and tap a highlighted Arabic word to collect flashcards!</p>
+        </div>
+
+        <div id="flashcardArea" class="hidden">
+          <div class="flashcard-meta">
+            <span id="flashCounter">1 / 1</span>
+            <span class="mastery-pill">✅ <strong id="masteredCount">0</strong> mastered</span>
+          </div>
+
+          <div id="flashcard" class="flashcard" role="button" tabindex="0">
+            <div id="flashFront">
+              <div id="flashWordAr" class="ar-text modal-word" dir="rtl"></div>
+              <button id="flashSpeakBtn" class="primary-btn small">🔊 Listen</button>
+              <p class="hint" id="flipHint">Tap card to reveal meaning</p>
+            </div>
+            <div id="flashBack" class="hidden">
+              <div id="flashMainTr" class="flash-main-tr"></div>
+              <div id="flashAllTr" class="translation-grid"></div>
+            </div>
+          </div>
+
+          <div class="flash-actions">
+            <button id="flashPrevBtn" class="ghost-btn">Back</button>
+            <button id="flashMasterBtn" class="primary-btn">✅ I know it!</button>
+            <button id="flashNextBtn" class="ghost-btn">Next</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- READER VIEW -->
@@ -74,10 +117,22 @@
           <button id="speedBtn" class="ghost-btn">1.0×</button>
         </div>
 
-        <p class="hint" id="tapHint">Tap a word below to hear &amp; translate it:</p>
+        <p class="hint" id="tapHint">Tap a word below to hear, translate &amp; save it:</p>
         <div id="glossaryRow" class="glossary-row" dir="rtl"></div>
       </div>
 
+      <!-- INTERACTIVE STORY CHOICES -->
+      <div id="choiceBox" class="choice-box hidden">
+        <h3 id="choiceTitle">What happens next?</h3>
+        <div id="choiceOptions" class="choice-options" dir="rtl"></div>
+        <div id="choiceOutcome" class="choice-outcome hidden">
+          <div id="outcomeEmoji" class="outcome-emoji">✨</div>
+          <p id="outcomeAr" class="ar-text" dir="rtl"></p>
+          <p id="outcomeTr" class="subtitle"></p>
+        </div>
+      </div>
+
+      <!-- QUICK QUIZ -->
       <div id="quizBox" class="quiz-box hidden">
         <h3 id="quizTitle">Quick Quiz</h3>
         <p id="quizQAr" class="ar-text" dir="rtl"></p>
@@ -100,6 +155,7 @@
         <div id="modalWordAr" class="ar-text modal-word" dir="rtl"></div>
         <button id="speakWordBtn" class="primary-btn small">🔊 Listen</button>
         <div id="modalTranslations" class="translation-grid"></div>
+        <p class="saved-badge">🗂️ Saved to My Words!</p>
       </div>
     </div>
 
@@ -137,7 +193,8 @@
         </div>
         <div id="parentPanel" class="hidden">
           <p><strong>Completed Stories:</strong> <span id="pCompleted">0</span></p>
-          <p><strong>Words Explored:</strong> <span id="pWords">0</span></p>
+          <p><strong>Words Saved:</strong> <span id="pWords">0</span></p>
+          <p><strong>Words Mastered:</strong> <span id="pMastered">0</span></p>
           <p><strong>Active Domain:</strong> storrytelling.mycloudhomelab.click</p>
           <button id="resetProgressBtn" class="ghost-btn full">Reset Local Progress</button>
         </div>
