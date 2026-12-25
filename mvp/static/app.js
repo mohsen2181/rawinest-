@@ -98,9 +98,39 @@ function saveProgress() {
   $("pMastered").textContent = mastered;
 }
 
-function speakArabic(text) {
+let activeAudio = null;
+
+async function speakArabic(text) {
+  if (!text) return;
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio = null;
+  }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  try {
+    const resp = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, voice: "Zeina" }),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data.audio_url) {
+        const audio = new Audio(data.audio_url);
+        audio.playbackRate = state.speed;
+        activeAudio = audio;
+        await audio.play();
+        return;
+      }
+    }
+  } catch {
+    // Offline/local fallback to browser TTS
+  }
+
   if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = "ar-SA";
   utter.rate = state.speed;

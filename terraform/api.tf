@@ -13,6 +13,51 @@ data "archive_file" "api_lambda" {
   }
 }
 
+resource "aws_bedrock_guardrail" "child_safe" {
+  name                      = "rawinest-child-safe"
+  description               = "Strict child-safety guardrail for RawiNest Arabic stories (ages 2-14)."
+  blocked_input_messaging   = "Please choose a friendly, child-safe story topic!"
+  blocked_outputs_messaging = "Let's try a different, fun story adventure!"
+
+  content_policy_config {
+    filters_config {
+      input_strength  = "HIGH"
+      output_strength = "HIGH"
+      type            = "HATE"
+    }
+    filters_config {
+      input_strength  = "HIGH"
+      output_strength = "HIGH"
+      type            = "INSULTS"
+    }
+    filters_config {
+      input_strength  = "HIGH"
+      output_strength = "HIGH"
+      type            = "SEXUAL"
+    }
+    filters_config {
+      input_strength  = "HIGH"
+      output_strength = "HIGH"
+      type            = "VIOLENCE"
+    }
+    filters_config {
+      input_strength  = "HIGH"
+      output_strength = "HIGH"
+      type            = "MISCONDUCT"
+    }
+    filters_config {
+      input_strength  = "HIGH"
+      output_strength = "NONE"
+      type            = "PROMPT_ATTACK"
+    }
+  }
+}
+
+resource "aws_bedrock_guardrail_version" "child_safe" {
+  guardrail_arn = aws_bedrock_guardrail.child_safe.guardrail_arn
+  description   = "Initial child-safe production version"
+}
+
 resource "aws_dynamodb_table" "stories" {
   name         = "rawinest-mvp-stories"
   billing_mode = "PAY_PER_REQUEST"
@@ -58,7 +103,12 @@ resource "aws_iam_role_policy" "api_lambda_access" {
       },
       {
         Effect   = "Allow"
-        Action   = ["bedrock:InvokeModel"]
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:ListBucket"]
+        Resource = [aws_s3_bucket.site.arn, "${aws_s3_bucket.site.arn}/*"]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["bedrock:InvokeModel", "bedrock:ApplyGuardrail"]
         Resource = "*"
       },
       {
@@ -82,8 +132,11 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      TABLE_NAME       = aws_dynamodb_table.stories.name
-      BEDROCK_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+      TABLE_NAME        = aws_dynamodb_table.stories.name
+      BUCKET_NAME       = aws_s3_bucket.site.bucket
+      BEDROCK_MODEL_ID  = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+      GUARDRAIL_ID      = aws_bedrock_guardrail.child_safe.guardrail_id
+      GUARDRAIL_VERSION = aws_bedrock_guardrail_version.child_safe.version
     }
   }
 }
@@ -118,10 +171,21 @@ resource "aws_apigatewayv2_route" "generate" {
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
 }
 
+resource "aws_apigatewayv2_route" "tts" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "POST /api/tts"
+  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+}
+
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.api.id
   name        = "$default"
   auto_deploy = true
+
+  default_route_settings {
+    throttling_burst_limit = 10
+    throttling_rate_limit  = 5
+  }
 }
 
 resource "aws_lambda_permission" "apigw" {
@@ -142,4 +206,8 @@ data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
 
 output "api_endpoint" {
   value = aws_apigatewayv2_api.api.api_endpoint
+}
+
+output "guardrail_id" {
+  value = aws_bedrock_guardrail.child_safe.guardrail_id
 }
