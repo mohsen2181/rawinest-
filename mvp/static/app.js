@@ -690,9 +690,21 @@ function openWordPopup(word) {
   speakArabic(word.word_ar);
 }
 
+function getOwnerId() {
+  let id = localStorage.getItem("rawinest_owner_id");
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `fam-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem("rawinest_owner_id", id);
+  }
+  return id;
+}
+
 async function loadStoriesWithFallback() {
   try {
-    const res = await fetch("/api/stories");
+    const ownerId = encodeURIComponent(getOwnerId());
+    const res = await fetch(`/api/stories?owner_id=${ownerId}`);
     if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
       return await res.json();
     }
@@ -959,6 +971,7 @@ async function init() {
           story_length: state.createLength,
           multi_character: state.createMultiChar,
           characters: state.createCharacters,
+          owner_id: getOwnerId(),
         }),
       });
       if (resp.ok) {

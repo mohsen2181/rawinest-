@@ -65,17 +65,21 @@ def _load_seed_stories() -> list:
     return []
 
 
-def _list_stories() -> list:
+def _list_stories(owner_id: str = "") -> list:
     generated = []
-    try:
-        resp = dynamodb.scan(Limit=30)
-        items = resp.get("Items", [])
-        items.sort(key=lambda x: x.get("created_at", 0), reverse=True)
-        for item in items:
-            if "payload" in item:
-                generated.append(json.loads(item["payload"]))
-    except Exception:
-        pass
+    if owner_id:
+        try:
+            resp = dynamodb.scan(Limit=100)
+            items = [
+                it for it in resp.get("Items", [])
+                if it.get("owner_id") == owner_id
+            ]
+            items.sort(key=lambda x: x.get("created_at", 0), reverse=True)
+            for item in items:
+                if "payload" in item:
+                    generated.append(json.loads(item["payload"]))
+        except Exception:
+            pass
     return generated + _load_seed_stories()
 
 
@@ -236,6 +240,7 @@ def _generate_story(
     topic: str,
     multi_character: bool = False,
     characters: list | None = None,
+    owner_id: str = "",
 ) -> dict:
     name = (child_name or "سَامِي").strip()[:40]
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
@@ -316,6 +321,7 @@ def _generate_story(
     dynamodb.put_item(
         Item={
             "story_id": story_id,
+            "owner_id": (owner_id or "anonymous")[:80],
             "created_at": int(time.time()),
             "age_tier": age_tier,
             "topic": topic,
@@ -422,7 +428,9 @@ def lambda_handler(event, _context):
         )
 
     if method == "GET" and path.endswith("/api/stories"):
-        return _response(200, _list_stories())
+        qsp = event.get("queryStringParameters") or {}
+        owner_id = (qsp.get("owner_id") or "").strip()[:80]
+        return _response(200, _list_stories(owner_id))
 
     if method == "POST" and path.endswith("/api/generate"):
         try:
@@ -433,6 +441,7 @@ def lambda_handler(event, _context):
                 body.get("topic", "space"),
                 bool(body.get("multi_character", False)),
                 body.get("characters"),
+                (body.get("owner_id") or "").strip()[:80],
             )
             return _response(201, story)
         except Exception as exc:
