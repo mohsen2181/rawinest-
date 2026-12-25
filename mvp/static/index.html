@@ -360,8 +360,15 @@
         });
         const data = await resp.json();
         if (resp.ok) {
-          msg.textContent = "🎉 Welcome to RawiNest! You're on the early-access list.";
-          e.target.reset();
+          const lang = document.getElementById("wlLang").value || "en";
+          const emailNorm = (data.email || "").trim().toLowerCase();
+          localStorage.setItem("rawinest_ui_lang", lang);
+          if (emailNorm) {
+            localStorage.setItem("rawinest_parent_email", emailNorm);
+            localStorage.setItem("rawinest_owner_id", `email:${emailNorm}`);
+          }
+          msg.textContent = "🎉 Welcome to RawiNest! Opening your private library...";
+          setTimeout(() => { window.location.href = "/app.html"; }, 900);
         } else {
           msg.textContent = data.error || "Could not join right now. Please try again.";
         }

@@ -103,7 +103,9 @@ const state = {
   createLength: "short",
   createMultiChar: true,
   createCharacters: ["grandpa", "grandma", "dad", "mom", "child"],
-  lang: "en",
+  lang: ["en", "fr", "de", "es"].includes(localStorage.getItem("rawinest_ui_lang"))
+    ? localStorage.getItem("rawinest_ui_lang")
+    : "en",
   activeStory: null,
   sceneIndex: 0,
   showTashkeel: true,
@@ -753,9 +755,9 @@ function openParentModal() {
 
 async function init() {
   state.stories = await loadStoriesWithFallback();
+  if ($("langSelect")) $("langSelect").value = state.lang;
   saveProgress();
-  renderLibrary();
-  renderFlashcards();
+  applyLocale();
 
   // Sidebar navigation
   $("navHome").addEventListener("click", () => {
