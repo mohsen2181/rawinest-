@@ -300,23 +300,72 @@
 
   <!-- CREATE STORY MODAL -->
   <div id="createModal" class="modal hidden">
-    <div class="modal-card">
+    <div class="modal-card create-modal-card">
       <button id="closeCreateModal" class="modal-close" type="button">✕</button>
-      <h3>✨ Create My Story</h3>
-      <label class="field">
-        <span>Hero Name</span>
-        <input id="heroNameInput" type="text" placeholder="e.g. سَامِي or Lina" value="سَامِي" />
-      </label>
-      <label class="field">
-        <span>Topic</span>
-        <select id="topicSelect">
-          <option value="space">🚀 Space</option>
-          <option value="animals">🦁 Animals</option>
-          <option value="football">⚽ Football</option>
-          <option value="science">🔬 Science</option>
-        </select>
-      </label>
-      <button id="generateStoryBtn" class="primary-btn full" type="button">Generate Story</button>
+
+      <div class="create-head">
+        <div>
+          <h3>✨ Create Your Story</h3>
+          <p class="create-sub">Let's create a magical adventure just for you!</p>
+        </div>
+        <span id="createTierBadge" class="create-tier-pill">Explorer · 6–9</span>
+      </div>
+
+      <div class="create-step">
+        <div class="step-label">1. Who is the hero?</div>
+        <input id="heroNameInput" class="hero-input" type="text" placeholder="e.g. Sami or لينا" value="سَامِي" />
+      </div>
+
+      <div class="create-step">
+        <div class="step-label">2. Choose your adventure</div>
+        <div class="topic-cards-grid" id="createTopicGrid">
+          <button type="button" class="topic-card active" data-topic="space">
+            <span class="tc-ico">🚀</span>
+            <span class="tc-name">Space</span>
+            <span class="tc-sel">Selected</span>
+          </button>
+          <button type="button" class="topic-card" data-topic="animals">
+            <span class="tc-ico">🦁</span>
+            <span class="tc-name">Animals</span>
+            <span class="tc-sel">Selected</span>
+          </button>
+          <button type="button" class="topic-card" data-topic="football">
+            <span class="tc-ico">⚽</span>
+            <span class="tc-name">Football</span>
+            <span class="tc-sel">Selected</span>
+          </button>
+          <button type="button" class="topic-card" data-topic="science">
+            <span class="tc-ico">🔬</span>
+            <span class="tc-name">Science</span>
+            <span class="tc-sel">Selected</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="create-step">
+        <div class="step-label">3. Choose your story language</div>
+        <div class="seg-pills" id="createLangPills">
+          <button type="button" class="seg-pill active" data-lang-mode="ar">Arabic</button>
+          <button type="button" class="seg-pill" data-lang-mode="bilingual">Bilingual</button>
+          <button type="button" class="seg-pill" data-lang-mode="support">English / Support</button>
+        </div>
+      </div>
+
+      <div class="create-step">
+        <div class="step-label">4. Story length</div>
+        <div class="seg-pills" id="createLenPills">
+          <button type="button" class="seg-pill active" data-length="short">Short · 5 min</button>
+          <button type="button" class="seg-pill" data-length="medium">Medium · 10 min</button>
+          <button type="button" class="seg-pill" data-length="long">Long · 15 min</button>
+        </div>
+      </div>
+
+      <div class="create-summary-box">
+        <strong>✨ Your story will include</strong>
+        <p>Age-appropriate Arabic storytelling, matching illustrations, interactive choices, audio narration, and new vocabulary saved to My Words.</p>
+      </div>
+
+      <button id="generateStoryBtn" class="primary-btn full create-cta" type="button">✨ Generate My Story</button>
     </div>
   </div>
 

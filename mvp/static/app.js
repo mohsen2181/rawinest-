@@ -98,6 +98,9 @@ const state = {
   tier: "all",
   topicFilter: "all",
   searchQuery: "",
+  createTopic: "space",
+  createLangMode: "ar",
+  createLength: "short",
   lang: "en",
   activeStory: null,
   sceneIndex: 0,
@@ -632,6 +635,22 @@ async function loadStoriesWithFallback() {
   return await res.json();
 }
 
+function openCreateModal() {
+  const tierLabels = {
+    all: "Explorer · 6–9",
+    sprout: "Sprout · 2–5",
+    explorer: "Explorer · 6–9",
+    navigator: "Navigator · 10–14",
+  };
+  if ($("createTierBadge")) {
+    $("createTierBadge").textContent = tierLabels[state.tier] || "Explorer · 6–9";
+  }
+  if (state.progress.childName && $("heroNameInput")) {
+    $("heroNameInput").value = state.progress.childName;
+  }
+  $("createModal").classList.remove("hidden");
+}
+
 function openParentModal() {
   updateParentDashboard();
   $("childNameInput").value = state.progress.childName || "";
@@ -671,7 +690,7 @@ async function init() {
     state.flashFlipped = false;
     renderFlashcards();
   });
-  $("navCreate").addEventListener("click", () => $("createModal").classList.remove("hidden"));
+  $("navCreate").addEventListener("click", openCreateModal);
 
   $("viewAllWordsBtn").addEventListener("click", () => $("navWords").click());
   $("practiceWordsBtn").addEventListener("click", () => $("navWords").click());
@@ -769,12 +788,37 @@ async function init() {
   });
 
   $("closeWordModal").addEventListener("click", () => $("wordModal").classList.add("hidden"));
-  $("openCreateBtn").addEventListener("click", () => $("createModal").classList.remove("hidden"));
+  $("openCreateBtn").addEventListener("click", openCreateModal);
   $("closeCreateModal").addEventListener("click", () => $("createModal").classList.add("hidden"));
+
+  // Create modal visual topic cards
+  document.querySelectorAll("#createTopicGrid .topic-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll("#createTopicGrid .topic-card").forEach((c) => c.classList.remove("active"));
+      card.classList.add("active");
+      state.createTopic = card.dataset.topic;
+    });
+  });
+
+  // Create modal language & length pills
+  document.querySelectorAll("#createLangPills .seg-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#createLangPills .seg-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.createLangMode = pill.dataset.langMode;
+    });
+  });
+  document.querySelectorAll("#createLenPills .seg-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#createLenPills .seg-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.createLength = pill.dataset.length;
+    });
+  });
 
   $("generateStoryBtn").addEventListener("click", async () => {
     const btn = $("generateStoryBtn");
-    btn.textContent = "Creating...";
+    btn.textContent = "✨ Creating your Arabic story...";
     btn.disabled = true;
     try {
       const resp = await fetch("/api/generate", {
@@ -783,7 +827,9 @@ async function init() {
         body: JSON.stringify({
           child_name: $("heroNameInput").value,
           age_tier: state.tier === "all" ? "explorer" : state.tier,
-          topic: $("topicSelect").value,
+          topic: state.createTopic,
+          story_language: state.createLangMode,
+          story_length: state.createLength,
         }),
       });
       if (resp.ok) {
@@ -793,7 +839,7 @@ async function init() {
         openStory(story);
       }
     } finally {
-      btn.textContent = "Generate Story";
+      btn.textContent = "✨ Generate My Story";
       btn.disabled = false;
     }
   });
