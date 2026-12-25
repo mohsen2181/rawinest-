@@ -78,6 +78,49 @@ def _list_stories() -> list:
     return generated + _load_seed_stories()
 
 
+COMMON_TASHKEEL_FIXES = {
+    "يَقْرِرُ": "يُقَرِّرُ",
+    "يَقَرِّرُ": "يُقَرِّرُ",
+    "تَقْرِرُ": "تُقَرِّرُ",
+    "نَقْرِرُ": "نُقَرِّرُ",
+    "أَقْرِرُ": "أُقَرِّرُ",
+    "قَرَرَ": "قَرَّرَ",
+    "يُقَرِرُ": "يُقَرِّرُ",
+}
+
+
+def _fix_tashkeel(text: str) -> str:
+    if not isinstance(text, str):
+        return text
+    out = text
+    for wrong, right in COMMON_TASHKEEL_FIXES.items():
+        out = out.replace(wrong, right)
+    return out
+
+
+def _sanitize_story_tashkeel(story: dict) -> dict:
+    if "title_ar_tashkeel" in story:
+        story["title_ar_tashkeel"] = _fix_tashkeel(story["title_ar_tashkeel"])
+    for sc in story.get("scenes", []):
+        if "text_ar_tashkeel" in sc:
+            sc["text_ar_tashkeel"] = _fix_tashkeel(sc["text_ar_tashkeel"])
+        for line in sc.get("dialogue", []):
+            if "text_ar_tashkeel" in line:
+                line["text_ar_tashkeel"] = _fix_tashkeel(line["text_ar_tashkeel"])
+        for g in sc.get("glossary", []):
+            if "word_ar" in g:
+                g["word_ar"] = _fix_tashkeel(g["word_ar"])
+        for ch in sc.get("choices", []):
+            for k in ("label_ar", "outcome_ar"):
+                if k in ch:
+                    ch[k] = _fix_tashkeel(ch[k])
+    for q in story.get("questions", []):
+        if "question_ar" in q:
+            q["question_ar"] = _fix_tashkeel(q["question_ar"])
+        q["options_ar"] = [_fix_tashkeel(o) for o in q.get("options_ar", [])]
+    return story
+
+
 def _generate_story(
     child_name: str,
     age_tier: str,
@@ -107,6 +150,7 @@ def _generate_story(
                 "Create joyful, culturally warm, strictly child-safe stories in Modern Standard Arabic (Fusha). "
                 "Return ONLY valid raw JSON with no markdown fences and no extra commentary. "
                 "Use accurate Arabic diacritics (tashkeel) in text_ar_tashkeel and title_ar_tashkeel, "
+                "double-checking Form II verbs and shadda placement (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُسَاعِدُ, يُعَلِّمُ), "
                 "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
                 "Translate title, each glossary word (2-3 per scene), choices, and quiz question into en, fr, de, and es."
                 + cast_rule
@@ -149,7 +193,7 @@ def _generate_story(
 
     resp = bedrock.converse(**converse_kwargs)
     raw_text = resp["output"]["message"]["content"][0]["text"]
-    story = _extract_json(raw_text)
+    story = _sanitize_story_tashkeel(_extract_json(raw_text))
     story_id = f"ai-{uuid.uuid4().hex[:8]}"
     story["story_id"] = story_id
     story["source"] = "bedrock"
