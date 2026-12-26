@@ -109,7 +109,7 @@
           Interactive Arabic stories adapted to your child's age, with natural voices and playful vocabulary learning — zero ads.
         </p>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <a href="#waitlist" class="btn btn-primary" id="heroJoinBtn">Join Family Early Access</a>
+          <a href="#waitlist" class="btn btn-primary" id="heroJoinBtn">Create Free Account</a>
           <a href="#preview" class="btn btn-ghost" id="heroTryBtn">Try Free Story ↓</a>
         </div>
         <p id="heroOfferNote" style="margin:12px 0 0;font-size:0.88rem;font-weight:700;color:#0f7e78">
@@ -150,7 +150,6 @@
           </div>
           <div class="preview-actions">
             <button id="pvListenBtn" type="button" class="btn btn-primary">🔊 Listen (Hala Neural)</button>
-            <a href="#waitlist" class="btn btn-ghost">Get Early Access →</a>
           </div>
         </div>
       </div>
@@ -346,12 +345,12 @@
 
     const I18N = {
       en: {
-        navPreview: "Free Story Preview", navApp: "Sign In",
+        navPreview: "Try a Story", navApp: "Sign In",
         heroTitle: "Arabic becomes their favorite story.",
         heroLead: "Interactive Arabic stories adapted to your child's age, with natural voices and playful vocabulary learning — zero ads.",
-        heroJoin: "Join Family Early Access", heroTry: "Try Free Story ↓",
-        heroOffer: "🎁 Early access: 3 months free · Free signup, no commitment",
-        pvHeading: "✨ Try a Free Story Preview",
+        heroJoin: "Create Free Account", heroTry: "Try a Story ↓",
+        heroOffer: "Free family account · Zero ads · Synced across all devices",
+        pvHeading: "✨ Try a Story",
         pvHint: "👆 Tap any highlighted Arabic word above to hear & translate it!",
         pvListen: "🔊 Listen (Hala Neural)", pvCreate: "Get Early Access →",
         demoCastTitle: "🎭 Family Cast Voices", demoCastSub: "Tap any character to hear how the voice switches live in Arabic:",
@@ -373,12 +372,12 @@
         footer: "🪺 RawiNest · Safe, ad-free Arabic learning for families worldwide",
       },
       fr: {
-        navPreview: "Histoire gratuite", navApp: "Connexion",
+        navPreview: "Essayer", navApp: "Connexion",
         heroTitle: "L'arabe devient leur histoire préférée.",
         heroLead: "Des histoires interactives en arabe, adaptées à l'âge de vos enfants, avec des voix naturelles et un apprentissage ludique du vocabulaire — sans publicité.",
-        heroJoin: "Rejoindre l'accès anticipé", heroTry: "Essayer une histoire ↓",
-        heroOffer: "🎁 Accès anticipé : 3 mois offerts · Inscription gratuite, sans engagement",
-        pvHeading: "✨ Essayez une histoire gratuite",
+        heroJoin: "Créer un compte", heroTry: "Essayer une histoire ↓",
+        heroOffer: "Compte famille gratuit · Sans publicité · Synchronisé partout",
+        pvHeading: "✨ Essayez une histoire",
         pvHint: "👆 Touchez un mot arabe surligné pour l'écouter et le traduire !",
         pvListen: "🔊 Écouter (Hala Neural)", pvCreate: "Accès anticipé →",
         demoCastTitle: "🎭 Voix familiales", demoCastSub: "Touchez un personnage pour écouter sa voix en arabe :",
@@ -400,12 +399,12 @@
         footer: "🪺 RawiNest · Un espace sûr et sans publicité pour apprendre l'arabe",
       },
       de: {
-        navPreview: "Kostenlose Vorschau", navApp: "Anmelden",
+        navPreview: "Demo testen", navApp: "Anmelden",
         heroTitle: "Arabisch wird ihre Lieblingsgeschichte.",
         heroLead: "Interaktive arabische Geschichten passend zum Alter Ihres Kindes, mit natürlichen Stimmen und spielerischem Wortschatz — werbefrei.",
-        heroJoin: "Frühen Zugang sichern", heroTry: "Gratis-Geschichte testen ↓",
-        heroOffer: "🎁 Früher Zugang: 3 Monate gratis · Kostenlos, unverbindlich",
-        pvHeading: "✨ Kostenlose Geschichten-Vorschau",
+        heroJoin: "Kostenlos starten", heroTry: "Geschichte testen ↓",
+        heroOffer: "Kostenloses Familienkonto · Werbefrei · Überall synchronisiert",
+        pvHeading: "✨ Geschichte testen",
         pvHint: "👆 Tippe auf ein markiertes arabisches Wort zum Hören & Übersetzen!",
         pvListen: "🔊 Anhören (Hala Neural)", pvCreate: "Frühen Zugang sichern →",
         demoCastTitle: "🎭 Familien-Stimmen", demoCastSub: "Tippe auf eine Figur, um ihre arabische Stimme zu hören:",
@@ -427,12 +426,12 @@
         footer: "🪺 RawiNest · Sicher und werbefrei Arabisch lernen",
       },
       es: {
-        navPreview: "Cuento gratis", navApp: "Entrar",
+        navPreview: "Probar", navApp: "Entrar",
         heroTitle: "El árabe se convierte en su cuento favorito.",
         heroLead: "Cuentos interactivos en árabe adaptados a la edad de tu hijo, con voces naturales y vocabulario divertido — sin anuncios.",
-        heroJoin: "Unirme al acceso anticipado", heroTry: "Probar cuento gratis ↓",
-        heroOffer: "🎁 Acceso anticipado: 3 meses gratis · Registro gratuito, sin compromiso",
-        pvHeading: "✨ Prueba un cuento gratis",
+        heroJoin: "Crear cuenta gratis", heroTry: "Probar un cuento ↓",
+        heroOffer: "Cuenta familiar gratis · Sin anuncios · Sincronizado en todo",
+        pvHeading: "✨ Prueba un cuento",
         pvHint: "👆 ¡Toca cualquier palabra árabe resaltada para escucharla y traducirla!",
         pvListen: "🔊 Escuchar (Hala Neural)", pvCreate: "Acceso anticipado →",
         demoCastTitle: "🎭 Voces familiares", demoCastSub: "Toca un personaje para escuchar su voz en árabe:",
@@ -479,7 +478,6 @@
       document.getElementById("pvHeading").textContent = t.pvHeading;
       document.getElementById("pvTrText").textContent = t.pvHint;
       document.getElementById("pvListenBtn").textContent = t.pvListen;
-      document.querySelector(".preview-actions a").textContent = t.pvCreate;
       document.getElementById("demoCastTitle").textContent = t.demoCastTitle;
       document.getElementById("demoCastSub").textContent = t.demoCastSub;
       document.querySelectorAll("[data-ck]").forEach((el) => { el.textContent = t.cast[el.dataset.ck] || el.textContent; });
