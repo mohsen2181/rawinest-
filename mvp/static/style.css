@@ -1336,6 +1336,44 @@ select, input[type="text"], input[type="password"] {
 .pm-child-info small { display: block; font-size: 0.72rem; color: var(--muted); }
 .pm-add-row { display: grid; grid-template-columns: 54px 1fr 94px 40px; gap: 6px; }
 .pm-add-row input, .pm-add-row select { border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; font-family: inherit; font-size: 0.85rem; }
+.onboard-card { max-width: 500px; text-align: center; padding: 26px 24px; }
+.onboard-hero { font-size: 2.6rem; line-height: 1.1; margin-bottom: 6px; }
+.onboard-card h2 { margin: 0 0 4px; color: #0f4c4c; }
+.ob-step { text-align: left; margin-bottom: 14px; }
+.ob-avatars { display: flex; justify-content: space-between; gap: 8px; }
+.ob-av {
+  flex: 1;
+  font-size: 1.6rem;
+  border: 2px solid #d5ece9;
+  background: #f8fcfc;
+  border-radius: 14px;
+  padding: 8px 4px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.ob-av:hover { transform: translateY(-2px); border-color: var(--accent); }
+.ob-av.active { border-color: var(--accent); background: #e6f7f5; box-shadow: 0 0 0 3px rgba(20, 160, 152, 0.16); }
+#obNameInput { width: 100%; border: 1.5px solid #cce7e4; border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 1rem; font-weight: 700; }
+.ob-tiers { display: grid; gap: 8px; }
+.ob-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  border: 2px solid #d5ece9;
+  background: #f8fcfc;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.ob-tier:hover { border-color: var(--accent); }
+.ob-tier.active { border-color: var(--accent); background: #e6f7f5; box-shadow: 0 0 0 3px rgba(20, 160, 152, 0.14); }
+.ob-tier small { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .read-word { display: inline-block; padding: 0 3px; border-radius: 8px; transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease; }
 .read-word.karaoke-active { background: #fef08a !important; color: #0f4c4c !important; transform: scale(1.06); box-shadow: 0 2px 8px rgba(234, 179, 8, 0.35); }
 .words-mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }

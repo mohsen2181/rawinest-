@@ -703,6 +703,109 @@ function renderChildProfilesUI() {
   }
 }
 
+const ONBOARD_I18N = {
+  en: {
+    title: "Welcome to RawiNest!", sub: "Let's set up your first child's learning experience.",
+    av: "1. Pick an avatar", nm: "2. Child's name", ph: "e.g. Sami or Yomna",
+    tier: "3. Choose their age group",
+    t1: "Arabic letters, full tashkeel & short tales",
+    t2: "Interactive stories, choices & word games",
+    t3: "Science, heritage & mystery adventures",
+    cta: "✨ Start Reading!", err: "Please enter your child's name to continue.",
+  },
+  fr: {
+    title: "Bienvenue sur RawiNest !", sub: "Configurons le profil de votre premier enfant.",
+    av: "1. Choisissez un avatar", nm: "2. Prénom de l'enfant", ph: "ex. Sami ou Yomna",
+    tier: "3. Choisissez sa tranche d'âge",
+    t1: "Lettres arabes, tachkil complet et contes courts",
+    t2: "Histoires interactives, choix et jeux de mots",
+    t3: "Sciences, patrimoine et aventures mystères",
+    cta: "✨ Commencer l'aventure !", err: "Veuillez saisir le prénom de votre enfant.",
+  },
+  de: {
+    title: "Willkommen bei RawiNest!", sub: "Richten wir das Profil deines ersten Kindes ein.",
+    av: "1. Avatar wählen", nm: "2. Name des Kindes", ph: "z. B. Sami oder Yomna",
+    tier: "3. Altersgruppe wählen",
+    t1: "Arabische Buchstaben, volles Taschkil & kurze Geschichten",
+    t2: "Interaktive Geschichten, Entscheidungen & Wortspiele",
+    t3: "Wissenschaft, Kultur & Rätsel-Abenteuer",
+    cta: "✨ Los geht's!", err: "Bitte gib den Namen deines Kindes ein.",
+  },
+  es: {
+    title: "¡Bienvenido a RawiNest!", sub: "Configuremos el perfil de tu primer hijo o hija.",
+    av: "1. Elige un avatar", nm: "2. Nombre del niño o niña", ph: "ej. Sami o Yomna",
+    tier: "3. Elige su grupo de edad",
+    t1: "Letras árabes, tashkil completo y cuentos cortos",
+    t2: "Cuentos interactivos, opciones y juegos de palabras",
+    t3: "Ciencia, patrimonio y aventuras de misterio",
+    cta: "✨ ¡Empezar a leer!", err: "Por favor escribe el nombre para continuar.",
+  },
+};
+
+let obSelectedAvatar = "👧";
+let obSelectedTier = "explorer";
+
+function maybeShowFirstLoginOnboarding() {
+  const preParams = new URLSearchParams(window.location.search);
+  if ((preParams.get("story") || "").trim()) return; // never block shared read-only links
+  ensureChildProfiles(state.progress);
+  const needsSetup = state.progress.children.every((c) => !(c.name || "").trim());
+  const modal = $("onboardModal");
+  if (!modal || !needsSetup) return;
+
+  const t = ONBOARD_I18N[state.lang] || ONBOARD_I18N.en;
+  if ($("obTitle")) $("obTitle").textContent = t.title;
+  if ($("obSub")) $("obSub").textContent = t.sub;
+  if ($("obAvatarLbl")) $("obAvatarLbl").textContent = t.av;
+  if ($("obNameLbl")) $("obNameLbl").textContent = t.nm;
+  if ($("obNameInput")) $("obNameInput").placeholder = t.ph;
+  if ($("obTierLbl")) $("obTierLbl").textContent = t.tier;
+  if ($("obT1Desc")) $("obT1Desc").textContent = t.t1;
+  if ($("obT2Desc")) $("obT2Desc").textContent = t.t2;
+  if ($("obT3Desc")) $("obT3Desc").textContent = t.t3;
+  if ($("obSubmitBtn")) $("obSubmitBtn").textContent = t.cta;
+
+  modal.classList.remove("hidden");
+}
+
+function bindOnboardingHandlers() {
+  document.querySelectorAll("#obAvatars .ob-av").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#obAvatars .ob-av").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      obSelectedAvatar = btn.dataset.av || "👧";
+    });
+  });
+  document.querySelectorAll("#obTiers .ob-tier").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#obTiers .ob-tier").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      obSelectedTier = btn.dataset.tier || "explorer";
+    });
+  });
+  $("obSubmitBtn")?.addEventListener("click", () => {
+    const nm = ($("obNameInput")?.value || "").trim().slice(0, 24);
+    const t = ONBOARD_I18N[state.lang] || ONBOARD_I18N.en;
+    if (!nm) {
+      if ($("obErr")) $("obErr").textContent = t.err;
+      $("obNameInput")?.focus();
+      return;
+    }
+    if ($("obErr")) $("obErr").textContent = "";
+    ensureChildProfiles(state.progress);
+    const c = getActiveChild();
+    c.name = nm;
+    c.avatar = obSelectedAvatar;
+    c.ageTier = obSelectedTier;
+    state.progress.childName = nm;
+    $("onboardModal")?.classList.add("hidden");
+    applyActiveChildProfile(true);
+    if (obSelectedTier === "sprout") {
+      $("navAlphabet")?.click();
+    }
+  });
+}
+
 function bindChildProfilesHandlers() {
   $("childSwitcherBtn")?.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -2665,13 +2768,19 @@ async function init() {
   if ($("langSelect")) $("langSelect").value = state.lang;
   bindCloudSyncHandlers();
   bindChildProfilesHandlers();
+  bindOnboardingHandlers();
   ensureChildProfiles(state.progress);
   applyActiveChildProfile(false);
   if (getAuthSession()?.idToken) {
     pullAndMergeCloudProgress().then(() => {
       ensureChildProfiles(state.progress);
       applyActiveChildProfile(false);
-    }).catch(() => {});
+      maybeShowFirstLoginOnboarding();
+    }).catch(() => {
+      maybeShowFirstLoginOnboarding();
+    });
+  } else {
+    maybeShowFirstLoginOnboarding();
   }
   saveProgress();
   applyLocale();

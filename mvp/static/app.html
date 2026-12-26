@@ -735,6 +735,53 @@
     </div>
   </div>
 
+  <!-- FIRST-LOGIN CHILD ONBOARDING MODAL -->
+  <div id="onboardModal" class="modal hidden">
+    <div class="modal-card onboard-card">
+      <div class="onboard-hero">🪺✨</div>
+      <h2 id="obTitle">Welcome to RawiNest!</h2>
+      <p id="obSub" class="hint" style="margin:0 0 16px;font-size:0.94rem">Let's set up your first child's learning experience.</p>
+
+      <div class="ob-step">
+        <div class="step-label" id="obAvatarLbl">1. Pick an avatar</div>
+        <div class="ob-avatars" id="obAvatars">
+          <button type="button" class="ob-av active" data-av="👧">👧</button>
+          <button type="button" class="ob-av" data-av="👦">👦</button>
+          <button type="button" class="ob-av" data-av="🧒">🧒</button>
+          <button type="button" class="ob-av" data-av="👶">👶</button>
+          <button type="button" class="ob-av" data-av="🦁">🦁</button>
+          <button type="button" class="ob-av" data-av="🌟">🌟</button>
+        </div>
+      </div>
+
+      <div class="ob-step">
+        <label class="step-label" for="obNameInput" id="obNameLbl">2. Child's name</label>
+        <input id="obNameInput" type="text" maxlength="24" placeholder="e.g. Sami or Yomna" />
+      </div>
+
+      <div class="ob-step">
+        <div class="step-label" id="obTierLbl">3. Choose their age group</div>
+        <div class="ob-tiers" id="obTiers">
+          <button type="button" class="ob-tier" data-tier="sprout">
+            <strong>🌱 Sprout · 2–5</strong>
+            <small id="obT1Desc">Arabic letters, full tashkeel &amp; short tales</small>
+          </button>
+          <button type="button" class="ob-tier active" data-tier="explorer">
+            <strong>🧭 Explorer · 6–9</strong>
+            <small id="obT2Desc">Interactive stories, choices &amp; word games</small>
+          </button>
+          <button type="button" class="ob-tier" data-tier="navigator">
+            <strong>🚀 Navigator · 10–14</strong>
+            <small id="obT3Desc">Science, heritage &amp; mystery adventures</small>
+          </button>
+        </div>
+      </div>
+
+      <p id="obErr" class="cs-msg" style="color:#b91c1c"></p>
+      <button id="obSubmitBtn" class="primary-btn full" type="button" style="padding:12px;font-size:1rem">✨ Start Reading!</button>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
