@@ -399,7 +399,7 @@ const ARABIC_ALPHABET = [
   { ch: "ب", name: "بَاء", latin: "Ba", word: "بَطَّةٌ", emoji: "🦆", color: "#F97316", tr: { en: "Duck", fr: "Canard", de: "Ente", es: "Pato" } },
   { ch: "ت", name: "تَاء", latin: "Ta", word: "تُفَّاحَةٌ", emoji: "🍎", color: "#EAB308", tr: { en: "Apple", fr: "Pomme", de: "Apfel", es: "Manzana" } },
   { ch: "ث", name: "ثَاء", latin: "Tha", word: "ثَعْلَبٌ", emoji: "🦊", color: "#84CC16", tr: { en: "Fox", fr: "Renard", de: "Fuchs", es: "Zorro" } },
-  { ch: "ج", name: "جِيمْ", latin: "Jeem", word: "جَمَلٌ", emoji: "🐪", color: "#22C55E", tr: { en: "Camel", fr: "Chameau", de: "Kamel", es: "Camello" } },
+  { ch: "ج", name: "جِيم", tts: "جِييم", latin: "Jeem", word: "جَمَلٌ", emoji: "🐪", color: "#22C55E", tr: { en: "Camel", fr: "Chameau", de: "Kamel", es: "Camello" } },
   { ch: "ح", name: "حَاء", latin: "Ha", word: "حِصَانٌ", emoji: "🐴", color: "#14B8A6", tr: { en: "Horse", fr: "Cheval", de: "Pferd", es: "Caballo" } },
   { ch: "خ", name: "خَاء", latin: "Kha", word: "خَرُوفٌ", emoji: "🐑", color: "#06B6D4", tr: { en: "Sheep", fr: "Mouton", de: "Schaf", es: "Oveja" } },
   { ch: "د", name: "دَال", latin: "Dal", word: "دُبٌّ", emoji: "🐻", color: "#3B82F6", tr: { en: "Bear", fr: "Ours", de: "Bär", es: "Oso" } },
@@ -506,7 +506,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
     .join("");
   $("adMarkBtn").textContent = isLearned ? "✅ Learned!" : "✅ Mark as Learned";
 
-  $("adListenBtn").onclick = () => speakArabic(item.name);
+  $("adListenBtn").onclick = () => speakArabic(item.tts || item.name);
   $("adListenWordBtn").onclick = () => speakArabic(item.word);
   $("adTraceToggleBtn").onclick = () => {
     const wrap = $("adTraceWrap");
