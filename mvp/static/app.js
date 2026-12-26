@@ -247,7 +247,7 @@ function renderWordsPreview() {
     `;
     row.querySelector(".w-snd").addEventListener("click", (e) => {
       e.stopPropagation();
-      speakArabic(w.word_ar);
+      speakArabic(w.word_ar, "", "word");
     });
     row.addEventListener("click", () => openWordPopup(w));
     box.appendChild(row);
@@ -343,7 +343,7 @@ const SPEAKER_EMOJI = {
   child: "🧒",
 };
 
-async function speakArabic(text, character = "") {
+async function speakArabic(text, character = "", mode = "story") {
   if (!text) return;
   if (activeAudio) {
     activeAudio.pause();
@@ -358,7 +358,7 @@ async function speakArabic(text, character = "") {
     const resp = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice, character }),
+      body: JSON.stringify({ text, voice, character, mode }),
     });
     if (resp.ok) {
       const data = await resp.json();
@@ -440,7 +440,7 @@ async function playLetterAudio(item) {
   } catch {
     // Fall through to Polly TTS fallback until native MP3 is uploaded
   }
-  await speakArabic(item.tts || item.name);
+  await speakArabic(item.tts || item.name, "", "letter");
 }
 
 function getLearnedLetters() {
@@ -558,7 +558,7 @@ function renderVowelPill(container, forms, accentColor) {
       btn.classList.add("active");
       btn.style.background = accentColor || "#14a098";
       btn.style.color = "#fff";
-      await speakArabic(f.tts);
+      await speakArabic(f.tts, "", "syllable");
       setTimeout(() => {
         btn.classList.remove("active");
         btn.style.background = "";
@@ -588,7 +588,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   $("adMarkBtn").textContent = isLearned ? "✅ Learned!" : "✅ Mark as Learned";
 
   $("adListenBtn").onclick = () => playLetterAudio(item);
-  $("adListenWordBtn").onclick = () => speakArabic(item.wordTts || item.word);
+  $("adListenWordBtn").onclick = () => speakArabic(item.wordTts || item.word, "", "word");
   $("adTraceToggleBtn").onclick = () => {
     const wrap = $("adTraceWrap");
     wrap.classList.toggle("hidden");
@@ -672,8 +672,8 @@ function openLetterModal(item) {
     .map((c) => `<div class="tr-pill"><strong>${c.toUpperCase()}</strong>: ${item.tr[c]}</div>`)
     .join("");
 
-  $("lmSpeakLetterBtn").onclick = () => speakArabic(item.name);
-  $("lmSpeakWordBtn").onclick = () => speakArabic(item.word);
+  $("lmSpeakLetterBtn").onclick = () => speakArabic(item.name, "", "letter");
+  $("lmSpeakWordBtn").onclick = () => speakArabic(item.word, "", "word");
   $("lmMarkBtn").onclick = () => {
     const arr = getLearnedLetters();
     if (!arr.includes(item.ch)) {
@@ -1035,7 +1035,7 @@ function openWordPopup(word) {
     pill.innerHTML = `<strong>${code.toUpperCase()}</strong>: ${word.translations?.[code] || "-"}`;
     grid.appendChild(pill);
   });
-  $("speakWordBtn").onclick = () => speakArabic(word.word_ar);
+  $("speakWordBtn").onclick = () => speakArabic(word.word_ar, "", "word");
   $("wordModal").classList.remove("hidden");
 
   if (!state.progress.words.some((x) => x.word_ar === word.word_ar)) {
@@ -1046,7 +1046,7 @@ function openWordPopup(word) {
     });
     saveProgress();
   }
-  speakArabic(word.word_ar);
+  speakArabic(word.word_ar, "", "word");
 }
 
 function getOwnerId() {
@@ -1212,7 +1212,7 @@ async function init() {
   $("flashSpeakBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     const w = state.progress.words[state.flashIndex];
-    if (w) speakArabic(w.word_ar);
+    if (w) speakArabic(w.word_ar, "", "word");
   });
   $("flashPrevBtn").addEventListener("click", () => {
     if (!state.progress.words.length) return;

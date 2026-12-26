@@ -415,7 +415,21 @@ CHARACTER_VOICES = {
 }
 
 
-def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "") -> dict:
+TTS_MODES = {
+    "letter":   ("82%", 100, 140, False),
+    "syllable": ("78%", 110, 160, False),
+    "word":     ("86%",  80, 120, False),
+    "story":    ("92%",  60, 120, True),
+}
+
+
+def _apply_story_pauses(ssml_body: str) -> str:
+    ssml_body = ssml_body.replace("،", '،<break time="180ms"/>')
+    ssml_body = re.sub(r"([.؟!])(?=\s|$)", r'\1<break time="350ms"/>', ssml_body)
+    return ssml_body
+
+
+def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "", mode: str = "story") -> dict:
     clean = (text or "").strip()[:500]
     if not clean:
         return {"error": "Empty text"}
@@ -426,6 +440,11 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         "Zeina": ("standard", "arb"),
     }
 
+    mode_key = (mode or "story").strip().lower()
+    if mode_key not in TTS_MODES:
+        mode_key = "story"
+    mode_rate, lead_ms, trail_ms, use_pauses = TTS_MODES[mode_key]
+
     char_key = (character or "").strip().lower()
     if char_key in CHARACTER_VOICES:
         voice, engine, rate = CHARACTER_VOICES[char_key]
@@ -433,7 +452,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
     else:
         voice = voice_id if voice_id in allowed_voices else "Hala"
         engine, lang_code = allowed_voices[voice]
-        rate = "92%"
+        rate = mode_rate
 
     # Escape XML special characters before wrapping in SSML for warmer storytelling pacing.
     ssml_body = (
@@ -441,9 +460,18 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
-    ssml_text = f'<speak><prosody rate="{rate}">{ssml_body}</prosody></speak>'
+    if use_pauses:
+        ssml_body = _apply_story_pauses(ssml_body)
 
-    digest = hashlib.sha256(f"{voice}:{engine}:{rate}:{clean}".encode("utf-8")).hexdigest()[:20]
+    ssml_text = (
+        f'<speak><break time="{lead_ms}ms"/>'
+        f'<prosody rate="{rate}">{ssml_body}</prosody>'
+        f'<break time="{trail_ms}ms"/></speak>'
+    )
+
+    digest = hashlib.sha256(
+        f"{voice}:{engine}:{mode_key}:{rate}:{lead_ms}:{trail_ms}:{clean}".encode("utf-8")
+    ).hexdigest()[:20]
     s3_key = f"audio/{digest}.mp3"
 
     try:
@@ -452,6 +480,8 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
             "audio_url": f"/{s3_key}",
             "voice": voice,
             "engine": engine,
+            "mode": mode_key,
+            "rate": rate,
             "character": char_key or None,
             "cached": True,
         }
@@ -478,6 +508,8 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         "audio_url": f"/{s3_key}",
         "voice": voice,
         "engine": engine,
+        "mode": mode_key,
+        "rate": rate,
         "character": char_key or None,
         "cached": False,
     }
@@ -528,6 +560,7 @@ def lambda_handler(event, _context):
                 body.get("text", ""),
                 body.get("voice", "Hala"),
                 body.get("character", ""),
+                body.get("mode", "story"),
             )
             if "error" in result:
                 return _response(400, result)
