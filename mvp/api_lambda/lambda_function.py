@@ -304,6 +304,20 @@ def _proofread_tashkeel_pass2(story: dict) -> dict:
     return story
 
 
+LENGTH_RULES = {
+    "short":  "Generate EXACTLY 3 scenes. Keep each scene concise (1-2 short sentences, ~5 min read).",
+    "medium": "Generate EXACTLY 4 scenes. Give each scene 2 engaging sentences (~10 min read).",
+    "long":   "Generate EXACTLY 5 scenes. Give each scene 2-3 vivid but compact sentences (~15 min read).",
+}
+
+LANGUAGE_RULES = {
+    "ar":        "Language mode: pure Modern Standard Arabic (Fusha) with accurate tashkeel.",
+    "bilingual": "Language mode: bilingual companion learning — keep Arabic sentences clear and include 3 rich vocabulary glossary words per scene with accurate en/fr/de/es translations.",
+    "en":        "Language mode: learner-friendly Arabic — use simpler high-frequency words and short sentences, with 3-4 helpful glossary translations per scene.",
+    "support":   "Language mode: learner-support Arabic — use gentle, easy-to-follow sentences and 3-4 glossary translations per scene.",
+}
+
+
 def _generate_story(
     child_name: str,
     age_tier: str,
@@ -311,9 +325,20 @@ def _generate_story(
     multi_character: bool = False,
     characters: list | None = None,
     owner_id: str = "",
+    story_language: str = "ar",
+    story_length: str = "short",
 ) -> dict:
     name = (child_name or "سَامِي").strip()[:40]
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
+
+    lang_key = (story_language or "ar").strip().lower()
+    if lang_key not in LANGUAGE_RULES:
+        lang_key = "ar"
+    len_key = (story_length or "short").strip().lower()
+    if len_key not in LENGTH_RULES:
+        len_key = "short"
+    lang_rule = LANGUAGE_RULES[lang_key]
+    len_rule = LENGTH_RULES[len_key]
 
     valid_cast = ["grandpa", "grandma", "dad", "mom", "child"]
     selected = [c for c in (characters or valid_cast) if c in valid_cast] or valid_cast
@@ -347,6 +372,7 @@ def _generate_story(
 
     user_prompt = (
         f"Create a story starring '{name}' for age tier '{age_tier}' ({tier_rule}) about '{topic}'. "
+        f"{len_rule} {lang_rule} "
         f"{kb_block}"
         "Include 1 interactive choice inside scene 2. "
         "Output ONLY JSON with this exact schema:\n"
@@ -388,6 +414,8 @@ def _generate_story(
     story["story_id"] = story_id
     story["source"] = "bedrock"
     story["model"] = BEDROCK_MODEL_ID
+    story["story_language"] = lang_key
+    story["story_length"] = len_key
     story.setdefault("age_tier", age_tier)
     story.setdefault("topic", topic)
     story.setdefault("emoji", "📖")
@@ -548,6 +576,8 @@ def lambda_handler(event, _context):
                 bool(body.get("multi_character", False)),
                 body.get("characters"),
                 (body.get("owner_id") or "").strip()[:80],
+                body.get("story_language", "ar"),
+                body.get("story_length", "short"),
             )
             return _response(201, story)
         except Exception as exc:
