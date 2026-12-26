@@ -137,6 +137,13 @@
     .faq-item strong { color: #0f4c4c; display: block; margin-bottom: 4px; }
     .faq-item p { margin: 0; color: #546e72; font-size: 0.9rem; line-height: 1.5; }
     .privacy-strip { margin: 20px 0 28px; background: #f1f8f7; border: 1px solid #cce7e4; border-radius: 16px; padding: 14px 18px; font-size: 0.85rem; color: #3d5a5e; text-align: center; }
+    .price-card.future { border-color: #c4b5fd; background: linear-gradient(170deg, #f5f3ff 0%, #fff 60%); }
+    .price-badge.rec { background: #dcfce7; color: #166534; }
+    .price-badge.fut { background: #ede9fe; color: #5b21b6; }
+    .price-monthly { margin-top: 4px; padding-top: 10px; border-top: 1px solid #d5ece9; font-size: 0.9rem; color: #163033; }
+    .price-monthly strong { font-size: 1.12rem; color: #0f4c4c; }
+    .price-monthly small { display: block; color: #5c7678; font-size: 0.8rem; }
+    .price-list li::before { content: "• "; color: #14a098; font-weight: 800; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -302,28 +309,52 @@
       </div>
       <div class="pricing-grid">
         <div class="price-card">
-          <span class="price-badge">FREE</span>
+          <span class="price-badge" id="prFreeBadge">FREE</span>
           <h3 id="prFreeName" style="margin:0">Discover RawiNest</h3>
-          <div class="price-amount">€0 <small id="prFreeUnit">/ forever</small></div>
+          <div class="price-amount">€0</div>
           <ul class="price-list" id="prFreeList">
-            <li>✓ 1 child profile</li>
-            <li>✓ Curated starter stories &amp; audio</li>
-            <li>✓ Arabic letters &amp; flashcards</li>
-            <li>✓ Zero ads, child-safe</li>
+            <li>First 3 Arabic letters.</li>
+            <li>2 complete stories.</li>
+            <li>Basic audio narration.</li>
+            <li>Limited vocabulary flashcards.</li>
+            <li>One child profile.</li>
           </ul>
-          <a href="#waitlist" class="btn btn-ghost" id="prFreeCta">Start Free</a>
+          <a href="#waitlist" class="btn btn-ghost" id="prFreeCta" style="margin-top:auto">Start Free</a>
         </div>
+
         <div class="price-card featured">
-          <span class="price-badge" id="prPlusBadge">BETA · PLANNED PLAN</span>
+          <span class="price-badge rec" id="prPlusBadge">Recommended plan</span>
           <h3 id="prPlusName" style="margin:0">RawiNest Plus</h3>
-          <div class="price-amount">€39.99 <small id="prPlusUnit">/ year (~€3.33/mo)</small></div>
+          <div class="price-amount">€39.99<small id="prPlusUnit">/year</small></div>
+          <small id="prPlusEq" style="color:#5c7678;margin-top:-6px;font-weight:600">Equivalent to ~€3.33/month, billed annually.</small>
           <ul class="price-list" id="prPlusList">
-            <li>✓ Up to 3 child profiles (ages 2–14)</li>
-            <li>✓ Full 28-letter path, vowels &amp; tracing</li>
-            <li>✓ Personalized stories + Family Cast + Movie Mode</li>
-            <li>✓ Printable PDF keepsakes &amp; cloud progress sync</li>
+            <li>Full Arabic alphabet.</li>
+            <li>Complete story library.</li>
+            <li>Human Fusha audio.</li>
+            <li>Unlimited vocabulary practice within fair-use limits.</li>
+            <li>Learning progress and parent reports.</li>
+            <li>Up to 3 child profiles.</li>
+            <li>New stories every month.</li>
           </ul>
-          <a href="#waitlist" class="btn btn-primary" id="prPlusCta">Create Free Account</a>
+          <div class="price-monthly">
+            <strong id="prPlusMo">€5.99/month</strong>
+            <small id="prPlusMoSub">Monthly subscription, cancel anytime.</small>
+          </div>
+          <a href="#waitlist" class="btn btn-primary" id="prPlusCta" style="margin-top:8px">Create Free Account</a>
+        </div>
+
+        <div class="price-card future">
+          <span class="price-badge fut" id="prFamBadge">Future option</span>
+          <h3 id="prFamName" style="margin:0">RawiNest Family</h3>
+          <div class="price-amount">€59.99<small id="prFamUnit">/year</small></div>
+          <ul class="price-list" id="prFamList">
+            <li>Up to 5 child profiles.</li>
+            <li>Personalized learning paths.</li>
+            <li>Family storytelling.</li>
+            <li>Additional parent insights.</li>
+            <li>Premium story collections.</li>
+          </ul>
+          <span class="btn btn-ghost" id="prFamCta" style="margin-top:auto;opacity:0.75;cursor:default">Coming Soon</span>
         </div>
       </div>
     </section>
@@ -633,8 +664,12 @@
       if (aso && t.authSignOut) aso.textContent = t.authSignOut;
       document.querySelector("footer").textContent = t.footer;
       const setT = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      const setList = (id, arr) => { const el = document.getElementById(id); if (el && Array.isArray(arr)) el.innerHTML = arr.map((x) => `<li>${x}</li>`).join(""); };
       setT("prTitle", t.prTitle); setT("prSub", t.prSub);
-      setT("prFreeUnit", t.prFreeUnit); setT("prPlusBadge", t.prPlusBadge); setT("prPlusUnit", t.prPlusUnit);
+      setT("prFreeBadge", t.prFreeBadge); setT("prFreeName", t.prFreeName); setList("prFreeList", t.prFreeList);
+      setT("prPlusBadge", t.prPlusBadge); setT("prPlusUnit", t.prPlusUnit); setT("prPlusEq", t.prPlusEq); setList("prPlusList", t.prPlusList);
+      setT("prPlusMo", t.prPlusMo); setT("prPlusMoSub", t.prPlusMoSub);
+      setT("prFamBadge", t.prFamBadge); setT("prFamUnit", t.prFamUnit); setT("prFamCta", t.prFamCta); setList("prFamList", t.prFamList);
       setT("prFreeCta", t.prFreeCta); setT("prPlusCta", t.prPlusCta);
       setT("fq1Q", t.fq1Q); setT("fq1A", t.fq1A);
       setT("fq2Q", t.fq2Q); setT("fq2A", t.fq2A);
@@ -757,7 +792,13 @@
       authSignIn: "Sign In", authSignUp: "Create Account", authVerify: "Verify Code",
       authOpen: "Open My Library →", authSignOut: "Sign Out",
       prTitle: "Simple, family-friendly pricing", prSub: "Try RawiNest free during our beta. No credit card required.",
-      prFreeUnit: "/ forever", prPlusBadge: "BETA · PLANNED PLAN", prPlusUnit: "/ year (~€3.33/mo)",
+      prFreeBadge: "FREE", prFreeName: "Discover RawiNest",
+      prFreeList: ["First 3 Arabic letters.", "2 complete stories.", "Basic audio narration.", "Limited vocabulary flashcards.", "One child profile."],
+      prPlusBadge: "Recommended plan", prPlusUnit: "/year", prPlusEq: "Equivalent to ~€3.33/month, billed annually.",
+      prPlusList: ["Full Arabic alphabet.", "Complete story library.", "Human Fusha audio.", "Unlimited vocabulary practice within fair-use limits.", "Learning progress and parent reports.", "Up to 3 child profiles.", "New stories every month."],
+      prPlusMo: "€5.99/month", prPlusMoSub: "Monthly subscription, cancel anytime.",
+      prFamBadge: "Future option", prFamUnit: "/year", prFamCta: "Coming Soon",
+      prFamList: ["Up to 5 child profiles.", "Personalized learning paths.", "Family storytelling.", "Additional parent insights.", "Premium story collections."],
       prFreeCta: "Start Free", prPlusCta: "Create Free Account",
       fq1Q: "Is RawiNest safe and ad-free?", fq1A: "Yes. Zero ads, zero external links, strict child-safety content filters, and parent-controlled accounts protected by Amazon Cognito.",
       fq2Q: "Can I manage multiple children with different ages?", fq2A: "Yes. One parent account holds separate child profiles for Sprout (2–5), Explorer (6–9), and Navigator (10–14) with synced progress.",
@@ -770,7 +811,13 @@
       authSignIn: "Connexion", authSignUp: "Créer un compte", authVerify: "Vérifier",
       authOpen: "Ouvrir ma bibliothèque →", authSignOut: "Déconnexion",
       prTitle: "Des tarifs simples pour les familles", prSub: "Testez RawiNest gratuitement pendant la bêta. Aucune carte bancaire requise.",
-      prFreeUnit: "/ toujours", prPlusBadge: "BÊTA · OFFRE PRÉVUE", prPlusUnit: "/ an (~3,33 €/mois)",
+      prFreeBadge: "GRATUIT", prFreeName: "Découvrir RawiNest",
+      prFreeList: ["Les 3 premières lettres arabes.", "2 histoires complètes.", "Narration audio de base.", "Cartes mémoire limitées.", "Un seul profil enfant."],
+      prPlusBadge: "Offre recommandée", prPlusUnit: "/an", prPlusEq: "Équivalent à ~3,33 €/mois, facturé annuellement.",
+      prPlusList: ["Alphabet arabe complet (28 lettres).", "Bibliothèque complète d'histoires.", "Audio arabe Fusha naturel.", "Vocabulaire illimité (usage raisonnable).", "Suivi des progrès et rapports parents.", "Jusqu'à 3 profils enfants.", "Nouvelles histoires chaque mois."],
+      prPlusMo: "5,99 €/mois", prPlusMoSub: "Abonnement mensuel, résiliable à tout moment.",
+      prFamBadge: "Option future", prFamUnit: "/an", prFamCta: "Bientôt disponible",
+      prFamList: ["Jusqu'à 5 profils enfants.", "Parcours d'apprentissage personnalisés.", "Histoires familiales.", "Analyses parentales avancées.", "Collections d'histoires premium."],
       prFreeCta: "Commencer gratuitement", prPlusCta: "Créer un compte gratuit",
       fq1Q: "RawiNest est-il sûr et sans publicité ?", fq1A: "Oui. Zéro publicité, filtres de sécurité stricts et comptes parents protégés par Amazon Cognito.",
       fq2Q: "Puis-je gérer plusieurs enfants d'âges différents ?", fq2A: "Oui. Un seul compte parent regroupe des profils séparés pour Sprout (2–5), Explorer (6–9) et Navigator (10–14).",
@@ -783,7 +830,13 @@
       authSignIn: "Anmelden", authSignUp: "Konto erstellen", authVerify: "Code prüfen",
       authOpen: "Meine Bibliothek öffnen →", authSignOut: "Abmelden",
       prTitle: "Einfache Preise für Familien", prSub: "Teste RawiNest in der Beta kostenlos. Keine Kreditkarte nötig.",
-      prFreeUnit: "/ dauerhaft", prPlusBadge: "BETA · GEPLANTER TARIF", prPlusUnit: "/ Jahr (~3,33 €/Monat)",
+      prFreeBadge: "KOSTENLOS", prFreeName: "RawiNest entdecken",
+      prFreeList: ["Erste 3 arabische Buchstaben.", "2 vollständige Geschichten.", "Basis-Vorlesefunktion.", "Begrenzte Lernkarten.", "Ein Kinderprofil."],
+      prPlusBadge: "Empfohlen", prPlusUnit: "/Jahr", prPlusEq: "Entspricht ~3,33 €/Monat, jährlich abgerechnet.",
+      prPlusList: ["Vollständiges arabisches Alphabet.", "Komplette Geschichtenbibliothek.", "Natürliches Fusha-Audio.", "Unbegrenztes Wortschatztraining (Fair Use).", "Lernfortschritt und Elternberichte.", "Bis zu 3 Kinderprofile.", "Jeden Monat neue Geschichten."],
+      prPlusMo: "5,99 €/Monat", prPlusMoSub: "Monatlich kündbar.",
+      prFamBadge: "Zukünftige Option", prFamUnit: "/Jahr", prFamCta: "Bald verfügbar",
+      prFamList: ["Bis zu 5 Kinderprofile.", "Personalisierte Lernpfade.", "Familiengeschichten.", "Erweiterte Eltern-Einblicke.", "Premium-Sammlungen."],
       prFreeCta: "Kostenlos starten", prPlusCta: "Kostenloses Konto",
       fq1Q: "Ist RawiNest sicher und werbefrei?", fq1A: "Ja. Keine Werbung, strenge Sicherheitsfilter und geschützte Elternkonten über Amazon Cognito.",
       fq2Q: "Kann ich mehrere Kinder anlegen?", fq2A: "Ja. Ein Elternkonto verwaltet getrennte Profile für Sprout (2–5), Explorer (6–9) und Navigator (10–14).",
@@ -796,7 +849,13 @@
       authSignIn: "Entrar", authSignUp: "Crear cuenta", authVerify: "Verificar",
       authOpen: "Abrir mi biblioteca →", authSignOut: "Salir",
       prTitle: "Precios claros para familias", prSub: "Prueba RawiNest gratis durante la beta. Sin tarjeta de crédito.",
-      prFreeUnit: "/ siempre", prPlusBadge: "BETA · PLAN PREVISTO", prPlusUnit: "/ año (~3,33 €/mes)",
+      prFreeBadge: "GRATIS", prFreeName: "Descubrir RawiNest",
+      prFreeList: ["Primeras 3 letras árabes.", "2 cuentos completos.", "Narración de audio básica.", "Tarjetas de vocabulario limitadas.", "Un perfil infantil."],
+      prPlusBadge: "Plan recomendado", prPlusUnit: "/año", prPlusEq: "Equivalente a ~3,33 €/mes, facturado anualmente.",
+      prPlusList: ["Alfabeto árabe completo.", "Biblioteca completa de cuentos.", "Audio Fusha natural.", "Práctica de vocabulario ilimitada (uso justo).", "Progreso e informes para padres.", "Hasta 3 perfiles infantiles.", "Nuevos cuentos cada mes."],
+      prPlusMo: "5,99 €/mes", prPlusMoSub: "Suscripción mensual, cancela cuando quieras.",
+      prFamBadge: "Opción futura", prFamUnit: "/año", prFamCta: "Próximamente",
+      prFamList: ["Hasta 5 perfiles infantiles.", "Rutas de aprendizaje personalizadas.", "Cuentos en familia.", "Información adicional para padres.", "Colecciones premium."],
       prFreeCta: "Empezar gratis", prPlusCta: "Crear cuenta gratis",
       fq1Q: "¿Es RawiNest seguro y sin anuncios?", fq1A: "Sí. Sin publicidad, filtros de seguridad estrictos y cuentas protegidas con Amazon Cognito.",
       fq2Q: "¿Puedo gestionar varios niños de distintas edades?", fq2A: "Sí. Una cuenta familiar tiene perfiles separados para Sprout (2–5), Explorer (6–9) y Navigator (10–14).",
