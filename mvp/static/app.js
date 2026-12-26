@@ -583,6 +583,8 @@ function clearKaraokeHighlights() {
 
 function attachKaraokeSync(audio, marks) {
   if (!Array.isArray(marks) || !marks.length) return;
+  const wordMarks = marks.filter((m) => m && typeof m.value === "string" && !m.value.trim().startsWith("<"));
+  if (!wordMarks.length) return;
   const wordEls = Array.from(document.querySelectorAll("#sceneText .read-word"));
   if (!wordEls.length) return;
 
@@ -590,8 +592,8 @@ function attachKaraokeSync(audio, marks) {
   const sync = () => {
     const ms = audio.currentTime * 1000;
     let activeIdx = -1;
-    for (let i = 0; i < marks.length; i++) {
-      if (marks[i].time <= ms) activeIdx = i;
+    for (let i = 0; i < wordMarks.length; i++) {
+      if (wordMarks[i].time <= ms) activeIdx = i;
       else break;
     }
     if (activeIdx !== lastIdx) {
