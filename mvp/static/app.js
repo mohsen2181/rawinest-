@@ -615,6 +615,13 @@ function applyActiveChildProfile(shouldSave = false) {
   document.body.className = `tier-${tier}`;
   state.showTashkeel = tier !== "navigator";
   document.querySelectorAll(".tier-btn").forEach((b) => b.classList.toggle("active", b.dataset.tier === tier));
+  if ($("navAlphabet")) {
+    $("navAlphabet").classList.toggle("hidden", tier === "navigator");
+  }
+  if (tier === "navigator" && !$("alphabetPanel")?.classList.contains("hidden")) {
+    showView("homeView");
+    setActiveNav("navHome");
+  }
 
   updateWelcome();
   updateContinueCard();
@@ -1771,6 +1778,9 @@ function selectTier(tier, scrollToLibrary = false) {
   document.querySelectorAll(".tier-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.tier === tier);
   });
+  if ($("navAlphabet")) {
+    $("navAlphabet").classList.toggle("hidden", tier === "navigator");
+  }
   renderLibrary();
   if (scrollToLibrary) {
     $("librarySection")?.scrollIntoView({ behavior: "smooth" });
