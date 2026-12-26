@@ -1459,7 +1459,10 @@ const APP_I18N = {
     pdfPage: (i, t) => `Page ${i} of ${t}`,
     pdfVocabTitle: "📚 My New Arabic Words",
     pdfVocabSub: "Review these words together after reading your story!",
+    createModalTitle: "✨ Create Your Story", createModalSub: "Let's create a magical adventure just for you!",
+    createStep1: "1. Who is the hero?", createStep2: "2. Choose your adventure",
     createStep3: "3. Story language", createStep4: "4. Story length", createStep5: "5. Storytelling cast",
+    compWith: "With:",
     langAr: "📖 Arabic", langEn: "🇬🇧 English", langBi: "🌍 Bilingual",
     lenS: "⚡ Short · 5m", lenM: "📖 Medium · 10m", lenL: "🌟 Long · 15m",
     castSingle: "🎙️ Single Narrator", castFamily: "👨‍👩‍👧‍👦 Family Cast",
@@ -1515,7 +1518,10 @@ const APP_I18N = {
     pdfPage: (i, t) => `Page ${i} sur ${t}`,
     pdfVocabTitle: "📚 Mes nouveaux mots arabes",
     pdfVocabSub: "Révisez ces mots ensemble après la lecture !",
+    createModalTitle: "✨ Créer une histoire", createModalSub: "Créons une aventure magique rien que pour toi !",
+    createStep1: "1. Qui est le héros ?", createStep2: "2. Choisis ton aventure",
     createStep3: "3. Langue de l'histoire", createStep4: "4. Longueur", createStep5: "5. Voix des personnages",
+    compWith: "Avec :",
     langAr: "📖 Arabe", langEn: "🇬🇧 Anglais", langBi: "🌍 Bilingue",
     lenS: "⚡ Courte · 5m", lenM: "📖 Moyenne · 10m", lenL: "🌟 Longue · 15m",
     castSingle: "🎙️ Narrateur unique", castFamily: "👨‍👩‍👧‍👦 Voix familiales",
@@ -1571,7 +1577,10 @@ const APP_I18N = {
     pdfPage: (i, t) => `Seite ${i} von ${t}`,
     pdfVocabTitle: "📚 Meine neuen arabischen Wörter",
     pdfVocabSub: "Wiederholt diese Wörter gemeinsam nach dem Lesen!",
+    createModalTitle: "✨ Geschichte erstellen", createModalSub: "Lass uns ein magisches Abenteuer für dich erfinden!",
+    createStep1: "1. Wer ist der Held?", createStep2: "2. Wähle dein Abenteuer",
     createStep3: "3. Sprache", createStep4: "4. Länge", createStep5: "5. Stimmen",
+    compWith: "Mit:",
     langAr: "📖 Arabisch", langEn: "🇬🇧 Englisch", langBi: "🌍 Zweisprachig",
     lenS: "⚡ Kurz · 5m", lenM: "📖 Mittel · 10m", lenL: "🌟 Lang · 15m",
     castSingle: "🎙️ Ein Erzähler", castFamily: "👨‍👩‍👧‍👦 Familien-Stimmen",
@@ -1627,7 +1636,10 @@ const APP_I18N = {
     pdfPage: (i, t) => `Página ${i} de ${t}`,
     pdfVocabTitle: "📚 Mis nuevas palabras árabes",
     pdfVocabSub: "¡Repasen estas palabras juntos después de leer!",
+    createModalTitle: "✨ Crear tu cuento", createModalSub: "¡Creemos una aventura mágica solo para ti!",
+    createStep1: "1. ¿Quién es el héroe?", createStep2: "2. Elige tu aventura",
     createStep3: "3. Idioma del cuento", createStep4: "4. Duración", createStep5: "5. Voces",
+    compWith: "Con:",
     langAr: "📖 Árabe", langEn: "🇬🇧 Inglés", langBi: "🌍 Bilingüe",
     lenS: "⚡ Corto · 5m", lenM: "📖 Medio · 10m", lenL: "🌟 Largo · 15m",
     castSingle: "🎙️ Un narrador", castFamily: "👨‍👩‍👧‍👦 Voces familiares",
@@ -1714,17 +1726,20 @@ function applyFullAppLocale() {
   setSpan("#puzzleShuffleBtn", d.puzzleReplay);
 
   // Create Story Modal
-  const cSteps = document.querySelectorAll("#createFormBody .create-row-2 .step-label");
-  if (cSteps[0]) cSteps[0].textContent = d.createStep3;
-  if (cSteps[1]) cSteps[1].textContent = d.createStep4;
+  setSpan(".create-head h3", d.createModalTitle);
+  setSpan(".create-head .create-sub", d.createModalSub);
+  const allStepLbls = document.querySelectorAll(".create-body .step-label");
+  if (allStepLbls[0]) allStepLbls[0].textContent = d.createStep1;
+  if (allStepLbls[1]) allStepLbls[1].textContent = d.createStep2;
+  if (allStepLbls[2]) allStepLbls[2].textContent = d.createStep3;
+  if (allStepLbls[3]) allStepLbls[3].textContent = d.createStep4;
+  if (allStepLbls[4]) allStepLbls[4].textContent = d.createStep5;
+  setSpan("#createCompanionLabel", d.compWith);
   setSpan("#createLangPills [data-lang-mode='ar']", d.langAr);
-  setSpan("#createLangPills [data-lang-mode='en']", d.langEn);
   setSpan("#createLangPills [data-lang-mode='bilingual']", d.langBi);
   setSpan("#createLenPills [data-length='short']", d.lenS);
   setSpan("#createLenPills [data-length='medium']", d.lenM);
   setSpan("#createLenPills [data-length='long']", d.lenL);
-  const step5 = document.querySelectorAll("#createFormBody > .create-step .step-label");
-  if (step5.length >= 3) step5[2].textContent = d.createStep5;
   setSpan("#createCastPills [data-cast='single']", d.castSingle);
   setSpan("#createCastPills [data-cast='family']", d.castFamily);
   setSpan(".cast-helper", d.castHelper);
