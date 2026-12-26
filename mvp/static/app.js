@@ -631,6 +631,7 @@ function applyActiveChildProfile(shouldSave = false) {
   renderWordsPreview();
   renderLibrary();
   renderAlphabet();
+  if (typeof renderMagicHome === "function") renderMagicHome();
   renderFlashcards();
   renderChildProfilesUI();
   if (shouldSave) saveProgress();
@@ -863,6 +864,124 @@ function bindChildProfilesHandlers() {
     if ($("pmAddName")) $("pmAddName").value = "";
     applyActiveChildProfile(true);
   });
+}
+
+const WORDS_OF_THE_DAY = [
+  { ar: "شَجَرَةٌ", tts: "شَجَرَتُنْ", tr: "shajara", emoji: "🌳", en: "a tree", fr: "un arbre", de: "ein Baum", es: "un árbol" },
+  { ar: "نَجْمَةٌ", tts: "نَجْمَتُنْ", tr: "najma", emoji: "⭐", en: "a star", fr: "une étoile", de: "ein Stern", es: "una estrella" },
+  { ar: "بَحْرٌ", tts: "بَحْرُنْ", tr: "baḥr", emoji: "🌊", en: "a sea", fr: "la mer", de: "das Meer", es: "el mar" },
+  { ar: "سَمَكَةٌ", tts: "سَمَكَتُنْ", tr: "samaka", emoji: "🐟", en: "a fish", fr: "un poisson", de: "ein Fisch", es: "un pez" },
+  { ar: "كِتَابٌ", tts: "كِتَابُنْ", tr: "kitāb", emoji: "📖", en: "a book", fr: "un livre", de: "ein Buch", es: "un libro" },
+  { ar: "فَرَاشَةٌ", tts: "فَرَاشَتُنْ", tr: "farāsha", emoji: "🦋", en: "a butterfly", fr: "un papillon", de: "ein Schmetterling", es: "una mariposa" },
+  { ar: "شَمْسٌ", tts: "شَمْسُنْ", tr: "shams", emoji: "☀️", en: "the sun", fr: "le soleil", de: "die Sonne", es: "el sol" },
+  { ar: "وَرْدَةٌ", tts: "وَرْدَتُنْ", tr: "warda", emoji: "🌹", en: "a rose", fr: "une rose", de: "eine Rose", es: "una rosa" },
+];
+
+const HOME_MAGIC_I18N = {
+  en: {
+    lrHead: "📊 My Progress", lrDet: "Details →", lrProg: "Progress",
+    lrLet: "Letters", lrWrd: "Words", lrSt: "Stories",
+    bravo: (n) => n ? `🏆 Bravo ${n}! Keep exploring!` : "🏆 Great job! Keep exploring!",
+    actHead: "✨ What would you like to do?",
+    a1: "Read Stories", a1s: "Discover magical adventures",
+    a2: "Learn Alphabet", a2s: "Listen, trace & play",
+    a3: "Play & Review", a3s: "Grow your Arabic words",
+    a4: "Create a Story", a4s: "Invent an adventure with your name",
+    wotd: "💡 Word of the Day", wotdMore: "More words →",
+  },
+  fr: {
+    lrHead: "📊 Mon apprentissage", lrDet: "Voir le détail →", lrProg: "Progression",
+    lrLet: "Lettres", lrWrd: "Mots", lrSt: "Histoires",
+    bravo: (n) => n ? `🏆 Bravo ${n} ! Continue d'explorer !` : "🏆 Bravo ! Continue d'explorer !",
+    actHead: "✨ Que veux-tu faire ?",
+    a1: "Lire des histoires", a1s: "Découvre de belles aventures",
+    a2: "Apprendre l'alphabet", a2s: "Écoute, trace et joue",
+    a3: "Jouer & Réviser", a3s: "Enrichis ton vocabulaire arabe",
+    a4: "Créer une histoire", a4s: "Invente une aventure avec ton nom",
+    wotd: "💡 Mot du jour", wotdMore: "Plus de mots →",
+  },
+  de: {
+    lrHead: "📊 Mein Fortschritt", lrDet: "Details →", lrProg: "Fortschritt",
+    lrLet: "Buchstaben", lrWrd: "Wörter", lrSt: "Geschichten",
+    bravo: (n) => n ? `🏆 Bravo ${n}! Weiter so!` : "🏆 Super! Weiter entdecken!",
+    actHead: "✨ Was möchtest du tun?",
+    a1: "Geschichten lesen", a1s: "Entdecke magische Abenteuer",
+    a2: "Alphabet lernen", a2s: "Hören, nachfahren & spielen",
+    a3: "Spielen & Üben", a3s: "Erweitere deinen Wortschatz",
+    a4: "Geschichte erstellen", a4s: "Erfinde dein eigenes Abenteuer",
+    wotd: "💡 Wort des Tages", wotdMore: "Mehr Wörter →",
+  },
+  es: {
+    lrHead: "📊 Mi progreso", lrDet: "Ver detalle →", lrProg: "Progreso",
+    lrLet: "Letras", lrWrd: "Palabras", lrSt: "Cuentos",
+    bravo: (n) => n ? `🏆 ¡Bravo ${n}! ¡Sigue explorando!` : "🏆 ¡Genial! ¡Sigue explorando!",
+    actHead: "✨ ¿Qué te gustaría hacer?",
+    a1: "Leer cuentos", a1s: "Descubre aventuras mágicas",
+    a2: "Aprender el alfabeto", a2s: "Escucha, traza y juega",
+    a3: "Jugar y repasar", a3s: "Aprende más palabras en árabe",
+    a4: "Crear un cuento", a4s: "Inventa una aventura con tu nombre",
+    wotd: "💡 Palabra del día", wotdMore: "Más palabras →",
+  },
+};
+
+function renderMagicHome() {
+  const lang = state.lang || "en";
+  const m = HOME_MAGIC_I18N[lang] || HOME_MAGIC_I18N.en;
+  const setTxt = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+  setTxt("lrHeading", m.lrHead);
+  setTxt("lrDetailsBtn", m.lrDet);
+  setTxt("lrProgLbl", m.lrProg);
+  setTxt("lrLettersLbl", m.lrLet);
+  setTxt("lrWordsLbl", m.lrWrd);
+  setTxt("lrStoriesLbl", m.lrSt);
+  setTxt("actHeading", m.actHead);
+  setTxt("actReadTitle", m.a1); setTxt("actReadSub", m.a1s);
+  setTxt("actAlphaTitle", m.a2); setTxt("actAlphaSub", m.a2s);
+  setTxt("actPlayTitle", m.a3); setTxt("actPlaySub", m.a3s);
+  setTxt("actCreateTitle", m.a4); setTxt("actCreateSub", m.a4s);
+  setTxt("wotdBadge", m.wotd);
+  setTxt("wotdMoreBtn", m.wotdMore);
+
+  // Hide Learn Alphabet card for Navigator (10-14)
+  $("actAlphaBtn")?.classList.toggle("hidden", state.tier === "navigator");
+
+  // Live data-driven progress ring (letters 50% + stories 25% + words 25%)
+  const lettersCnt = getLearnedLetters().length;
+  const wordsCnt = (state.progress.words || []).length;
+  const storiesCnt = (state.progress.completed || []).length;
+  const score = Math.min(100, Math.round((lettersCnt / 28) * 50 + Math.min(1, storiesCnt / 4) * 25 + Math.min(1, wordsCnt / 12) * 25));
+  setTxt("lrPct", `${score}%`);
+  setTxt("lrLetters", `${lettersCnt}/28`);
+  setTxt("lrWords", String(wordsCnt));
+  setTxt("lrStories", String(storiesCnt));
+  setTxt("lrBravo", m.bravo((state.progress.childName || "").trim()));
+  const circle = $("lrCircle");
+  if (circle) {
+    const circumference = 251.2;
+    circle.style.strokeDashoffset = String(circumference - (score / 100) * circumference);
+  }
+
+  // Word of the Day (rotates daily)
+  const dayIdx = Math.floor(Date.now() / 86400000) % WORDS_OF_THE_DAY.length;
+  const w = WORDS_OF_THE_DAY[dayIdx];
+  setTxt("wotdAr", w.ar);
+  setTxt("wotdTrans", `(${w.tr})`);
+  setTxt("wotdMeaning", w[lang] || w.en);
+  setTxt("wotdEmoji", w.emoji);
+  const listenBtn = $("wotdListenBtn");
+  if (listenBtn) listenBtn.onclick = () => speakArabic(w.tts || w.ar, "", "word");
+}
+
+function bindMagicHomeHandlers() {
+  $("actReadBtn")?.addEventListener("click", () => $("librarySection")?.scrollIntoView({ behavior: "smooth" }));
+  $("actAlphaBtn")?.addEventListener("click", () => $("navAlphabet")?.click());
+  $("actPlayBtn")?.addEventListener("click", () => {
+    $("navWords")?.click();
+    if (typeof setWordsMode === "function") setWordsMode("listen");
+  });
+  $("actCreateBtn")?.addEventListener("click", () => $("openCreateBtn")?.click());
+  $("lrDetailsBtn")?.addEventListener("click", () => openParentModal());
+  $("wotdMoreBtn")?.addEventListener("click", () => $("navWords")?.click());
 }
 
 function saveProgress() {
@@ -1807,6 +1926,7 @@ function applyLocale() {
   renderWordsPreview();
   renderLibrary();
   renderAlphabet();
+  if (typeof renderMagicHome === "function") renderMagicHome();
   renderFlashcards();
   if (state.activeStory) renderScene();
 }
@@ -2855,6 +2975,7 @@ async function init() {
 
   state.stories = await loadStoriesWithFallback();
   if ($("langSelect")) $("langSelect").value = state.lang;
+  bindMagicHomeHandlers();
   bindCloudSyncHandlers();
   bindChildProfilesHandlers();
   bindOnboardingHandlers();
@@ -2994,7 +3115,8 @@ async function init() {
   $("flashcard").addEventListener("click", (e) => {
     if (e.target.closest("#flashSpeakBtn")) return;
     state.flashFlipped = !state.flashFlipped;
-    renderFlashcards();
+    if (typeof renderMagicHome === "function") renderMagicHome();
+  renderFlashcards();
   });
   $("flashSpeakBtn").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -3005,20 +3127,23 @@ async function init() {
     if (!state.progress.words.length) return;
     state.flashIndex = (state.flashIndex - 1 + state.progress.words.length) % state.progress.words.length;
     state.flashFlipped = false;
-    renderFlashcards();
+    if (typeof renderMagicHome === "function") renderMagicHome();
+  renderFlashcards();
   });
   $("flashNextBtn").addEventListener("click", () => {
     if (!state.progress.words.length) return;
     state.flashIndex = (state.flashIndex + 1) % state.progress.words.length;
     state.flashFlipped = false;
-    renderFlashcards();
+    if (typeof renderMagicHome === "function") renderMagicHome();
+  renderFlashcards();
   });
   $("flashMasterBtn").addEventListener("click", () => {
     const w = state.progress.words[state.flashIndex];
     if (!w) return;
     w.mastered = !w.mastered;
     saveProgress();
-    renderFlashcards();
+    if (typeof renderMagicHome === "function") renderMagicHome();
+  renderFlashcards();
   });
 
   $("langSelect").addEventListener("change", (e) => {
@@ -3501,7 +3626,8 @@ function renderSubtopics() {
     state.flashIndex = 0;
     saveProgress();
     renderLibrary();
-    renderFlashcards();
+    if (typeof renderMagicHome === "function") renderMagicHome();
+  renderFlashcards();
   });
 }
 

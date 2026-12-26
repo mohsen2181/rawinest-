@@ -86,12 +86,12 @@
 
       <!-- HOME DASHBOARD VIEW -->
       <main id="homeView">
-        <!-- HERO ROW: CONTINUE READING + MY WORDS PREVIEW -->
-        <div class="hero-grid">
-          <!-- CONTINUE READING CARD -->
-          <section id="continueCard" class="continue-card">
+        <!-- HERO ROW: FEATURED STORY + LIVE LEARNING PROGRESS RING -->
+        <div class="hero-grid hero-grid-magic">
+          <!-- CONTINUE / FEATURED STORY CARD -->
+          <section id="continueCard" class="continue-card magic-hero-card">
             <div class="continue-body">
-              <span class="pill-tag" id="continueTag">▶ Continue Reading</span>
+              <span class="pill-tag gold-pill" id="continueTag">▶ Continue Reading</span>
               <h3 id="continueTitleAr" class="ar-text" dir="rtl">—</h3>
               <p id="continueTitleTr" class="continue-sub"></p>
 
@@ -102,7 +102,7 @@
                 </div>
               </div>
 
-              <button id="resumeStoryBtn" class="primary-btn cta-btn" type="button">
+              <button id="resumeStoryBtn" class="primary-btn cta-btn magic-cta" type="button">
                 ▶ Resume Story
               </button>
             </div>
@@ -111,7 +111,84 @@
             </div>
           </section>
 
-          <!-- MY WORDS PREVIEW CARD -->
+          <!-- LIVE LEARNING PROGRESS RING CARD -->
+          <section class="words-preview-card progress-ring-card" id="learningRingCard">
+            <div class="card-head">
+              <h3 id="lrHeading">📊 My Progress</h3>
+              <button id="lrDetailsBtn" class="link-btn" type="button">Details →</button>
+            </div>
+            <div class="ring-layout">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 100 100" class="ring-svg" aria-hidden="true">
+                  <circle cx="50" cy="50" r="40" class="ring-bg" />
+                  <circle cx="50" cy="50" r="40" class="ring-fg" id="lrCircle" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                </svg>
+                <div class="ring-center">
+                  <strong id="lrPct">0%</strong>
+                  <small id="lrProgLbl">Progress</small>
+                </div>
+              </div>
+              <div class="ring-stats">
+                <div>📘 <strong id="lrLetters">0/28</strong> <span id="lrLettersLbl">Letters</span></div>
+                <div>⭐ <strong id="lrWords">0</strong> <span id="lrWordsLbl">Words</span></div>
+                <div>📖 <strong id="lrStories">0</strong> <span id="lrStoriesLbl">Stories</span></div>
+              </div>
+            </div>
+            <div class="ring-bravo" id="lrBravo">🏆 Great job! Keep exploring!</div>
+          </section>
+        </div>
+
+        <!-- 4 ILLUSTRATED ACTIVITY CARDS -->
+        <section class="activities-section">
+          <h2 id="actHeading" class="act-title">✨ What would you like to do?</h2>
+          <div class="act-grid">
+            <button type="button" class="act-card act-peach" id="actReadBtn">
+              <span class="act-ico">📖</span>
+              <strong id="actReadTitle">Read Stories</strong>
+              <small id="actReadSub">Discover magical adventures</small>
+              <span class="act-arrow">›</span>
+            </button>
+            <button type="button" class="act-card act-mint" id="actAlphaBtn">
+              <span class="act-ico">ب</span>
+              <strong id="actAlphaTitle">Learn Alphabet</strong>
+              <small id="actAlphaSub">Listen, trace &amp; play</small>
+              <span class="act-arrow">›</span>
+            </button>
+            <button type="button" class="act-card act-lavender" id="actPlayBtn">
+              <span class="act-ico">🎮</span>
+              <strong id="actPlayTitle">Play &amp; Review</strong>
+              <small id="actPlaySub">Grow your Arabic words</small>
+              <span class="act-arrow">›</span>
+            </button>
+            <button type="button" class="act-card act-sky" id="actCreateBtn">
+              <span class="act-ico">🪄</span>
+              <strong id="actCreateTitle">Create a Story</strong>
+              <small id="actCreateSub">Invent an adventure with your name</small>
+              <span class="act-arrow">›</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- WORD OF THE DAY + MY WORDS PREVIEW -->
+        <div class="wotd-grid">
+          <section class="wotd-card" id="wotdCard">
+            <div class="wotd-head">
+              <span id="wotdBadge">💡 Word of the Day</span>
+              <button id="wotdMoreBtn" class="link-btn" type="button">More words →</button>
+            </div>
+            <div class="wotd-body">
+              <div class="wotd-text">
+                <div id="wotdAr" class="ar-text wotd-ar" dir="rtl">شَجَرَةٌ</div>
+                <div id="wotdTrans" class="wotd-trans">(shajara)</div>
+                <div id="wotdMeaning" class="wotd-meaning">a tree</div>
+              </div>
+              <div class="wotd-right">
+                <span id="wotdEmoji" class="wotd-emoji">🌳</span>
+                <button id="wotdListenBtn" class="wotd-play" type="button" aria-label="Listen to word of the day">🔊</button>
+              </div>
+            </div>
+          </section>
+
           <section class="words-preview-card">
             <div class="card-head">
               <h3>⭐ My Words</h3>
