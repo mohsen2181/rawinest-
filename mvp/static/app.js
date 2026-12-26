@@ -1443,7 +1443,7 @@ const APP_I18N = {
     achRisingHint: "7+ letters learned — wonderful progress!",
     achHalfHint: "Halfway there! Keep going!",
     achMasterHint: "Amazing! You learned all 28 Arabic letters!",
-    backHome: "← Back Home", shareBtn: "🔗 Share", shareCopied: "✅ Link copied!", printPdf: "🖨️ Print / PDF", playCast: "🎭 Play Cast Voices",
+    backHome: "← Back Home", movieBtn: "🎬 Movie", shareBtn: "🔗 Share", shareCopied: "✅ Link copied!", printPdf: "🖨️ Print / PDF", playCast: "🎭 Play Cast Voices",
     puzzleTitle: "🧩 Word-Match Puzzle", puzzleSub: "Tap an Arabic word, hear it, then tap its matching meaning!",
     puzzleReplay: "🔄 Play Again",
     puzzleProgress: (m, t) => `${m} / ${t} matched`,
@@ -1499,7 +1499,7 @@ const APP_I18N = {
     achRisingHint: "7+ lettres apprises — bravo !",
     achHalfHint: "Déjà la moitié ! Continue !",
     achMasterHint: "Incroyable ! Tu as appris les 28 lettres !",
-    backHome: "← Accueil", shareBtn: "🔗 Partager", shareCopied: "✅ Lien copié !", printPdf: "🖨️ Imprimer / PDF", playCast: "🎭 Voix familiales",
+    backHome: "← Accueil", movieBtn: "🎬 Film", shareBtn: "🔗 Partager", shareCopied: "✅ Lien copié !", printPdf: "🖨️ Imprimer / PDF", playCast: "🎭 Voix familiales",
     puzzleTitle: "🧩 Jeu d'association", puzzleSub: "Touche un mot arabe, écoute-le, puis touche sa traduction !",
     puzzleReplay: "🔄 Rejouer",
     puzzleProgress: (m, t) => `${m} / ${t} associés`,
@@ -1555,7 +1555,7 @@ const APP_I18N = {
     achRisingHint: "7+ Buchstaben gelernt — super!",
     achHalfHint: "Schon die Hälfte! Weiter so!",
     achMasterHint: "Fantastisch! Alle 28 Buchstaben gelernt!",
-    backHome: "← Startseite", shareBtn: "🔗 Teilen", shareCopied: "✅ Link kopiert!", printPdf: "🖨️ Drucken / PDF", playCast: "🎭 Familien-Stimmen",
+    backHome: "← Startseite", movieBtn: "🎬 Film", shareBtn: "🔗 Teilen", shareCopied: "✅ Link kopiert!", printPdf: "🖨️ Drucken / PDF", playCast: "🎭 Familien-Stimmen",
     puzzleTitle: "🧩 Wort-Zuordnungsspiel", puzzleSub: "Tippe ein arabisches Wort an, höre es und finde die Übersetzung!",
     puzzleReplay: "🔄 Nochmal",
     puzzleProgress: (m, t) => `${m} / ${t} zugeordnet`,
@@ -1611,7 +1611,7 @@ const APP_I18N = {
     achRisingHint: "7+ letras aprendidas — ¡genial!",
     achHalfHint: "¡Ya vas por la mitad!",
     achMasterHint: "¡Increíble! ¡Aprendiste las 28 letras!",
-    backHome: "← Inicio", shareBtn: "🔗 Compartir", shareCopied: "✅ ¡Enlace copiado!", printPdf: "🖨️ Imprimir / PDF", playCast: "🎭 Voces familiares",
+    backHome: "← Inicio", movieBtn: "🎬 Película", shareBtn: "🔗 Compartir", shareCopied: "✅ ¡Enlace copiado!", printPdf: "🖨️ Imprimir / PDF", playCast: "🎭 Voces familiares",
     puzzleTitle: "🧩 Juego de parejas", puzzleSub: "Toca una palabra árabe, escúchala y toca su significado.",
     puzzleReplay: "🔄 Jugar de nuevo",
     puzzleProgress: (m, t) => `${m} / ${t} emparejadas`,
@@ -1705,6 +1705,7 @@ function applyFullAppLocale() {
 
   // Story Reader & Puzzle
   setSpan("#backHomeBtn", d.backHome);
+  setSpan("#playMovieBtn", d.movieBtn);
   setSpan("#shareStoryBtn", d.shareBtn);
   setSpan("#printPdfBtn", d.printPdf);
   setSpan("#playCastBtn", d.playCast);
@@ -2978,6 +2979,177 @@ async function init() {
     } catch {
       window.prompt("Copy this story link:", shareUrl);
     }
+  });
+
+  let movieActive = false;
+  let moviePaused = false;
+  let movieIdx = 0;
+  let movieAudio = null;
+  let movieRaf = null;
+
+  function stopMovieAudio() {
+    if (movieRaf) { cancelAnimationFrame(movieRaf); movieRaf = null; }
+    if (movieAudio) { movieAudio.pause(); movieAudio = null; }
+  }
+
+  function closeMovieMode() {
+    movieActive = false;
+    moviePaused = false;
+    stopMovieAudio();
+    $("movieModal")?.classList.add("hidden");
+  }
+
+  function renderMovieDots(total, active) {
+    const dots = $("mvDots");
+    if (!dots) return;
+    dots.innerHTML = "";
+    for (let i = 0; i < total; i++) {
+      const d = document.createElement("span");
+      d.className = "mv-dot" + (i === active ? " active" : "");
+      dots.appendChild(d);
+    }
+  }
+
+  async function playMovieSegment(text, character, sceneEl, speakerLabel) {
+    stopMovieAudio();
+    const subAr = $("mvSubAr");
+    const pill = $("mvSpeakerPill");
+    if (pill) {
+      if (speakerLabel) { pill.textContent = speakerLabel; pill.classList.remove("hidden"); }
+      else pill.classList.add("hidden");
+    }
+    if (subAr) {
+      subAr.innerHTML = "";
+      text.split(/(\s+)/).forEach((tok) => {
+        if (!tok || /^\s+$/.test(tok)) { subAr.appendChild(document.createTextNode(tok)); return; }
+        const sp = document.createElement("span");
+        sp.className = "mv-word";
+        sp.textContent = tok;
+        subAr.appendChild(sp);
+      });
+    }
+
+    const voice = $("voiceSelect")?.value || "Hala";
+    let audioUrl = null;
+    let marks = [];
+    try {
+      const r = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, voice, character: character || "", mode: "story" }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        audioUrl = d.audio_url;
+        marks = Array.isArray(d.marks) ? d.marks : [];
+      }
+    } catch {}
+
+    if (!movieActive) return;
+    if (audioUrl) {
+      const a = new Audio(audioUrl);
+      a.playbackRate = state.speed || 1;
+      movieAudio = a;
+      const wordEls = Array.from(document.querySelectorAll("#mvSubAr .mv-word"));
+      const elNorms = wordEls.map((el) => normArWord(el.textContent));
+      const wordMarks = marks.filter((m) => m && typeof m.value === "string" && !m.value.trim().startsWith("<"));
+      let ptr = 0;
+      const markToEl = wordMarks.map((m) => {
+        const mn = normArWord(m.value);
+        if (!mn) return Math.min(ptr, wordEls.length - 1);
+        for (let j = ptr; j < Math.min(ptr + 5, elNorms.length); j++) {
+          if (elNorms[j] && (elNorms[j] === mn || elNorms[j].includes(mn) || mn.includes(elNorms[j]))) {
+            ptr = j + (elNorms[j] === mn ? 1 : 0);
+            return j;
+          }
+        }
+        return Math.min(ptr, wordEls.length - 1);
+      });
+      let last = -1;
+      const sync = () => {
+        if (!movieActive) return;
+        const ms = a.currentTime * 1000;
+        let am = -1;
+        for (let i = 0; i < wordMarks.length; i++) {
+          if (wordMarks[i].time <= ms) am = i; else break;
+        }
+        const ti = am >= 0 ? markToEl[am] : -1;
+        if (ti !== last) {
+          last = ti;
+          wordEls.forEach((el, idx) => el.classList.toggle("active", idx === ti));
+        }
+        if (!a.paused && !a.ended) movieRaf = requestAnimationFrame(sync);
+      };
+      a.addEventListener("play", () => { movieRaf = requestAnimationFrame(sync); });
+      await new Promise((resolve) => {
+        a.onended = resolve;
+        a.onerror = resolve;
+        a.play().catch(resolve);
+      });
+      if (movieRaf) { cancelAnimationFrame(movieRaf); movieRaf = null; }
+      wordEls.forEach((el) => el.classList.remove("active"));
+    } else {
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+  }
+
+  async function playMovieScene(idx) {
+    const story = state.activeStory;
+    if (!story || !movieActive) return;
+    const scenes = story.scenes || [];
+    if (idx >= scenes.length) {
+      $("mvSubAr")?.classList.add("hidden");
+      $("mvSubTr")?.classList.add("hidden");
+      $("mvEndCard")?.classList.remove("hidden");
+      return;
+    }
+    movieIdx = idx;
+    const sc = scenes[idx];
+    $("mvEndCard")?.classList.add("hidden");
+    $("mvSubAr")?.classList.remove("hidden");
+    $("mvSubTr")?.classList.remove("hidden");
+    if ($("mvImg")) $("mvImg").src = sc.illustration_url || storyCoverUrl(story);
+    if ($("mvSubTr")) $("mvSubTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
+    renderMovieDots(scenes.length, idx);
+
+    const txt = state.showTashkeel ? (sc.text_ar_tashkeel || sc.text_ar_plain) : (sc.text_ar_plain || sc.text_ar_tashkeel);
+    await playMovieSegment(txt, "", sc, "");
+    if (!movieActive || moviePaused || movieIdx !== idx) return;
+
+    const dlg = Array.isArray(sc.dialogue) ? sc.dialogue : [];
+    for (const ln of dlg) {
+      if (!movieActive || moviePaused || movieIdx !== idx) return;
+      const dTxt = state.showTashkeel ? (ln.text_ar_tashkeel || ln.text_ar_plain) : (ln.text_ar_plain || ln.text_ar_tashkeel);
+      const spk = (ln.speaker || "narrator").toLowerCase();
+      await playMovieSegment(dTxt, spk, sc, ln.name_ar || spk);
+    }
+
+    if (movieActive && !moviePaused && movieIdx === idx) {
+      await new Promise((r) => setTimeout(r, 600));
+      if (movieActive && !moviePaused && movieIdx === idx) playMovieScene(idx + 1);
+    }
+  }
+
+  $("playMovieBtn")?.addEventListener("click", () => {
+    const story = state.activeStory;
+    if (!story) return;
+    if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+    movieActive = true;
+    moviePaused = false;
+    if ($("mvTitleTr")) $("mvTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
+    if ($("mvToggleBtn")) $("mvToggleBtn").textContent = "⏸";
+    $("movieModal")?.classList.remove("hidden");
+    playMovieScene(state.sceneIndex || 0);
+  });
+  $("mvCloseBtn")?.addEventListener("click", closeMovieMode);
+  $("mvFinishBtn")?.addEventListener("click", closeMovieMode);
+  $("mvReplayBtn")?.addEventListener("click", () => { moviePaused = false; playMovieScene(0); });
+  $("mvPrevBtn")?.addEventListener("click", () => { moviePaused = false; playMovieScene(Math.max(0, movieIdx - 1)); });
+  $("mvNextBtn")?.addEventListener("click", () => { moviePaused = false; playMovieScene(movieIdx + 1); });
+  $("mvToggleBtn")?.addEventListener("click", () => {
+    if (!movieAudio) return;
+    if (movieAudio.paused) { moviePaused = false; $("mvToggleBtn").textContent = "⏸"; movieAudio.play(); }
+    else { moviePaused = true; $("mvToggleBtn").textContent = "▶"; movieAudio.pause(); }
   });
 
   $("printPdfBtn")?.addEventListener("click", () => {

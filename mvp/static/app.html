@@ -358,6 +358,7 @@
         <div class="reader-top">
           <button id="backHomeBtn" class="ghost-btn" type="button">← Back Home</button>
           <div class="reader-top-actions">
+            <button id="playMovieBtn" class="ghost-btn movie-btn" type="button" title="Watch story as an animated movie">🎬 Movie</button>
             <button id="shareStoryBtn" class="ghost-btn print-btn" type="button" title="Share this story with family">🔗 Share</button>
             <button id="printPdfBtn" class="ghost-btn print-btn" type="button" title="Save as Printable PDF Storybook">🖨️ Print / PDF</button>
             <label class="toggle-wrap">
@@ -779,6 +780,41 @@
 
       <p id="obErr" class="cs-msg" style="color:#b91c1c"></p>
       <button id="obSubmitBtn" class="primary-btn full" type="button" style="padding:12px;font-size:1rem">✨ Start Reading!</button>
+    </div>
+  </div>
+
+  <!-- ANIMATED STORYBOOK MOVIE MODE OVERLAY -->
+  <div id="movieModal" class="movie-overlay hidden" role="dialog" aria-label="Storybook Movie Mode">
+    <div class="movie-top">
+      <div class="movie-title-wrap">
+        <span class="movie-badge">🎬 Story Movie</span>
+        <span id="mvTitleTr" class="movie-title-tr"></span>
+      </div>
+      <button id="mvCloseBtn" class="movie-close" type="button">✕</button>
+    </div>
+
+    <div class="movie-stage">
+      <div class="movie-art-wrap">
+        <img id="mvImg" src="/images/explorer-star-sami.svg" alt="Story scene" />
+        <div id="mvSpeakerPill" class="mv-speaker-pill hidden"></div>
+      </div>
+      <div id="mvSubAr" class="ar-text movie-sub-ar" dir="rtl"></div>
+      <div id="mvSubTr" class="movie-sub-tr"></div>
+      <div id="mvEndCard" class="mv-end-card hidden">
+        <div class="ar-text" style="font-size:2.6rem;color:#fde047">النِّهَايَةُ ✨</div>
+        <p id="mvEndSub">Great listening! Ready to play the word puzzle?</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button id="mvReplayBtn" class="primary-btn" type="button">🔄 Watch Again</button>
+          <button id="mvFinishBtn" class="ghost-btn" type="button" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.4)">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="movie-controls">
+      <button id="mvPrevBtn" class="mv-ctrl-btn" type="button">⏮</button>
+      <button id="mvToggleBtn" class="mv-ctrl-btn mv-play" type="button">⏸</button>
+      <button id="mvNextBtn" class="mv-ctrl-btn" type="button">⏭</button>
+      <div id="mvDots" class="mv-dots"></div>
     </div>
   </div>
 
