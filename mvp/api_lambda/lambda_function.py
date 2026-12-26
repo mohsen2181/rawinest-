@@ -408,7 +408,7 @@ def _generate_story(
 CHARACTER_VOICES = {
     "narrator": ("Hala", "neural", "92%"),
     "mom":      ("Hala", "neural", "96%"),
-    "child":    ("Zeina", "standard", "105%"),
+    "child":    ("Hala", "neural", "106%"),
     "dad":      ("Zayd", "neural", "96%"),
     "grandpa":  ("Zayd", "neural", "82%"),
     "grandma":  ("Hala", "neural", "80%"),
