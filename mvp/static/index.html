@@ -197,10 +197,10 @@
         <h3 id="demoAlphaTitle">🎨 Arabic Letters (2–5)</h3>
         <p id="demoAlphaSub">Tap a colorful tile to hear the letter &amp; starter word aloud:</p>
         <div class="mini-alpha-grid" dir="rtl">
-          <button type="button" class="mini-alpha-tile" style="background:#EF4444" data-say="أَلِف، أَسَدٌ"><strong>أ</strong><span>🦁 Alif</span></button>
-          <button type="button" class="mini-alpha-tile" style="background:#F97316" data-say="بَاء، بَطَّةٌ"><strong>ب</strong><span>🦆 Ba</span></button>
-          <button type="button" class="mini-alpha-tile" style="background:#22C55E" data-say="جِييم، جَمَلٌ"><strong>ج</strong><span>🐪 Jeem</span></button>
-          <button type="button" class="mini-alpha-tile" style="background:#3B82F6" data-say="شِيين، شَمْسُنْ"><strong>ش</strong><span>☀️ Sheen</span></button>
+          <button type="button" class="mini-alpha-tile" style="background:#EF4444" data-letter="أَلِفْ" data-word="أَسَدُنْ"><strong>أ</strong><span>🦁 Alif</span></button>
+          <button type="button" class="mini-alpha-tile" style="background:#F97316" data-letter="بَاء" data-word="بَطَّتُنْ"><strong>ب</strong><span>🦆 Ba</span></button>
+          <button type="button" class="mini-alpha-tile" style="background:#22C55E" data-letter="جِييم" data-word="جَمَلُنْ"><strong>ج</strong><span>🐪 Jeem</span></button>
+          <button type="button" class="mini-alpha-tile" style="background:#3B82F6" data-letter="شِيين" data-word="شَمْسُنْ"><strong>ش</strong><span>☀️ Sheen</span></button>
         </div>
       </div>
     </section>
@@ -297,17 +297,26 @@
     const PV_PLAIN = "في مساء هادئ، نظر سامي إلى السماء ورأى نجما يلمع قرب القمر.";
 
     let pvAudio = null;
-    async function playPreviewAudio(text, character = "") {
+    async function playPreviewAudio(text, character = "", mode = "story") {
       if (pvAudio) { pvAudio.pause(); pvAudio = null; }
       try {
         const r = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, voice: "Hala", character }),
+          body: JSON.stringify({ text, voice: "Hala", character, mode }),
         });
         if (r.ok) {
           const d = await r.json();
-          if (d.audio_url) { pvAudio = new Audio(d.audio_url); await pvAudio.play(); return; }
+          if (d.audio_url) {
+            const audio = new Audio(d.audio_url);
+            pvAudio = audio;
+            await new Promise((resolve) => {
+              audio.onended = resolve;
+              audio.onerror = resolve;
+              audio.play().catch(resolve);
+            });
+            return;
+          }
         }
       } catch {}
       if ("speechSynthesis" in window) {
@@ -334,7 +343,7 @@
           sp.onclick = () => {
             document.getElementById("pvTrText").innerHTML =
               `<strong>${g.ar}</strong> — ${lang.toUpperCase()}: <strong>${g.tr[lang]}</strong>`;
-            playPreviewAudio(g.ar);
+            playPreviewAudio(g.ar, "", "word");
           };
           box.appendChild(sp);
         } else {
@@ -565,7 +574,7 @@
       mfFlipped = !mfFlipped;
       renderMiniFlash();
     });
-    document.getElementById("mfListenBtn").addEventListener("click", () => playPreviewAudio(DEMO_CARDS[mfIdx].tts || DEMO_CARDS[mfIdx].ar));
+    document.getElementById("mfListenBtn").addEventListener("click", () => playPreviewAudio(DEMO_CARDS[mfIdx].tts || DEMO_CARDS[mfIdx].ar, "", "word"));
     document.getElementById("mfNextBtn").addEventListener("click", () => {
       mfIdx = (mfIdx + 1) % DEMO_CARDS.length;
       mfFlipped = false;
@@ -575,7 +584,14 @@
 
     // 3. Arabic Letters taste
     document.querySelectorAll(".mini-alpha-tile").forEach((tile) => {
-      tile.addEventListener("click", () => playPreviewAudio(tile.dataset.say));
+      tile.addEventListener("click", async () => {
+        if (tile.dataset.letter) {
+          await playPreviewAudio(tile.dataset.letter, "", "letter");
+          if (tile.dataset.word) await playPreviewAudio(tile.dataset.word, "", "word");
+        } else {
+          await playPreviewAudio(tile.dataset.say, "", "letter");
+        }
+      });
     });
 
     const COGNITO_REGION = "us-east-1";
