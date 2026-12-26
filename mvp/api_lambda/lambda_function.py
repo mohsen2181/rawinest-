@@ -66,6 +66,60 @@ def _load_seed_stories() -> list:
     return []
 
 
+PLAN_LIMITS = {
+    "free":   {"max_children": 1, "max_letters": 3,  "ai_stories_per_month": 2},
+    "plus":   {"max_children": 3, "max_letters": 28, "ai_stories_per_month": 10},
+    "family": {"max_children": 5, "max_letters": 28, "ai_stories_per_month": 25},
+}
+
+
+def _current_month() -> str:
+    return time.strftime("%Y-%m", time.gmtime())
+
+
+def _get_account_entitlements(owner_id: str) -> dict:
+    plan = "free"
+    ai_month = _current_month()
+    ai_used = 0
+    if PROGRESS_TABLE_NAME and owner_id:
+        uid = owner_id.split(":", 1)[1] if ":" in owner_id else owner_id
+        try:
+            tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+            raw = (tbl.get_item(Key={"user_id": uid}).get("Item") or {}).get("payload")
+            if raw:
+                doc = json.loads(raw)
+                p = str(doc.get("plan") or "free").lower()
+                if p in PLAN_LIMITS:
+                    plan = p
+                if doc.get("ai_month") == ai_month:
+                    ai_used = int(doc.get("ai_stories_used") or 0)
+        except Exception:
+            pass
+    return {"plan": plan, "limits": PLAN_LIMITS[plan], "ai_month": ai_month, "ai_stories_used": ai_used}
+
+
+def _increment_ai_usage(owner_id: str, ai_month: str) -> None:
+    if not PROGRESS_TABLE_NAME or not owner_id:
+        return
+    uid = owner_id.split(":", 1)[1] if ":" in owner_id else owner_id
+    try:
+        tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+        item = tbl.get_item(Key={"user_id": uid}).get("Item") or {}
+        doc = json.loads(item["payload"]) if item.get("payload") else {}
+        prev_used = int(doc.get("ai_stories_used") or 0) if doc.get("ai_month") == ai_month else 0
+        doc["ai_month"] = ai_month
+        doc["ai_stories_used"] = prev_used + 1
+        tbl.put_item(
+            Item={
+                "user_id": uid,
+                "updated_at": int(time.time()),
+                "payload": json.dumps(doc, ensure_ascii=False),
+            }
+        )
+    except Exception:
+        pass
+
+
 def _get_jwt_user_id(event) -> str:
     claims = (
         event.get("requestContext", {})
@@ -94,6 +148,14 @@ def _get_progress(user_id: str) -> dict:
 def _put_progress(user_id: str, data: dict) -> dict:
     if not PROGRESS_TABLE_NAME or not user_id:
         return {"error": "Progress table not configured"}
+    # Preserve server-managed plan & monthly AI usage (clients cannot self-upgrade plan!)
+    existing = _get_progress(user_id)
+    cur_plan = str(existing.get("plan") or "free").lower()
+    if cur_plan not in PLAN_LIMITS:
+        cur_plan = "free"
+    cur_month = _current_month()
+    cur_used = int(existing.get("ai_stories_used") or 0) if existing.get("ai_month") == cur_month else 0
+
     safe = {
         "childName": str(data.get("childName") or "")[:40],
         "stars": int(data.get("stars") or 0),
@@ -104,7 +166,10 @@ def _put_progress(user_id: str, data: dict) -> dict:
         "puzzleDone": list(data.get("puzzleDone") or [])[:200],
         "lastRead": data.get("lastRead") if isinstance(data.get("lastRead"), dict) else None,
         "activeChildId": str(data.get("activeChildId") or "")[:40],
-        "children": list(data.get("children") or [])[:10],
+        "children": list(data.get("children") or [])[:PLAN_LIMITS[cur_plan]["max_children"]],
+        "plan": cur_plan,
+        "ai_month": cur_month,
+        "ai_stories_used": cur_used,
         "updated_at": int(time.time()),
     }
     tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
@@ -726,18 +791,36 @@ def lambda_handler(event, _context):
     if method == "POST" and path.endswith("/api/generate"):
         try:
             body = json.loads(event.get("body") or "{}")
+            owner_id = (body.get("owner_id") or "").strip()[:80]
+            ent = _get_account_entitlements(owner_id)
+            limit = ent["limits"]["ai_stories_per_month"]
+            if owner_id and ent["ai_stories_used"] >= limit:
+                return _response(
+                    429,
+                    {
+                        "error": f"Monthly AI story limit reached ({ent['ai_stories_used']}/{limit} on {ent['plan'].upper()} plan). Upgrade to RawiNest Plus for more stories!",
+                        "plan": ent["plan"],
+                        "ai_stories_used": ent["ai_stories_used"],
+                        "ai_stories_limit": limit,
+                    },
+                )
             story = _generate_story(
                 body.get("child_name", "سَامِي"),
                 body.get("age_tier", "explorer"),
                 body.get("topic", "space"),
                 bool(body.get("multi_character", False)),
                 body.get("characters"),
-                (body.get("owner_id") or "").strip()[:80],
+                owner_id,
                 body.get("story_language", "ar"),
                 body.get("story_length", "short"),
                 body.get("subtopic", ""),
                 body.get("review_words"),
             )
+            if owner_id:
+                _increment_ai_usage(owner_id, ent["ai_month"])
+            story["plan"] = ent["plan"]
+            story["ai_stories_used"] = ent["ai_stories_used"] + 1
+            story["ai_stories_limit"] = limit
             return _response(201, story)
         except Exception as exc:
             return _response(500, {"error": str(exc)})
@@ -761,7 +844,13 @@ def lambda_handler(event, _context):
         user_id = _get_jwt_user_id(event)
         if not user_id:
             return _response(401, {"error": "Unauthorized"})
-        return _response(200, _get_progress(user_id))
+        prog = _get_progress(user_id)
+        ent = _get_account_entitlements(f"cognito:{user_id}")
+        prog["plan"] = ent["plan"]
+        prog["limits"] = ent["limits"]
+        prog["ai_month"] = ent["ai_month"]
+        prog["ai_stories_used"] = ent["ai_stories_used"]
+        return _response(200, prog)
 
     if method == "PUT" and path.endswith("/api/progress"):
         user_id = _get_jwt_user_id(event)

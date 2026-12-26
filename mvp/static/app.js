@@ -382,6 +382,9 @@ function mergeProgressLocalAndCloud(localP, cloudP) {
     puzzleDone,
     lastRead: localP.lastRead || cloudP.lastRead || null,
     activeChildId: localP.activeChildId || cloudP.activeChildId || "",
+    plan: cloudP.plan || localP.plan || "free",
+    limits: cloudP.limits || localP.limits || { max_children: 1, max_letters: 3, ai_stories_per_month: 2 },
+    ai_stories_used: Number(cloudP.ai_stories_used ?? localP.ai_stories_used ?? 0),
     children: (Array.isArray(cloudP.children) && cloudP.children.length > (localP.children || []).length)
       ? cloudP.children
       : (localP.children || cloudP.children || []),
@@ -655,6 +658,14 @@ function renderChildProfilesUI() {
   const menu = $("childSwitcherMenu");
   if (menu) {
     menu.innerHTML = "";
+    const pmBadge = $("pmPlanBadge");
+    if (pmBadge) {
+      const pName = String(state.progress.plan || "free").toUpperCase();
+      const lim = state.progress.limits || { max_children: 1, ai_stories_per_month: 2 };
+      const used = Number(state.progress.ai_stories_used || 0);
+      pmBadge.textContent = `${pName} · ${used}/${lim.ai_stories_per_month} AI`;
+      pmBadge.classList.toggle("synced", pName !== "FREE");
+    }
     state.progress.children.forEach((c) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -679,6 +690,14 @@ function renderChildProfilesUI() {
   const pmList = $("pmChildrenList");
   if (pmList) {
     pmList.innerHTML = "";
+    const pmBadge = $("pmPlanBadge");
+    if (pmBadge) {
+      const pName = String(state.progress.plan || "free").toUpperCase();
+      const lim = state.progress.limits || { max_children: 1, ai_stories_per_month: 2 };
+      const used = Number(state.progress.ai_stories_used || 0);
+      pmBadge.textContent = `${pName} · ${used}/${lim.ai_stories_per_month} AI`;
+      pmBadge.classList.toggle("synced", pName !== "FREE");
+    }
     state.progress.children.forEach((c) => {
       const row = document.createElement("div");
       row.className = "pm-child-row" + (c.id === state.progress.activeChildId ? " active" : "");
@@ -825,6 +844,13 @@ function bindChildProfilesHandlers() {
   $("pmAddBtn")?.addEventListener("click", () => {
     const name = ($("pmAddName")?.value || "").trim().slice(0, 24);
     if (!name) return;
+    const lim = state.progress.limits || { max_children: 1 };
+    const maxCh = Number(lim.max_children || 1);
+    if (state.progress.children.length >= maxCh) {
+      const planUp = String(state.progress.plan || "free").toUpperCase();
+      alert(`Your ${planUp} plan supports up to ${maxCh} child profile(s). Upgrade to RawiNest Plus (€39.99/yr) for up to 3 child profiles!`);
+      return;
+    }
     const avatar = $("pmAddAvatar")?.value || "👧";
     const ageTier = $("pmAddTier")?.value || "explorer";
     snapshotActiveChild();
