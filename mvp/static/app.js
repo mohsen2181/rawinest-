@@ -584,6 +584,10 @@ function clearKaraokeHighlights() {
   document.querySelectorAll(".read-word.karaoke-active").forEach((el) => el.classList.remove("karaoke-active"));
 }
 
+function normArWord(s) {
+  return stripTashkeel(s || "").replace(/[^\u0621-\u064A]/g, "");
+}
+
 function attachKaraokeSync(audio, marks) {
   if (!Array.isArray(marks) || !marks.length) return;
   const wordMarks = marks.filter((m) => m && typeof m.value === "string" && !m.value.trim().startsWith("<"));
@@ -591,17 +595,33 @@ function attachKaraokeSync(audio, marks) {
   const wordEls = Array.from(document.querySelectorAll("#sceneText .read-word"));
   if (!wordEls.length) return;
 
-  let lastIdx = -1;
+  // Map each Polly speech mark to its exact DOM word element (forward search avoids drift on quotes/punctuation)
+  const elNorms = wordEls.map((el) => normArWord(el.textContent));
+  let ptr = 0;
+  const markToEl = wordMarks.map((m) => {
+    const mn = normArWord(m.value);
+    if (!mn) return Math.min(ptr, wordEls.length - 1);
+    for (let j = ptr; j < Math.min(ptr + 5, elNorms.length); j++) {
+      if (elNorms[j] && (elNorms[j] === mn || elNorms[j].includes(mn) || mn.includes(elNorms[j]))) {
+        ptr = j + (elNorms[j] === mn ? 1 : 0);
+        return j;
+      }
+    }
+    return Math.min(ptr, wordEls.length - 1);
+  });
+
+  let lastElIdx = -1;
   const sync = () => {
     const ms = audio.currentTime * 1000;
-    let activeIdx = -1;
+    let activeMarkIdx = -1;
     for (let i = 0; i < wordMarks.length; i++) {
-      if (wordMarks[i].time <= ms) activeIdx = i;
+      if (wordMarks[i].time <= ms) activeMarkIdx = i;
       else break;
     }
-    if (activeIdx !== lastIdx) {
-      lastIdx = activeIdx;
-      wordEls.forEach((el, idx) => el.classList.toggle("karaoke-active", idx === activeIdx));
+    const targetElIdx = activeMarkIdx >= 0 ? markToEl[activeMarkIdx] : -1;
+    if (targetElIdx !== lastElIdx) {
+      lastElIdx = targetElIdx;
+      wordEls.forEach((el, idx) => el.classList.toggle("karaoke-active", idx === targetElIdx));
     }
     if (!audio.paused && !audio.ended) {
       karaokeRaf = requestAnimationFrame(sync);
