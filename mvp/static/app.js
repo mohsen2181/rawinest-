@@ -529,7 +529,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   if (!$("adTraceWrap")?.classList.contains("hidden")) {
     drawTraceGuide(item);
   }
-  if (autoSpeak) speakArabic(`${item.name}، ${item.word}`);
+  if (autoSpeak) speakArabic(`${item.tts || item.name}، ${item.word}`);
 }
 
 function renderAlphabet() {
