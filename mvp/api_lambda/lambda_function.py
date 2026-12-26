@@ -103,6 +103,8 @@ def _put_progress(user_id: str, data: dict) -> dict:
         "letters": list(data.get("letters") or [])[:28],
         "puzzleDone": list(data.get("puzzleDone") or [])[:200],
         "lastRead": data.get("lastRead") if isinstance(data.get("lastRead"), dict) else None,
+        "activeChildId": str(data.get("activeChildId") or "")[:40],
+        "children": list(data.get("children") or [])[:10],
         "updated_at": int(time.time()),
     }
     tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)

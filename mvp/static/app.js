@@ -381,6 +381,10 @@ function mergeProgressLocalAndCloud(localP, cloudP) {
     words: Array.from(wordMap.values()),
     puzzleDone,
     lastRead: localP.lastRead || cloudP.lastRead || null,
+    activeChildId: localP.activeChildId || cloudP.activeChildId || "",
+    children: (Array.isArray(cloudP.children) && cloudP.children.length > (localP.children || []).length)
+      ? cloudP.children
+      : (localP.children || cloudP.children || []),
   };
 }
 
@@ -547,7 +551,186 @@ function bindCloudSyncHandlers() {
   });
 }
 
+function ensureChildProfiles(p) {
+  if (!Array.isArray(p.children) || !p.children.length) {
+    let letters = [];
+    try { letters = JSON.parse(localStorage.getItem("rawinest_letters") || "[]"); } catch {}
+    p.children = [{
+      id: "child-1",
+      name: p.childName || "",
+      avatar: "👧",
+      ageTier: "explorer",
+      stars: p.stars || 0,
+      streak: p.streak || 1,
+      completed: Array.isArray(p.completed) ? p.completed : [],
+      words: Array.isArray(p.words) ? p.words : [],
+      letters: Array.isArray(letters) ? letters : [],
+      puzzleDone: Array.isArray(p.puzzleDone) ? p.puzzleDone : [],
+      lastRead: p.lastRead || null,
+    }];
+    p.activeChildId = "child-1";
+  }
+  if (!p.children.some((c) => c.id === p.activeChildId)) {
+    p.activeChildId = p.children[0].id;
+  }
+  return p;
+}
+
+function getActiveChild() {
+  ensureChildProfiles(state.progress);
+  return state.progress.children.find((c) => c.id === state.progress.activeChildId) || state.progress.children[0];
+}
+
+function snapshotActiveChild() {
+  const c = getActiveChild();
+  if (!c) return;
+  c.name = state.progress.childName || "";
+  c.stars = state.progress.stars || 0;
+  c.streak = state.progress.streak || 1;
+  c.completed = Array.isArray(state.progress.completed) ? state.progress.completed : [];
+  c.words = Array.isArray(state.progress.words) ? state.progress.words : [];
+  c.puzzleDone = Array.isArray(state.progress.puzzleDone) ? state.progress.puzzleDone : [];
+  c.lastRead = state.progress.lastRead || null;
+  c.letters = getLearnedLetters();
+}
+
+function applyActiveChildProfile(shouldSave = false) {
+  const c = getActiveChild();
+  if (!c) return;
+  state.progress.childName = c.name || "";
+  state.progress.stars = c.stars || 0;
+  state.progress.streak = c.streak || 1;
+  state.progress.completed = Array.isArray(c.completed) ? [...c.completed] : [];
+  state.progress.words = Array.isArray(c.words) ? [...c.words] : [];
+  state.progress.puzzleDone = Array.isArray(c.puzzleDone) ? [...c.puzzleDone] : [];
+  state.progress.lastRead = c.lastRead || null;
+  localStorage.setItem("rawinest_letters", JSON.stringify(Array.isArray(c.letters) ? c.letters : []));
+
+  if ($("childAvatar")) $("childAvatar").textContent = c.avatar || "👧";
+  if ($("heroNameInput") && c.name) $("heroNameInput").value = c.name;
+  if ($("childNameInput")) $("childNameInput").value = c.name || "";
+
+  const tier = ["sprout", "explorer", "navigator"].includes(c.ageTier) ? c.ageTier : "explorer";
+  state.tier = tier;
+  document.body.className = `tier-${tier}`;
+  state.showTashkeel = tier !== "navigator";
+  document.querySelectorAll(".tier-btn").forEach((b) => b.classList.toggle("active", b.dataset.tier === tier));
+
+  updateWelcome();
+  updateContinueCard();
+  renderWordsPreview();
+  renderLibrary();
+  renderAlphabet();
+  renderFlashcards();
+  renderChildProfilesUI();
+  if (shouldSave) saveProgress();
+}
+
+function switchChildProfile(childId) {
+  if (childId === state.progress.activeChildId) {
+    $("childSwitcherMenu")?.classList.add("hidden");
+    return;
+  }
+  snapshotActiveChild();
+  state.progress.activeChildId = childId;
+  $("childSwitcherMenu")?.classList.add("hidden");
+  applyActiveChildProfile(true);
+}
+
+const TIER_SHORT_LABELS = {
+  sprout: "🌱 2–5",
+  explorer: "🧭 6–9",
+  navigator: "🚀 10–14",
+};
+
+function renderChildProfilesUI() {
+  ensureChildProfiles(state.progress);
+  const menu = $("childSwitcherMenu");
+  if (menu) {
+    menu.innerHTML = "";
+    state.progress.children.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pm-menu-item" + (c.id === state.progress.activeChildId ? " active" : "");
+      const nm = c.name || "Child";
+      btn.innerHTML = `<span style="font-size:1.35rem">${c.avatar || "👧"}</span><div><div>${escapeHtml(nm)}</div><small>${TIER_SHORT_LABELS[c.ageTier] || "🧭 6–9"} · ⭐ ${c.stars || 0}</small></div>`;
+      btn.addEventListener("click", () => switchChildProfile(c.id));
+      menu.appendChild(btn);
+    });
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "pm-menu-item";
+    const addLbl = { en: "Manage / Add Child", fr: "Gérer / Ajouter un enfant", de: "Kind hinzufügen", es: "Añadir niño/a" }[state.lang] || "Manage / Add Child";
+    addBtn.innerHTML = `<span style="font-size:1.1rem">➕</span><div><strong>${addLbl}</strong></div>`;
+    addBtn.addEventListener("click", () => {
+      menu.classList.add("hidden");
+      $("parentBtn")?.click();
+    });
+    menu.appendChild(addBtn);
+  }
+
+  const pmList = $("pmChildrenList");
+  if (pmList) {
+    pmList.innerHTML = "";
+    state.progress.children.forEach((c) => {
+      const row = document.createElement("div");
+      row.className = "pm-child-row" + (c.id === state.progress.activeChildId ? " active" : "");
+      const nm = c.name || "Child";
+      const letCnt = Array.isArray(c.letters) ? c.letters.length : 0;
+      row.innerHTML = `
+        <div class="pm-child-info">
+          <span style="font-size:1.3rem">${c.avatar || "👧"}</span>
+          <div>
+            <strong>${escapeHtml(nm)}</strong>
+            <small>${TIER_SHORT_LABELS[c.ageTier] || "🧭 6–9"} · ⭐ ${c.stars || 0} · ${letCnt}/28</small>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px">
+          ${c.id === state.progress.activeChildId ? '<span class="cs-badge synced">Active</span>' : `<button type="button" class="ghost-btn small pm-use-btn">Use</button>`}
+          ${state.progress.children.length > 1 ? '<button type="button" class="ghost-btn small pm-del-btn" title="Remove">✕</button>' : ""}
+        </div>
+      `;
+      row.querySelector(".pm-use-btn")?.addEventListener("click", () => switchChildProfile(c.id));
+      row.querySelector(".pm-del-btn")?.addEventListener("click", () => {
+        state.progress.children = state.progress.children.filter((x) => x.id !== c.id);
+        if (state.progress.activeChildId === c.id) {
+          state.progress.activeChildId = state.progress.children[0].id;
+        }
+        applyActiveChildProfile(true);
+      });
+      pmList.appendChild(row);
+    });
+  }
+}
+
+function bindChildProfilesHandlers() {
+  $("childSwitcherBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    renderChildProfilesUI();
+    $("childSwitcherMenu")?.classList.toggle("hidden");
+  });
+  document.addEventListener("click", () => {
+    $("childSwitcherMenu")?.classList.add("hidden");
+  });
+  $("pmAddBtn")?.addEventListener("click", () => {
+    const name = ($("pmAddName")?.value || "").trim().slice(0, 24);
+    if (!name) return;
+    const avatar = $("pmAddAvatar")?.value || "👧";
+    const ageTier = $("pmAddTier")?.value || "explorer";
+    snapshotActiveChild();
+    const id = `child-${Date.now().toString(36)}`;
+    state.progress.children.push({
+      id, name, avatar, ageTier,
+      stars: 0, streak: 1, completed: [], words: [], letters: [], puzzleDone: [], lastRead: null,
+    });
+    state.progress.activeChildId = id;
+    if ($("pmAddName")) $("pmAddName").value = "";
+    applyActiveChildProfile(true);
+  });
+}
+
 function saveProgress() {
+  snapshotActiveChild();
   localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
   syncProgressToCloud(false);
   const totalWords = state.progress.words.length;
@@ -2481,8 +2664,14 @@ async function init() {
   state.stories = await loadStoriesWithFallback();
   if ($("langSelect")) $("langSelect").value = state.lang;
   bindCloudSyncHandlers();
+  bindChildProfilesHandlers();
+  ensureChildProfiles(state.progress);
+  applyActiveChildProfile(false);
   if (getAuthSession()?.idToken) {
-    pullAndMergeCloudProgress().catch(() => {});
+    pullAndMergeCloudProgress().then(() => {
+      ensureChildProfiles(state.progress);
+      applyActiveChildProfile(false);
+    }).catch(() => {});
   }
   saveProgress();
   applyLocale();

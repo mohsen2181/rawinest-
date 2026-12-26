@@ -51,7 +51,13 @@
       <!-- TOP WELCOME BAR -->
       <header class="welcome-bar">
         <div class="welcome-left">
-          <div class="avatar-circle" id="childAvatar">👧</div>
+          <div class="profile-switch-wrap">
+            <button type="button" id="childSwitcherBtn" class="avatar-switch-btn" title="Switch child profile">
+              <span class="avatar-circle" id="childAvatar">👧</span>
+              <span class="switch-caret">▾</span>
+            </button>
+            <div id="childSwitcherMenu" class="profile-menu hidden"></div>
+          </div>
           <div>
             <h2 id="welcomeHeading">Hello Explorer! ✨</h2>
             <p id="welcomeSub">Ready for a new Arabic adventure?</p>
@@ -614,6 +620,30 @@
       <button id="closeParentModal" class="modal-close" type="button">✕</button>
       <h3 id="pdTitle">📊 Parent Dashboard</h3>
       <div id="parentPanel">
+        <div class="p-section children-mgr-box">
+          <div class="p-row" style="margin-bottom:8px">
+            <strong id="pmTitle">👨‍👩‍👧‍👦 Family Profiles</strong>
+          </div>
+          <div id="pmChildrenList" class="pm-children-list"></div>
+          <div class="pm-add-row">
+            <select id="pmAddAvatar" aria-label="Child avatar">
+              <option value="👧">👧</option>
+              <option value="👦">👦</option>
+              <option value="🧒">🧒</option>
+              <option value="👶">👶</option>
+              <option value="🦁">🦁</option>
+              <option value="🌟">🌟</option>
+            </select>
+            <input id="pmAddName" type="text" placeholder="Child name" maxlength="24" />
+            <select id="pmAddTier" aria-label="Age group">
+              <option value="sprout">🌱 2–5</option>
+              <option value="explorer" selected>🧭 6–9</option>
+              <option value="navigator">🚀 10–14</option>
+            </select>
+            <button id="pmAddBtn" class="primary-btn small" type="button">➕</button>
+          </div>
+        </div>
+
         <label class="field">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span id="pdChildLabel">Child Display Name</span>
