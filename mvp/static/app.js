@@ -510,6 +510,65 @@ function initTraceCanvas() {
   });
 }
 
+function getLetterVowels(item) {
+  if (item.id === "alif") {
+    return {
+      short: [
+        { text: "أَ", tts: "أَ" },
+        { text: "أُ", tts: "أُ" },
+        { text: "إِ", tts: "إِ" },
+      ],
+      long: [
+        { text: "آ", tts: "آ" },
+        { text: "أُو", tts: "أُو" },
+        { text: "إِي", tts: "إِي" },
+      ],
+    };
+  }
+  const base = (item.ch || "").replace(/\u0640/g, "");
+  return {
+    short: [
+      { text: `${base}\u064E`, tts: `${base}\u064E` },
+      { text: `${base}\u064F`, tts: `${base}\u064F` },
+      { text: `${base}\u0650`, tts: `${base}\u0650` },
+    ],
+    long: [
+      { text: `${base}\u064Eا`, tts: `${base}\u064Eا` },
+      { text: `${base}\u064Fو`, tts: `${base}\u064Fو` },
+      { text: `${base}\u0650ي`, tts: `${base}\u0650ي` },
+    ],
+  };
+}
+
+function renderVowelPill(container, forms, accentColor) {
+  if (!container) return;
+  container.innerHTML = "";
+  forms.forEach((f) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ad-vowel-btn ar-text";
+    btn.textContent = f.text;
+    btn.title = `Listen to ${f.text}`;
+    btn.addEventListener("click", async () => {
+      document.querySelectorAll(".ad-vowel-btn.active").forEach((el) => {
+        el.classList.remove("active");
+        el.style.background = "";
+        el.style.color = "";
+      });
+      btn.classList.add("active");
+      btn.style.background = accentColor || "#14a098";
+      btn.style.color = "#fff";
+      await speakArabic(f.tts);
+      setTimeout(() => {
+        btn.classList.remove("active");
+        btn.style.background = "";
+        btn.style.color = "";
+      }, 900);
+    });
+    container.appendChild(btn);
+  });
+}
+
 function updateDiscoveryPanel(item, autoSpeak = false) {
   const learned = getLearnedLetters();
   const isLearned = learned.includes(item.ch);
@@ -518,6 +577,9 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   $("adName").textContent = `${item.name} · ${item.latin} ${item.ipa ? `(${item.ipa})` : ""}`;
   $("adStatePill").textContent = isLearned ? "✅ Mastered!" : "Letter discovery";
   if ($("adTip")) $("adTip").textContent = item.tip || "";
+  const vowels = getLetterVowels(item);
+  renderVowelPill($("adShortVowels"), vowels.short, item.color);
+  renderVowelPill($("adLongVowels"), vowels.long, item.color);
   $("adWordAr").textContent = item.word;
   $("adEmoji").textContent = item.emoji;
   $("adTranslations").innerHTML = ["en", "fr", "de", "es"]
