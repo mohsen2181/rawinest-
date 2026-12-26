@@ -577,7 +577,10 @@ const SPEAKER_EMOJI = {
   child: "🧒",
 };
 
+let karaokeRaf = null;
+
 function clearKaraokeHighlights() {
+  if (karaokeRaf) { cancelAnimationFrame(karaokeRaf); karaokeRaf = null; }
   document.querySelectorAll(".read-word.karaoke-active").forEach((el) => el.classList.remove("karaoke-active"));
 }
 
@@ -600,10 +603,13 @@ function attachKaraokeSync(audio, marks) {
       lastIdx = activeIdx;
       wordEls.forEach((el, idx) => el.classList.toggle("karaoke-active", idx === activeIdx));
     }
+    if (!audio.paused && !audio.ended) {
+      karaokeRaf = requestAnimationFrame(sync);
+    }
   };
+  audio.addEventListener("play", () => { karaokeRaf = requestAnimationFrame(sync); });
   audio.addEventListener("timeupdate", sync);
   audio.addEventListener("ended", clearKaraokeHighlights);
-  audio.addEventListener("pause", () => { if (audio.ended) clearKaraokeHighlights(); });
 }
 
 async function speakArabic(text, character = "", mode = "story") {

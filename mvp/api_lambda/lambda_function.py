@@ -596,14 +596,48 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
     s3_key = f"audio/{digest}.mp3"
     marks_key = f"audio/{digest}.marks.json"
 
+    def _generate_and_save_marks() -> list:
+        if mode_key != "story":
+            return []
+        try:
+            sm = polly.synthesize_speech(
+                Text=ssml_text,
+                TextType="ssml",
+                OutputFormat="json",
+                SpeechMarkTypes=["word"],
+                VoiceId=voice,
+                Engine=engine,
+                LanguageCode=lang_code,
+            )
+            raw_lines = sm["AudioStream"].read().decode("utf-8").splitlines()
+            out = []
+            for line in raw_lines:
+                if line.strip():
+                    item = json.loads(line)
+                    val = str(item.get("value", ""))
+                    if val and not val.strip().startswith("<"):
+                        out.append({"time": item.get("time", 0), "value": val})
+            s3.put_object(
+                Bucket=BUCKET_NAME,
+                Key=marks_key,
+                Body=json.dumps(out, ensure_ascii=False).encode("utf-8"),
+                ContentType="application/json; charset=utf-8",
+                CacheControl="public, max-age=31536000, immutable",
+            )
+            return out
+        except Exception as exc:
+            print(f"Speech marks skipped: {exc}")
+            return []
+
     def _load_marks() -> list:
         if mode_key != "story":
             return []
         try:
             obj = s3.get_object(Bucket=BUCKET_NAME, Key=marks_key)
-            return json.loads(obj["Body"].read().decode("utf-8"))
+            raw = json.loads(obj["Body"].read().decode("utf-8"))
+            return [m for m in raw if not str(m.get("value", "")).strip().startswith("<")]
         except Exception:
-            return []
+            return _generate_and_save_marks()
 
     try:
         s3.head_object(Bucket=BUCKET_NAME, Key=s3_key)
@@ -637,33 +671,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         CacheControl="public, max-age=31536000, immutable",
     )
 
-    marks = []
-    if mode_key == "story":
-        try:
-            sm = polly.synthesize_speech(
-                Text=ssml_text,
-                TextType="ssml",
-                OutputFormat="json",
-                SpeechMarkTypes=["word"],
-                VoiceId=voice,
-                Engine=engine,
-                LanguageCode=lang_code,
-            )
-            raw_lines = sm["AudioStream"].read().decode("utf-8").splitlines()
-            for line in raw_lines:
-                if line.strip():
-                    item = json.loads(line)
-                    marks.append({"time": item.get("time", 0), "value": item.get("value", "")})
-            s3.put_object(
-                Bucket=BUCKET_NAME,
-                Key=marks_key,
-                Body=json.dumps(marks, ensure_ascii=False).encode("utf-8"),
-                ContentType="application/json; charset=utf-8",
-                CacheControl="public, max-age=31536000, immutable",
-            )
-        except Exception as exc:
-            print(f"Speech marks skipped: {exc}")
-            marks = []
+    marks = _generate_and_save_marks()
 
     return {
         "audio_url": f"/{s3_key}",
