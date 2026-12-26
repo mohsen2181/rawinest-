@@ -569,6 +569,37 @@ function renderVowelPill(container, forms, accentColor) {
   });
 }
 
+const LETTER_TIPS_I18N = {
+  alif: { fr: "Un son « a » ouvert et clair, comme dans « arbre ».", de: "Ein klares, offenes „a“, wie in „Apfel“.", es: "Una «a» abierta y clara, como en «árbol»." },
+  ba: { fr: "Comme le « b » français dans « ballon ».", de: "Wie das deutsche „b“ in „Ball“.", es: "Como la «b» en «barco»." },
+  ta: { fr: "Un « t » doux avec la langue derrière les dents.", de: "Weiches „t“ mit der Zunge hinter den Zähnen.", es: "Una «t» suave con la lengua tras los dientes." },
+  tha: { fr: "Comme le « th » anglais dans « think ».", de: "Wie das englische „th“ in „think“.", es: "Como la «z» española en «zapato»." },
+  jeem: { fr: "Comme le « dj » doux dans « djembé ».", de: "Wie das „dsch“ in „Dschungel“.", es: "Como la «y» fuerte o «j» inglesa en «jam»." },
+  ha: { fr: "Un « h » soufflé et chaleureux venu du milieu de la gorge.", de: "Ein warmes, gehauchtes „h“ aus dem Hals.", es: "Una «h» aspirada suave desde la garganta." },
+  kha: { fr: "Comme la « jota » espagnole ou le « ch » allemand dans « Bach ».", de: "Wie das „ch“ in „Bach“.", es: "Como la «j» en «jardín»." },
+  dal: { fr: "Un « d » doux comme dans « domino ».", de: "Weiches „d“ wie in „Dach“.", es: "Una «d» suave como en «dado»." },
+  dhal: { fr: "Comme le « th » anglais doux dans « this ».", de: "Wie das stimmhafte englische „th“ in „this“.", es: "Como la «d» suave entre vocales en «nada»." },
+  ra: { fr: "Un « r » légèrement roulé comme en espagnol dans « pero ».", de: "Leicht gerolltes „r“ wie im spanischen „pero“.", es: "Una «r» suave como en «pero»." },
+  zay: { fr: "Un « z » vibrant comme dans « zèbre ».", de: "Summendes „s“ wie in „Sonne“ oder englisches „z“.", es: "Una «z» vibrante como en inglés «zebra»." },
+  sin: { fr: "Un « s » clair et net comme dans « soleil ».", de: "Klares „s“ wie in „Fluss“.", es: "Una «s» clara como en «sol»." },
+  shin: { fr: "Un « ch » doux comme dans « chat ».", de: "Weiches „sch“ wie in „Schule“.", es: "Como «sh» en inglés «shoe»." },
+  sad: { fr: "Un « s » profond et grave avec l'arrière de la langue levé.", de: "Tiefes, dunkles „s“.", es: "Una «s» profunda y grave." },
+  dad: { fr: "Un « d » profond et appuyé contre les molaires supérieures.", de: "Tiefes, dunkles „d“.", es: "Una «d» profunda y enfática." },
+  "ta-emph": { fr: "Un « t » profond et arrondi dans la bouche.", de: "Tiefes, dunkles „t“.", es: "Una «t» profunda y redondeada." },
+  "dha-emph": { fr: "Un « th » doux anglais mais grave et profond.", de: "Tiefes, stimmhaftes „th“.", es: "Una «d» interdental profunda y grave." },
+  ayn: { fr: "Un son de gorge doux et sonore, typique de l'arabe.", de: "Sanfter, stimmhafter Laut tief aus dem Hals.", es: "Sonido suave y sonoro desde el fondo de la garganta." },
+  ghayn: { fr: "Comme un « r » français doux dans la gorge.", de: "Wie das deutsche Zäpfchen-„r“ in „rot“.", es: "Como una «r» francesa suave en la garganta." },
+  fa: { fr: "Comme le « f » français dans « fleur ».", de: "Wie das deutsche „f“ in „Fisch“.", es: "Como la «f» en «flor»." },
+  qaf: { fr: "Un « k » profond venu du fond de la gorge (pas un « g »).", de: "Tiefes „k“ weit hinten im Hals (kein „g“).", es: "Una «k» profunda desde la garganta (no «g»)." },
+  kaf: { fr: "Comme le « k » dans « kiwi ».", de: "Wie das „k“ in „Kind“.", es: "Como la «k» en «kilo»." },
+  lam: { fr: "Un « l » clair et léger comme dans « lune ».", de: "Helles „l“ wie in „Lampe“.", es: "Una «l» clara como en «luna»." },
+  mim: { fr: "Comme le « m » dans « maison ».", de: "Wie das „m“ in „Mond“.", es: "Como la «m» en «mano»." },
+  nun: { fr: "Comme le « n » dans « nuage ».", de: "Wie das „n“ in „Nacht“.", es: "Como la «n» en «nube»." },
+  "ha-soft": { fr: "Un « h » léger et doux comme en anglais dans « hello ».", de: "Leichtes „h“ wie in „Haus“.", es: "Una «h» ligera y suave como en inglés «hello»." },
+  waw: { fr: "Comme « w » dans « kiwi » ou un long « ou ».", de: "Wie englisches „w“ oder langes „u“.", es: "Como la «w» en «water» o una «u» larga." },
+  ya: { fr: "Comme « y » dans « yaourt » ou un long « i ».", de: "Wie „j“ in „ja“ oder langes „i“.", es: "Como la «y» en «yo» o una «i» larga." },
+};
+
 function updateDiscoveryPanel(item, autoSpeak = false) {
   const learned = getLearnedLetters();
   const isLearned = learned.includes(item.ch);
@@ -576,7 +607,9 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   $("adGlyph").style.color = item.color;
   $("adName").textContent = `${item.name} · ${item.latin} ${item.ipa ? `(${item.ipa})` : ""}`;
   $("adStatePill").textContent = isLearned ? appT().adStateDone : appT().adStateNew;
-  if ($("adTip")) $("adTip").textContent = item.tip || "";
+  if ($("adTip")) {
+    $("adTip").textContent = LETTER_TIPS_I18N[item.id]?.[state.lang] || item.tip || "";
+  }
   const vowels = getLetterVowels(item);
   renderVowelPill($("adShortVowels"), vowels.short, item.color);
   renderVowelPill($("adLongVowels"), vowels.long, item.color);

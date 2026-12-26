@@ -353,7 +353,10 @@
         t3Title: "🚀 Navigator (10–14)", t3Sub: "Richer science, heritage, and mystery stories with a sleek theme and tashkeel toggle.",
         wlHeading: "Did your child enjoy Sami's story?",
         wlSub: "Unlock more adventures adapted to their age — <strong>3 months free</strong> for early families.",
-        wlBtn: "Join Waitlist", footer: "🪺 RawiNest · Safe, ad-free Arabic learning for families worldwide",
+        wlBtn: "Join Waitlist", wlEmailPh: "Parent email address",
+        wlJoining: "Joining...", wlWelcome: "🎉 Welcome to RawiNest! Opening your private library...",
+        wlErr: "Could not join right now. Please try again.", wlNetErr: "Network error. Please try again.",
+        footer: "🪺 RawiNest · Safe, ad-free Arabic learning for families worldwide",
       },
       fr: {
         navPreview: "Histoire gratuite", navApp: "S'inscrire",
@@ -377,7 +380,10 @@
         t3Title: "🚀 Navigator (10–14 ans)", t3Sub: "Histoires de science, patrimoine et mystère avec tachkil réglable.",
         wlHeading: "Votre enfant a aimé l'histoire de Sami ?",
         wlSub: "Débloquez bientôt d'autres aventures adaptées à son âge — <strong>3 mois offerts</strong> aux premiers inscrits.",
-        wlBtn: "S'inscrire", footer: "🪺 RawiNest · Un espace sûr et sans publicité pour apprendre l'arabe",
+        wlBtn: "S'inscrire", wlEmailPh: "Adresse e-mail du parent",
+        wlJoining: "Inscription...", wlWelcome: "🎉 Bienvenue sur RawiNest ! Ouverture de votre bibliothèque privée...",
+        wlErr: "Impossible de vous inscrire pour le moment. Veuillez réessayer.", wlNetErr: "Erreur réseau. Veuillez réessayer.",
+        footer: "🪺 RawiNest · Un espace sûr et sans publicité pour apprendre l'arabe",
       },
       de: {
         navPreview: "Kostenlose Vorschau", navApp: "Anmelden",
@@ -401,7 +407,10 @@
         t3Title: "🚀 Navigator (10–14)", t3Sub: "Spannende Wissenschafts-, Kultur- und Rätselgeschichten mit Taschkil-Schalter.",
         wlHeading: "Hat Ihrem Kind Samis Geschichte gefallen?",
         wlSub: "Bald mehr Abenteuer passend zum Alter — <strong>3 Monate gratis</strong> für die ersten Familien.",
-        wlBtn: "Anmelden", footer: "🪺 RawiNest · Sicher und werbefrei Arabisch lernen",
+        wlBtn: "Anmelden", wlEmailPh: "E-Mail-Adresse der Eltern",
+        wlJoining: "Anmeldung...", wlWelcome: "🎉 Willkommen bei RawiNest! Ihre private Bibliothek öffnet sich...",
+        wlErr: "Anmeldung gerade nicht möglich. Bitte erneut versuchen.", wlNetErr: "Netzwerkfehler. Bitte erneut versuchen.",
+        footer: "🪺 RawiNest · Sicher und werbefrei Arabisch lernen",
       },
       es: {
         navPreview: "Cuento gratis", navApp: "Unirme",
@@ -425,7 +434,10 @@
         t3Title: "🚀 Navigator (10–14)", t3Sub: "Historias de ciencia, herencia y misterio con tashkil ajustable.",
         wlHeading: "¿A tu hijo le gustó el cuento de Sami?",
         wlSub: "Desbloquea más aventuras adaptadas a su edad — <strong>3 meses gratis</strong> para las primeras familias.",
-        wlBtn: "Unirme", footer: "🪺 RawiNest · Aprendizaje seguro y sin anuncios para familias",
+        wlBtn: "Unirme", wlEmailPh: "Correo electrónico del padre o madre",
+        wlJoining: "Registrando...", wlWelcome: "🎉 ¡Bienvenido a RawiNest! Abriendo tu biblioteca privada...",
+        wlErr: "No se pudo completar el registro. Inténtalo de nuevo.", wlNetErr: "Error de red. Inténtalo de nuevo.",
+        footer: "🪺 RawiNest · Aprendizaje seguro y sin anuncios para familias",
       },
     };
 
@@ -479,6 +491,8 @@
       document.getElementById("wlHeading").textContent = t.wlHeading;
       document.getElementById("wlSub").innerHTML = t.wlSub;
       document.querySelector("#wlForm button[type='submit']").textContent = t.wlBtn;
+      const wlEmailEl = document.getElementById("wlEmail");
+      if (wlEmailEl && t.wlEmailPh) wlEmailEl.placeholder = t.wlEmailPh;
       document.querySelector("footer").textContent = t.footer;
       renderPreview();
       if (typeof renderMiniFlash === "function") renderMiniFlash();
@@ -544,7 +558,8 @@
     document.getElementById("wlForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("wlMsg");
-      msg.textContent = "Joining...";
+      const curT = I18N[document.getElementById("wlLang").value] || I18N.en;
+      msg.textContent = curT.wlJoining || "Joining...";
       try {
         const resp = await fetch("/api/waitlist", {
           method: "POST",
@@ -564,13 +579,13 @@
             localStorage.setItem("rawinest_parent_email", emailNorm);
             localStorage.setItem("rawinest_owner_id", `email:${emailNorm}`);
           }
-          msg.textContent = "🎉 Welcome to RawiNest! Opening your private library...";
+          msg.textContent = curT.wlWelcome || "🎉 Welcome to RawiNest! Opening your private library...";
           setTimeout(() => { window.location.href = "/app.html"; }, 900);
         } else {
-          msg.textContent = data.error || "Could not join right now. Please try again.";
+          msg.textContent = data.error || curT.wlErr || "Could not join right now. Please try again.";
         }
       } catch {
-        msg.textContent = "Network error. Please try again.";
+        msg.textContent = curT.wlNetErr || "Network error. Please try again.";
       }
     });
   </script>
