@@ -1201,6 +1201,122 @@ function openStory(story, startScene = 0) {
   renderScene();
 }
 
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function renderWordPuzzle(story) {
+  const box = $("wordPuzzleBox");
+  const arCol = $("puzzleArCol");
+  const trCol = $("puzzleTrCol");
+  const statusEl = $("puzzleStatus");
+  const shuffleBtn = $("puzzleShuffleBtn");
+  if (!box || !arCol || !trCol) return;
+
+  const seen = new Set();
+  const pool = [];
+  (story.scenes || []).forEach((sc) => {
+    (sc.glossary || []).forEach((w) => {
+      const key = stripTashkeel(w.word_ar || "").trim();
+      const tr = w.translations?.[state.lang] || w.translations?.en || "";
+      if (!key || !tr || seen.has(key)) return;
+      seen.add(key);
+      pool.push({
+        id: key,
+        ar: state.showTashkeel ? w.word_ar : stripTashkeel(w.word_ar),
+        arSpeak: w.word_ar,
+        tr,
+      });
+    });
+  });
+
+  if (pool.length < 2) {
+    box.classList.add("hidden");
+    return;
+  }
+
+  const pairs = shuffleArray(pool).slice(0, 4);
+  const trItems = shuffleArray(pairs);
+  let selectedAr = null;
+  const matched = new Set();
+
+  arCol.innerHTML = "";
+  trCol.innerHTML = "";
+  if (statusEl) statusEl.textContent = `0 / ${pairs.length} matched`;
+  box.classList.remove("hidden");
+
+  pairs.forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "puzzle-tile ar-text";
+    btn.dataset.id = item.id;
+    btn.textContent = item.ar;
+    btn.addEventListener("click", () => {
+      if (matched.has(item.id)) return;
+      arCol.querySelectorAll(".puzzle-tile").forEach((b) => b.classList.remove("selected", "wrong"));
+      btn.classList.add("selected");
+      selectedAr = item;
+      speakArabic(item.arSpeak, "", "word");
+    });
+    arCol.appendChild(btn);
+  });
+
+  trItems.forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "puzzle-tile";
+    btn.dataset.id = item.id;
+    btn.textContent = item.tr;
+    btn.addEventListener("click", () => {
+      if (matched.has(item.id) || !selectedAr) {
+        if (!selectedAr && statusEl) statusEl.textContent = "Tap an Arabic word first! 👉";
+        return;
+      }
+      if (item.id === selectedAr.id) {
+        matched.add(item.id);
+        const arBtn = arCol.querySelector(`.puzzle-tile[data-id="${CSS.escape(item.id)}"]`);
+        if (arBtn) {
+          arBtn.classList.remove("selected");
+          arBtn.classList.add("matched");
+          arBtn.disabled = true;
+        }
+        btn.classList.add("matched");
+        btn.disabled = true;
+        selectedAr = null;
+
+        if (matched.size === pairs.length) {
+          const rewardKey = `puzzle_${story.story_id}`;
+          state.progress.puzzleDone = Array.isArray(state.progress.puzzleDone) ? state.progress.puzzleDone : [];
+          if (!state.progress.puzzleDone.includes(rewardKey)) {
+            state.progress.puzzleDone.push(rewardKey);
+            state.progress.stars += 1;
+            saveProgress();
+            if (statusEl) statusEl.textContent = "🎉 Puzzle complete! +1 Star earned!";
+          } else {
+            if (statusEl) statusEl.textContent = "🎉 Awesome job! You matched every word!";
+          }
+        } else if (statusEl) {
+          statusEl.textContent = `✅ Great match! ${matched.size} / ${pairs.length} matched`;
+        }
+      } else {
+        btn.classList.add("wrong");
+        if (statusEl) statusEl.textContent = "Almost! Try another match.";
+        setTimeout(() => btn.classList.remove("wrong"), 500);
+      }
+    });
+    trCol.appendChild(btn);
+  });
+
+  if (shuffleBtn) {
+    shuffleBtn.onclick = () => renderWordPuzzle(story);
+  }
+}
+
 function renderScene() {
   const story = state.activeStory;
   const scene = story.scenes[state.sceneIndex];
@@ -1378,6 +1494,12 @@ function renderScene() {
     });
   } else {
     quizBox.classList.add("hidden");
+  }
+
+  if (isLast) {
+    renderWordPuzzle(story);
+  } else if ($("wordPuzzleBox")) {
+    $("wordPuzzleBox").classList.add("hidden");
   }
 }
 

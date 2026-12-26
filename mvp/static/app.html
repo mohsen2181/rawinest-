@@ -375,6 +375,22 @@
           <div id="storySummary" class="story-summary hidden"></div>
         </div>
 
+        <!-- END-OF-STORY WORD-MATCH PUZZLE -->
+        <div id="wordPuzzleBox" class="puzzle-box hidden">
+          <div class="puzzle-head">
+            <div>
+              <h3>🧩 Word-Match Puzzle</h3>
+              <p class="hint" style="margin:2px 0 0">Tap an Arabic word, hear it, then tap its matching meaning!</p>
+            </div>
+            <button id="puzzleShuffleBtn" class="ghost-btn small" type="button">🔄 Play Again</button>
+          </div>
+          <div class="puzzle-cols">
+            <div id="puzzleArCol" class="puzzle-col" dir="rtl"></div>
+            <div id="puzzleTrCol" class="puzzle-col" dir="ltr"></div>
+          </div>
+          <p id="puzzleStatus" class="puzzle-status"></p>
+        </div>
+
         <div class="reader-nav">
           <button id="prevSceneBtn" class="ghost-btn" type="button">Back</button>
           <span id="sceneCounter">1 / 3</span>
