@@ -1006,6 +1006,7 @@ function renderAlphabet() {
   }
 
   grid.innerHTML = "";
+  grid.classList.toggle("unit-focus", selectedAlphaUnit >= 0);
   ARABIC_ALPHABET.forEach((item, idx) => {
     if (selectedAlphaUnit >= 0 && Math.floor(idx / 4) !== selectedAlphaUnit) return;
     const isLearned = learned.includes(item.ch);
@@ -1026,6 +1027,32 @@ function renderAlphabet() {
     });
     grid.appendChild(btn);
   });
+
+  // Render Prev / Next Unit navigation bar below the 2x2 unit tiles
+  let navBar = $("alphaUnitNav");
+  if (selectedAlphaUnit >= 0) {
+    if (!navBar) {
+      navBar = document.createElement("div");
+      navBar.id = "alphaUnitNav";
+      navBar.className = "alpha-unit-nav";
+      grid.parentNode.appendChild(navBar);
+    }
+    const lang = state.lang || "en";
+    const prevLbl = { en: "← Previous Unit", fr: "← Étape préc.", de: "← Vorherige", es: "← Anterior" }[lang] || "← Previous Unit";
+    const nextLbl = { en: "Next Unit →", fr: "Étape suiv. →", de: "Nächste →", es: "Siguiente →" }[lang] || "Next Unit →";
+    navBar.innerHTML = `
+      <button type="button" class="ghost-btn" id="unitPrevBtn" ${selectedAlphaUnit === 0 ? "disabled" : ""}>${prevLbl}</button>
+      <button type="button" class="primary-btn" id="unitNextBtn" ${selectedAlphaUnit === 6 ? "disabled" : ""}>${nextLbl}</button>
+    `;
+    $("unitPrevBtn")?.addEventListener("click", () => {
+      if (selectedAlphaUnit > 0) { selectedAlphaUnit -= 1; selectedLetterIdx = selectedAlphaUnit * 4; renderAlphabet(); }
+    });
+    $("unitNextBtn")?.addEventListener("click", () => {
+      if (selectedAlphaUnit < 6) { selectedAlphaUnit += 1; selectedLetterIdx = selectedAlphaUnit * 4; renderAlphabet(); }
+    });
+  } else if (navBar) {
+    navBar.remove();
+  }
 
   updateDiscoveryPanel(ARABIC_ALPHABET[selectedLetterIdx] || ARABIC_ALPHABET[0], false);
 }

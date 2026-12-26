@@ -1085,6 +1085,24 @@ select, input[type="text"], input[type="password"] {
   font-weight: 700;
   color: var(--muted);
 }
+.alphabet-grid.unit-focus {
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 16px;
+}
+.alphabet-grid.unit-focus .alpha-tile {
+  min-height: 150px;
+  border-radius: 26px;
+  padding: 18px 12px;
+}
+.alphabet-grid.unit-focus .alpha-tile .at-char { font-size: 3.6rem; }
+.alphabet-grid.unit-focus .alpha-tile .at-sub { font-size: 0.92rem; }
+.alpha-unit-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
 .ad-vowel-pill {
   background: #fefcf3;
   border: 1.5px solid #ebe3cc;
@@ -1094,7 +1112,7 @@ select, input[type="text"], input[type="password"] {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  min-width: 78px;
+  min-width: 84px;
   box-shadow: 0 6px 16px rgba(15, 76, 76, 0.08);
 }
 .ad-vowel-btn {
@@ -1134,6 +1152,7 @@ select, input[type="text"], input[type="password"] {
 .ad-emoji { font-size: 3.1rem; line-height: 1.1; margin: 4px 0 8px; }
 .ad-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ad-btn { padding: 9px 10px; border-radius: 12px; font-size: 0.88rem; }
+#adTraceToggleBtn { grid-column: 1 / -1; }
 .ad-mark { grid-column: 1 / -1; background: #16a34a; }
 .ad-mark:hover { background: #15803d; }
 
