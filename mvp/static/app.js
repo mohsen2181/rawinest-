@@ -101,6 +101,7 @@ const state = {
   createTopic: "space",
   createSubtopic: "",
   createLangMode: "ar",
+  createCompanionLang: "en",
   createLength: "short",
   createMultiChar: true,
   createCharacters: ["grandpa", "grandma", "dad", "mom", "child"],
@@ -1039,8 +1040,8 @@ const APP_I18N = {
     pdfVocabTitle: "📚 My New Arabic Words",
     pdfVocabSub: "Review these words together after reading your story!",
     createStep3: "3. Story language", createStep4: "4. Story length", createStep5: "5. Storytelling cast",
-    langAr: "🇸🇦 Arabic", langEn: "🇬🇧 English", langBi: "🌍 Bilingual",
-    lenS: "Short · 5m", lenM: "Medium · 10m", lenL: "Long · 15m",
+    langAr: "📖 Arabic", langEn: "🇬🇧 English", langBi: "🌍 Bilingual",
+    lenS: "⚡ Short · 5m", lenM: "📖 Medium · 10m", lenL: "🌟 Long · 15m",
     castSingle: "🎙️ Single Narrator", castFamily: "👨‍👩‍👧‍👦 Family Cast",
     castHelper: "Single Narrator: one voice tells the story · Family Cast: each selected character speaks with their own voice.",
     cancel: "Cancel", generateCta: "✨ Generate My Story",
@@ -1095,8 +1096,8 @@ const APP_I18N = {
     pdfVocabTitle: "📚 Mes nouveaux mots arabes",
     pdfVocabSub: "Révisez ces mots ensemble après la lecture !",
     createStep3: "3. Langue de l'histoire", createStep4: "4. Longueur", createStep5: "5. Voix des personnages",
-    langAr: "🇸🇦 Arabe", langEn: "🇬🇧 Anglais", langBi: "🌍 Bilingue",
-    lenS: "Courte · 5m", lenM: "Moyenne · 10m", lenL: "Longue · 15m",
+    langAr: "📖 Arabe", langEn: "🇬🇧 Anglais", langBi: "🌍 Bilingue",
+    lenS: "⚡ Courte · 5m", lenM: "📖 Moyenne · 10m", lenL: "🌟 Longue · 15m",
     castSingle: "🎙️ Narrateur unique", castFamily: "👨‍👩‍👧‍👦 Voix familiales",
     castHelper: "Narrateur unique : une seule voix · Voix familiales : chaque personnage parle avec sa propre voix.",
     cancel: "Annuler", generateCta: "✨ Générer mon histoire",
@@ -1151,8 +1152,8 @@ const APP_I18N = {
     pdfVocabTitle: "📚 Meine neuen arabischen Wörter",
     pdfVocabSub: "Wiederholt diese Wörter gemeinsam nach dem Lesen!",
     createStep3: "3. Sprache", createStep4: "4. Länge", createStep5: "5. Stimmen",
-    langAr: "🇸🇦 Arabisch", langEn: "🇬🇧 Englisch", langBi: "🌍 Zweisprachig",
-    lenS: "Kurz · 5m", lenM: "Mittel · 10m", lenL: "Lang · 15m",
+    langAr: "📖 Arabisch", langEn: "🇬🇧 Englisch", langBi: "🌍 Zweisprachig",
+    lenS: "⚡ Kurz · 5m", lenM: "📖 Mittel · 10m", lenL: "🌟 Lang · 15m",
     castSingle: "🎙️ Ein Erzähler", castFamily: "👨‍👩‍👧‍👦 Familien-Stimmen",
     castHelper: "Ein Erzähler: eine Stimme · Familien-Stimmen: jede Figur spricht mit eigener Stimme.",
     cancel: "Abbrechen", generateCta: "✨ Geschichte erstellen",
@@ -1207,8 +1208,8 @@ const APP_I18N = {
     pdfVocabTitle: "📚 Mis nuevas palabras árabes",
     pdfVocabSub: "¡Repasen estas palabras juntos después de leer!",
     createStep3: "3. Idioma del cuento", createStep4: "4. Duración", createStep5: "5. Voces",
-    langAr: "🇸🇦 Árabe", langEn: "🇬🇧 Inglés", langBi: "🌍 Bilingüe",
-    lenS: "Corto · 5m", lenM: "Medio · 10m", lenL: "Largo · 15m",
+    langAr: "📖 Árabe", langEn: "🇬🇧 Inglés", langBi: "🌍 Bilingüe",
+    lenS: "⚡ Corto · 5m", lenM: "📖 Medio · 10m", lenL: "🌟 Largo · 15m",
     castSingle: "🎙️ Un narrador", castFamily: "👨‍👩‍👧‍👦 Voces familiares",
     castHelper: "Un narrador: una sola voz · Voces familiares: cada personaje habla con su propia voz.",
     cancel: "Cancelar", generateCta: "✨ Crear mi cuento",
@@ -2531,6 +2532,21 @@ function renderSubtopics() {
       document.querySelectorAll("#createLangPills .seg-pill").forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
       state.createLangMode = pill.dataset.langMode;
+      const compWrap = $("createCompanionWrap");
+      if (compWrap) compWrap.classList.toggle("hidden", state.createLangMode !== "bilingual");
+      if (state.createLangMode === "bilingual") {
+        state.createCompanionLang = state.lang || "en";
+        document.querySelectorAll("#createCompanionPills .comp-pill").forEach((cp) => {
+          cp.classList.toggle("active", cp.dataset.comp === state.createCompanionLang);
+        });
+      }
+    });
+  });
+  document.querySelectorAll("#createCompanionPills .comp-pill").forEach((cp) => {
+    cp.addEventListener("click", () => {
+      document.querySelectorAll("#createCompanionPills .comp-pill").forEach((x) => x.classList.remove("active"));
+      cp.classList.add("active");
+      state.createCompanionLang = cp.dataset.comp;
     });
   });
   document.querySelectorAll("#createLenPills .seg-pill").forEach((pill) => {

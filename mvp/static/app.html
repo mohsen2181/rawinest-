@@ -501,27 +501,35 @@
           </div>
         </div>
 
-        <div class="create-row-2">
-          <div class="create-step">
+        <div class="create-row-2 create-cards-row">
+          <div class="create-step create-mini-card">
             <div class="step-label">3. Story language</div>
             <div class="seg-pills" id="createLangPills">
-              <button type="button" class="seg-pill active" data-lang-mode="ar">🇸🇦 Arabic</button>
-              <button type="button" class="seg-pill" data-lang-mode="en">🇬🇧 English</button>
+              <button type="button" class="seg-pill active" data-lang-mode="ar">📖 Arabic</button>
               <button type="button" class="seg-pill" data-lang-mode="bilingual">🌍 Bilingual</button>
+            </div>
+            <div id="createCompanionWrap" class="companion-lang-row hidden">
+              <span class="companion-lbl" id="createCompanionLabel">With:</span>
+              <div class="companion-pills" id="createCompanionPills">
+                <button type="button" class="comp-pill" data-comp="en">EN</button>
+                <button type="button" class="comp-pill" data-comp="fr">FR</button>
+                <button type="button" class="comp-pill" data-comp="de">DE</button>
+                <button type="button" class="comp-pill" data-comp="es">ES</button>
+              </div>
             </div>
           </div>
 
-          <div class="create-step">
+          <div class="create-step create-mini-card">
             <div class="step-label">4. Story length</div>
             <div class="seg-pills" id="createLenPills">
-              <button type="button" class="seg-pill active" data-length="short">Short · 5m</button>
-              <button type="button" class="seg-pill" data-length="medium">Medium · 10m</button>
-              <button type="button" class="seg-pill" data-length="long">Long · 15m</button>
+              <button type="button" class="seg-pill active" data-length="short">⚡ Short · 5m</button>
+              <button type="button" class="seg-pill" data-length="medium">📖 Medium · 10m</button>
+              <button type="button" class="seg-pill" data-length="long">🌟 Long · 15m</button>
             </div>
           </div>
         </div>
 
-        <div class="create-step">
+        <div class="create-step create-mini-card">
           <div class="step-label">5. Storytelling cast</div>
           <div class="seg-pills" id="createCastPills">
             <button type="button" class="seg-pill" data-cast="single">🎙️ Single Narrator</button>
@@ -539,7 +547,12 @@
 
         <div class="create-summary-box">
           <strong>✨ Your story will include</strong>
-          <p>Age-appropriate Arabic storytelling, matching illustrations, interactive choices, neural audio narration, and new vocabulary saved to My Words.</p>
+          <div class="summary-badges">
+            <span>📖 Age-adapted Arabic</span>
+            <span>🎨 Matching art</span>
+            <span>🎙️ Neural voices</span>
+            <span>📘 Saved vocabulary</span>
+          </div>
         </div>
       </div>
 
