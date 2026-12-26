@@ -145,6 +145,7 @@ resource "aws_lambda_function" "api" {
     variables = {
       TABLE_NAME          = aws_dynamodb_table.stories.name
       WAITLIST_TABLE_NAME = aws_dynamodb_table.waitlist.name
+      PROGRESS_TABLE_NAME = aws_dynamodb_table.progress.name
       BUCKET_NAME         = aws_s3_bucket.site.bucket
       BEDROCK_MODEL_ID    = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
       GUARDRAIL_ID        = aws_bedrock_guardrail.child_safe.guardrail_id

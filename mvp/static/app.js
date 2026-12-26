@@ -314,8 +314,241 @@ function updateParentDashboard() {
   }
 }
 
+const COGNITO_REGION = "us-east-1";
+const COGNITO_CLIENT_ID = "1nhhavkihvna0mb0me0ikfs60q";
+const COGNITO_ENDPOINT = `https://cognito-idp.${COGNITO_REGION}.amazonaws.com/`;
+
+async function cognitoCall(target, payload) {
+  const resp = await fetch(COGNITO_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-amz-json-1.1",
+      "X-Amz-Target": `AWSCognitoIdentityProviderService.${target}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(data.message || data.__type || "Auth request failed");
+  }
+  return data;
+}
+
+function getAuthSession() {
+  try { return JSON.parse(localStorage.getItem("rawinest_cognito") || "null"); } catch { return null; }
+}
+
+function setAuthSession(session) {
+  if (!session) {
+    localStorage.removeItem("rawinest_cognito");
+    return;
+  }
+  localStorage.setItem("rawinest_cognito", JSON.stringify(session));
+  if (session.sub) {
+    localStorage.setItem("rawinest_owner_id", `cognito:${session.sub}`);
+  }
+}
+
+function decodeJwtPayload(token) {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(part));
+  } catch {
+    return {};
+  }
+}
+
+function mergeProgressLocalAndCloud(localP, cloudP) {
+  if (!cloudP || typeof cloudP !== "object") return localP;
+  const wordMap = new Map();
+  [...(cloudP.words || []), ...(localP.words || [])].forEach((w) => {
+    const k = stripTashkeel(w.word_ar || "").trim();
+    if (!k) return;
+    const prev = wordMap.get(k);
+    wordMap.set(k, prev ? { ...prev, ...w, mastered: Boolean(prev.mastered || w.mastered) } : w);
+  });
+  const completed = Array.from(new Set([...(cloudP.completed || []), ...(localP.completed || [])]));
+  const puzzleDone = Array.from(new Set([...(cloudP.puzzleDone || []), ...(localP.puzzleDone || [])]));
+  const letters = Array.from(new Set([...(cloudP.letters || []), ...getLearnedLetters()]));
+  localStorage.setItem("rawinest_letters", JSON.stringify(letters));
+  return {
+    childName: localP.childName || cloudP.childName || "",
+    stars: Math.max(Number(localP.stars || 0), Number(cloudP.stars || 0)),
+    streak: Math.max(Number(localP.streak || 1), Number(cloudP.streak || 1)),
+    completed,
+    words: Array.from(wordMap.values()),
+    puzzleDone,
+    lastRead: localP.lastRead || cloudP.lastRead || null,
+  };
+}
+
+let cloudSyncTimer = null;
+
+async function syncProgressToCloud(immediate = false) {
+  const sess = getAuthSession();
+  if (!sess?.idToken) return;
+  const doPut = async () => {
+    try {
+      const payload = { ...state.progress, letters: getLearnedLetters() };
+      const resp = await fetch("/api/progress", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sess.idToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (resp.status === 401 && sess.refreshToken) {
+        const refreshed = await cognitoCall("InitiateAuth", {
+          AuthFlow: "REFRESH_TOKEN_AUTH",
+          ClientId: COGNITO_CLIENT_ID,
+          AuthParameters: { REFRESH_TOKEN: sess.refreshToken },
+        });
+        const nextTok = refreshed.AuthenticationResult?.IdToken;
+        if (nextTok) {
+          setAuthSession({ ...sess, idToken: nextTok });
+          await fetch("/api/progress", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${nextTok}` },
+            body: JSON.stringify(payload),
+          });
+        }
+      }
+    } catch {
+      // Fail softly; local progress remains saved
+    }
+  };
+  if (immediate) {
+    await doPut();
+    return;
+  }
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(doPut, 1200);
+}
+
+async function pullAndMergeCloudProgress() {
+  const sess = getAuthSession();
+  if (!sess?.idToken) return;
+  const resp = await fetch("/api/progress", {
+    headers: { Authorization: `Bearer ${sess.idToken}` },
+  });
+  if (!resp.ok) return;
+  const cloud = await resp.json();
+  state.progress = mergeProgressLocalAndCloud(state.progress, cloud);
+  localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
+  saveProgress();
+  await syncProgressToCloud(true);
+}
+
+function renderCloudSyncUI() {
+  const sess = getAuthSession();
+  const loggedOut = $("csLoggedOut");
+  const loggedIn = $("csLoggedIn");
+  const badge = $("csStatusBadge");
+  if (!loggedOut || !loggedIn || !badge) return;
+  if (sess?.idToken) {
+    loggedOut.classList.add("hidden");
+    loggedIn.classList.remove("hidden");
+    if ($("csUserEmail")) $("csUserEmail").textContent = sess.email || "Parent account";
+    badge.textContent = "☁️ Synced";
+    badge.classList.add("synced");
+  } else {
+    loggedOut.classList.remove("hidden");
+    loggedIn.classList.add("hidden");
+    badge.textContent = "Local only";
+    badge.classList.remove("synced");
+  }
+}
+
+function bindCloudSyncHandlers() {
+  renderCloudSyncUI();
+  const msgEl = $("csMsg");
+  const setMsg = (m) => { if (msgEl) msgEl.textContent = m; };
+
+  $("csSignUpBtn")?.addEventListener("click", async () => {
+    const email = ($("csEmail")?.value || "").trim().toLowerCase();
+    const password = $("csPass")?.value || "";
+    if (!email || password.length < 8) { setMsg("Enter email & 8+ char password (with a number)."); return; }
+    try {
+      setMsg("Creating account...");
+      await cognitoCall("SignUp", {
+        ClientId: COGNITO_CLIENT_ID,
+        Username: email,
+        Password: password,
+        UserAttributes: [{ Name: "email", Value: email }],
+      });
+      $("csCodeRow")?.classList.remove("hidden");
+      setMsg("📩 Check your email for the 6-digit verification code.");
+    } catch (err) {
+      setMsg(err.message);
+    }
+  });
+
+  $("csConfirmBtn")?.addEventListener("click", async () => {
+    const email = ($("csEmail")?.value || "").trim().toLowerCase();
+    const code = ($("csCode")?.value || "").trim();
+    if (!email || !code) { setMsg("Enter the 6-digit code from your email."); return; }
+    try {
+      setMsg("Verifying...");
+      await cognitoCall("ConfirmSignUp", {
+        ClientId: COGNITO_CLIENT_ID,
+        Username: email,
+        ConfirmationCode: code,
+      });
+      $("csCodeRow")?.classList.add("hidden");
+      setMsg("✅ Verified! Now click Sign In.");
+    } catch (err) {
+      setMsg(err.message);
+    }
+  });
+
+  $("csSignInBtn")?.addEventListener("click", async () => {
+    const email = ($("csEmail")?.value || "").trim().toLowerCase();
+    const password = $("csPass")?.value || "";
+    if (!email || !password) { setMsg("Enter your email and password."); return; }
+    try {
+      setMsg("Signing in...");
+      const res = await cognitoCall("InitiateAuth", {
+        AuthFlow: "USER_PASSWORD_AUTH",
+        ClientId: COGNITO_CLIENT_ID,
+        AuthParameters: { USERNAME: email, PASSWORD: password },
+      });
+      const auth = res.AuthenticationResult || {};
+      const claims = decodeJwtPayload(auth.IdToken || "");
+      setAuthSession({
+        email: claims.email || email,
+        sub: claims.sub || "",
+        idToken: auth.IdToken,
+        refreshToken: auth.RefreshToken,
+      });
+      renderCloudSyncUI();
+      setMsg("☁️ Syncing your family library...");
+      await pullAndMergeCloudProgress();
+      state.stories = await loadStoriesWithFallback();
+      renderLibrary();
+      updateContinueCard();
+      setMsg("✅ Signed in & synced across devices!");
+    } catch (err) {
+      setMsg(err.message);
+    }
+  });
+
+  $("csSyncNowBtn")?.addEventListener("click", async () => {
+    setMsg("Syncing...");
+    await pullAndMergeCloudProgress();
+    setMsg("✅ Synced!");
+  });
+
+  $("csSignOutBtn")?.addEventListener("click", () => {
+    setAuthSession(null);
+    renderCloudSyncUI();
+    setMsg("Signed out (local progress kept on this device).");
+  });
+}
+
 function saveProgress() {
   localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
+  syncProgressToCloud(false);
   const totalWords = state.progress.words.length;
   const mastered = state.progress.words.filter((w) => w.mastered).length;
   $("starsCount").textContent = state.progress.stars;
@@ -1955,6 +2188,10 @@ function openParentModal() {
 async function init() {
   state.stories = await loadStoriesWithFallback();
   if ($("langSelect")) $("langSelect").value = state.lang;
+  bindCloudSyncHandlers();
+  if (getAuthSession()?.idToken) {
+    pullAndMergeCloudProgress().catch(() => {});
+  }
   saveProgress();
   applyLocale();
 

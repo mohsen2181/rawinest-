@@ -616,6 +616,40 @@
           <div id="pRecommend" class="p-recommend">—</div>
         </div>
 
+        <div class="p-section cloud-sync-box" id="cloudSyncBox">
+          <div class="p-row" style="margin-bottom:6px">
+            <strong id="csTitle">☁️ Cloud Sync (Optional)</strong>
+            <span id="csStatusBadge" class="cs-badge">Local only</span>
+          </div>
+          <p id="csHint" class="hint" style="margin:0 0 8px;font-size:0.8rem">Sign in to keep stories, stars &amp; letters synced across all your devices.</p>
+
+          <div id="csLoggedOut">
+            <div class="cs-fields">
+              <input id="csEmail" type="email" placeholder="parent@email.com" autocomplete="email" />
+              <input id="csPass" type="password" placeholder="Password (min 8 chars + number)" autocomplete="current-password" />
+            </div>
+            <div id="csCodeRow" class="cs-code-row hidden">
+              <input id="csCode" type="text" placeholder="6-digit email code" inputmode="numeric" />
+              <button id="csConfirmBtn" class="primary-btn small" type="button">Verify</button>
+            </div>
+            <div class="cs-actions">
+              <button id="csSignInBtn" class="primary-btn small" type="button">Sign In</button>
+              <button id="csSignUpBtn" class="ghost-btn small" type="button">Create Account</button>
+            </div>
+          </div>
+
+          <div id="csLoggedIn" class="hidden">
+            <div class="cs-signed-row">
+              <span id="csUserEmail" class="cs-user-email"></span>
+              <div style="display:flex;gap:6px">
+                <button id="csSyncNowBtn" class="ghost-btn small" type="button">🔄 Sync Now</button>
+                <button id="csSignOutBtn" class="ghost-btn small" type="button">Sign Out</button>
+              </div>
+            </div>
+          </div>
+          <div id="csMsg" class="cs-msg"></div>
+        </div>
+
         <button id="resetProgressBtn" class="ghost-btn full" type="button">Reset Local Progress</button>
       </div>
     </div>

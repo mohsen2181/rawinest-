@@ -21,6 +21,7 @@ from botocore.exceptions import ClientError
 
 TABLE_NAME = os.environ["TABLE_NAME"]
 WAITLIST_TABLE_NAME = os.environ.get("WAITLIST_TABLE_NAME", "")
+PROGRESS_TABLE_NAME = os.environ.get("PROGRESS_TABLE_NAME", "")
 BUCKET_NAME = os.environ["BUCKET_NAME"]
 BEDROCK_MODEL_ID = os.environ.get(
     "BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
@@ -63,6 +64,56 @@ def _load_seed_stories() -> list:
     if seed_path.exists():
         return json.loads(seed_path.read_text(encoding="utf-8"))
     return []
+
+
+def _get_jwt_user_id(event) -> str:
+    claims = (
+        event.get("requestContext", {})
+        .get("authorizer", {})
+        .get("jwt", {})
+        .get("claims", {})
+    )
+    return (claims.get("sub") or "").strip()[:80]
+
+
+def _get_progress(user_id: str) -> dict:
+    if not PROGRESS_TABLE_NAME or not user_id:
+        return {}
+    tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+    resp = tbl.get_item(Key={"user_id": user_id})
+    item = resp.get("Item") or {}
+    raw = item.get("payload")
+    if not raw:
+        return {}
+    try:
+        return json.loads(raw)
+    except Exception:
+        return {}
+
+
+def _put_progress(user_id: str, data: dict) -> dict:
+    if not PROGRESS_TABLE_NAME or not user_id:
+        return {"error": "Progress table not configured"}
+    safe = {
+        "childName": str(data.get("childName") or "")[:40],
+        "stars": int(data.get("stars") or 0),
+        "streak": max(1, int(data.get("streak") or 1)),
+        "completed": list(data.get("completed") or [])[:200],
+        "words": list(data.get("words") or [])[:500],
+        "letters": list(data.get("letters") or [])[:28],
+        "puzzleDone": list(data.get("puzzleDone") or [])[:200],
+        "lastRead": data.get("lastRead") if isinstance(data.get("lastRead"), dict) else None,
+        "updated_at": int(time.time()),
+    }
+    tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+    tbl.put_item(
+        Item={
+            "user_id": user_id,
+            "updated_at": safe["updated_at"],
+            "payload": json.dumps(safe, ensure_ascii=False),
+        }
+    )
+    return safe
 
 
 def _get_story_by_id(story_id: str) -> dict | None:
@@ -627,6 +678,22 @@ def lambda_handler(event, _context):
             return _response(200, result)
         except Exception as exc:
             return _response(500, {"error": str(exc)})
+
+    if method == "GET" and path.endswith("/api/progress"):
+        user_id = _get_jwt_user_id(event)
+        if not user_id:
+            return _response(401, {"error": "Unauthorized"})
+        return _response(200, _get_progress(user_id))
+
+    if method == "PUT" and path.endswith("/api/progress"):
+        user_id = _get_jwt_user_id(event)
+        if not user_id:
+            return _response(401, {"error": "Unauthorized"})
+        try:
+            body = json.loads(event.get("body") or "{}")
+            return _response(200, _put_progress(user_id, body))
+        except Exception as exc:
+            return _response(400, {"error": str(exc)})
 
     if method == "GET" and path.endswith("/api/kb"):
         return _response(
