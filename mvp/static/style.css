@@ -569,23 +569,83 @@ select, input[type="text"], input[type="password"] {
   cursor: pointer;
   font-size: 0.95rem;
 }
-.cast-btn { background: #6d28d9; }
-.cast-btn:hover { background: #5b21b6; }
-
-.audio-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-.hint { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
-.glossary-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.word-chip {
-  background: #eef7f6;
-  color: var(--accent-dark);
-  border: 1px solid #c6e4e1;
+.audio-row {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 18px;
+  padding: 8px 10px;
+  background: #f3faf9;
+  border: 1.5px solid #d5ece9;
   border-radius: 999px;
-  padding: 6px 14px;
-  font-family: "Cairo", sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
-  cursor: pointer;
+  flex-wrap: wrap;
+  box-shadow: 0 4px 14px rgba(15, 76, 76, 0.06);
 }
+.audio-row .primary-btn,
+.audio-row .ghost-btn,
+.audio-row select {
+  height: 42px;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.audio-row select,
+.audio-row .ghost-btn {
+  background: #fff;
+  border: 1.5px solid #cce7e4;
+  color: #163033;
+}
+.audio-row select:hover,
+.audio-row .ghost-btn:hover { border-color: var(--accent); }
+.cast-btn {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+}
+.cast-btn:hover { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); }
+
+.hint { font-size: 0.84rem; color: var(--muted); margin: 2px 0 12px; font-weight: 600; }
+.glossary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.word-chip {
+  background: #ffffff;
+  color: #0f4c4c;
+  border: 2px solid #cbe9e5;
+  border-radius: 18px;
+  padding: 8px 20px;
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.45;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 10px rgba(15, 76, 76, 0.06);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.word-chip::after {
+  content: "🔊";
+  font-size: 0.88rem;
+  opacity: 0.55;
+  font-family: system-ui, sans-serif;
+}
+.word-chip:hover {
+  background: #eefaf8;
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(20, 160, 152, 0.16);
+}
+.word-chip:hover::after { opacity: 1; }
 
 .choice-box, .quiz-box {
   background: var(--card);
