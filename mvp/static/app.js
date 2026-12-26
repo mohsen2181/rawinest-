@@ -575,7 +575,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   $("adGlyph").textContent = item.ch;
   $("adGlyph").style.color = item.color;
   $("adName").textContent = `${item.name} · ${item.latin} ${item.ipa ? `(${item.ipa})` : ""}`;
-  $("adStatePill").textContent = isLearned ? "✅ Mastered!" : "Letter discovery";
+  $("adStatePill").textContent = isLearned ? appT().adStateDone : appT().adStateNew;
   if ($("adTip")) $("adTip").textContent = item.tip || "";
   const vowels = getLetterVowels(item);
   renderVowelPill($("adShortVowels"), vowels.short, item.color);
@@ -585,7 +585,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   $("adTranslations").innerHTML = ["en", "fr", "de", "es"]
     .map((c) => `<div class="tr-pill"><strong>${c.toUpperCase()}</strong>: ${item.tr[c]}</div>`)
     .join("");
-  $("adMarkBtn").textContent = isLearned ? "✅ Learned!" : "✅ Mark as Learned";
+  $("adMarkBtn").textContent = isLearned ? appT().adMarked : appT().adMark;
 
   $("adListenBtn").onclick = () => playLetterAudio(item);
   $("adListenWordBtn").onclick = () => speakArabic(item.wordTts || item.word, "", "word");
@@ -624,18 +624,19 @@ function renderAlphabet() {
   const achievePill = $("alphaAchievePill");
   const achieveHint = $("alphaAchieveHint");
   if (achievePill && achieveHint) {
+    const d = appT();
     if (learned.length >= 28) {
-      achievePill.textContent = "🏆 Alphabet Master!";
-      achieveHint.textContent = "Amazing! You learned all 28 Arabic letters!";
+      achievePill.textContent = `🏆 ${d.achMaster}`;
+      achieveHint.textContent = d.achMasterHint;
     } else if (learned.length >= 14) {
-      achievePill.textContent = "🌟 Halfway Hero";
-      achieveHint.textContent = "Halfway there! Keep going!";
+      achievePill.textContent = `🌟 ${d.achHalf}`;
+      achieveHint.textContent = d.achHalfHint;
     } else if (learned.length >= 7) {
-      achievePill.textContent = "🚀 Rising Reader";
-      achieveHint.textContent = "7+ letters learned — wonderful progress!";
+      achievePill.textContent = `🚀 ${d.achRising}`;
+      achieveHint.textContent = d.achRisingHint;
     } else {
-      achievePill.textContent = "First steps";
-      achieveHint.textContent = "Keep discovering new letters!";
+      achievePill.textContent = d.achFirst;
+      achieveHint.textContent = d.achFirstHint;
     }
   }
 
@@ -726,6 +727,335 @@ function renderKbFaq() {
     : `<div class="empty-state"><p>No matching guides found. Try asking RawiNest above!</p></div>`;
 }
 
+const APP_I18N = {
+  en: {
+    brandSub: "Read · Listen · Grow",
+    navHome: "Home", navStories: "My Stories", navWords: "My Words",
+    navAlpha: "Arabic Letters", navCreate: "Create Story", navParent: "Parent Zone",
+    statStars: "Stars", statDay: "day", statWords: "Words",
+    wordsPreviewTitle: "⭐ My Words", viewAll: "View all →", practiceWords: "🎮 Practice Words",
+    exploreHeading: "✨ Explore Stories",
+    c1Title: "Magical Tales", c1Sub: "Short stories with gentle audio & pictures",
+    c2Title: "Adventure Stories", c2Sub: "Fun stories, choices & new vocabulary",
+    c3Title: "Epic Adventures", c3Sub: "Deeper stories, science & big ideas",
+    exploreChip: "Explore →",
+    allAges: "All Ages", searchPh: "🔍 Search stories...",
+    topics: { all: "All", animals: "🦁 Animals", space: "🚀 Space", science: "🔬 Science", football: "⚽ Football", ocean: "🌊 Ocean", heritage: "🏰 Heritage", cooking: "🍳 Cooking", nature: "🌲 Nature" },
+    libMeta: (n, d) => `${n} stor${n === 1 ? "y" : "ies"} available · ${d} completed`,
+    libEmpty: "No stories match your filter. Try clearing search or picking another topic!",
+    alphaSub: "Tap a letter to discover its sound, example word, and trace it!",
+    alphaHome: "← Home", alphaJourney: "Your learning journey", alphaLettersUnit: "letters",
+    alphaExplore: "Explore the letters", alphaTap: "Tap any letter to discover it",
+    adTop: "Let's discover!", adStateNew: "Letter discovery", adStateDone: "✅ Mastered!",
+    adWordLabel: "Example word", adListen: "🔊 Listen", adWord: "🔊 Word",
+    adTrace: "✏️ Trace the letter", adMark: "✅ Mark as Learned", adMarked: "✅ Learned!",
+    adTraceHint: "Trace with mouse or finger:", adClear: "Clear",
+    alphaAchTitle: "⭐ Little learner achievements",
+    achFirst: "First steps", achRising: "Rising Reader", achHalf: "Halfway Hero", achMaster: "Alphabet Master!",
+    achFirstHint: "Keep discovering new letters!",
+    achRisingHint: "7+ letters learned — wonderful progress!",
+    achHalfHint: "Halfway there! Keep going!",
+    achMasterHint: "Amazing! You learned all 28 Arabic letters!",
+    backHome: "← Back Home", printPdf: "🖨️ Print / PDF", playCast: "🎭 Play Cast Voices",
+    puzzleTitle: "🧩 Word-Match Puzzle", puzzleSub: "Tap an Arabic word, hear it, then tap its matching meaning!",
+    puzzleReplay: "🔄 Play Again",
+    puzzleProgress: (m, t) => `${m} / ${t} matched`,
+    puzzlePickAr: "Tap an Arabic word first! 👉",
+    puzzleGood: (m, t) => `✅ Great match! ${m} / ${t} matched`,
+    puzzleMiss: "Almost! Try another match.",
+    puzzleDoneNew: "🎉 Puzzle complete! +1 Star earned!",
+    puzzleDoneAgain: "🎉 Awesome job! You matched every word!",
+    pdfToolbar: "RawiNest Keepsake Storybook — ready to print or save as PDF",
+    pdfPrintBtn: "🖨️ Print / Save as PDF",
+    pdfFor: (n) => `💛 Created especially for ${n}`,
+    pdfForGeneric: "💛 Personalized Arabic Storybook",
+    pdfPage: (i, t) => `Page ${i} of ${t}`,
+    pdfVocabTitle: "📚 My New Arabic Words",
+    pdfVocabSub: "Review these words together after reading your story!",
+    createStep3: "3. Story language", createStep4: "4. Story length", createStep5: "5. Storytelling cast",
+    langAr: "🇸🇦 Arabic", langEn: "🇬🇧 English", langBi: "🌍 Bilingual",
+    lenS: "Short · 5m", lenM: "Medium · 10m", lenL: "Long · 15m",
+    castSingle: "🎙️ Single Narrator", castFamily: "👨‍👩‍👧‍👦 Family Cast",
+    castHelper: "Single Narrator: one voice tells the story · Family Cast: each selected character speaks with their own voice.",
+    cancel: "Cancel", generateCta: "✨ Generate My Story",
+    genTitle: "Your story is coming to life...",
+    genSteps: ["Creating your adventure", "Preparing characters and scenes", "Finding new Arabic vocabulary", "Preparing neural narration"],
+    summaryBoxTitle: "✨ Your story will include",
+    summaryBoxSub: "Age-appropriate Arabic storytelling, matching illustrations, interactive choices, neural audio narration, and new vocabulary saved to My Words.",
+    selectedTag: "Selected",
+  },
+  fr: {
+    brandSub: "Lire · Écouter · Grandir",
+    navHome: "Accueil", navStories: "Mes histoires", navWords: "Mes mots",
+    navAlpha: "Lettres arabes", navCreate: "Créer", navParent: "Espace Parents",
+    statStars: "Étoiles", statDay: "jour", statWords: "Mots",
+    wordsPreviewTitle: "⭐ Mes mots", viewAll: "Voir tout →", practiceWords: "🎮 Réviser les mots",
+    exploreHeading: "✨ Explorer les histoires",
+    c1Title: "Contes magiques", c1Sub: "Histoires courtes avec audio doux et images",
+    c2Title: "Histoires d'aventure", c2Sub: "Histoires ludiques, choix et vocabulaire",
+    c3Title: "Grandes aventures", c3Sub: "Récits riches, sciences et grandes idées",
+    exploreChip: "Explorer →",
+    allAges: "Tous les âges", searchPh: "🔍 Rechercher une histoire...",
+    topics: { all: "Tous", animals: "🦁 Animaux", space: "🚀 Espace", science: "🔬 Sciences", football: "⚽ Football", ocean: "🌊 Océan", heritage: "🏰 Patrimoine", cooking: "🍳 Cuisine", nature: "🌲 Nature" },
+    libMeta: (n, d) => `${n} histoire${n === 1 ? "" : "s"} disponible${n === 1 ? "" : "s"} · ${d} terminée${d === 1 ? "" : "s"}`,
+    libEmpty: "Aucune histoire ne correspond à votre filtre. Essayez un autre thème !",
+    alphaSub: "Touche une lettre pour découvrir son son, un mot et la tracer !",
+    alphaHome: "← Accueil", alphaJourney: "Ton parcours d'apprentissage", alphaLettersUnit: "lettres",
+    alphaExplore: "Explore les lettres", alphaTap: "Touche une lettre pour la découvrir",
+    adTop: "Découvrons !", adStateNew: "Découverte", adStateDone: "✅ Maîtrisée !",
+    adWordLabel: "Mot d'exemple", adListen: "🔊 Écouter", adWord: "🔊 Mot",
+    adTrace: "✏️ Tracer la lettre", adMark: "✅ Marquer comme apprise", adMarked: "✅ Apprise !",
+    adTraceHint: "Trace avec la souris ou le doigt :", adClear: "Effacer",
+    alphaAchTitle: "⭐ Succès du petit lecteur",
+    achFirst: "Premiers pas", achRising: "Lecteur en herbe", achHalf: "Héros à mi-chemin", achMaster: "Maître de l'alphabet !",
+    achFirstHint: "Continue à découvrir de nouvelles lettres !",
+    achRisingHint: "7+ lettres apprises — bravo !",
+    achHalfHint: "Déjà la moitié ! Continue !",
+    achMasterHint: "Incroyable ! Tu as appris les 28 lettres !",
+    backHome: "← Accueil", printPdf: "🖨️ Imprimer / PDF", playCast: "🎭 Voix familiales",
+    puzzleTitle: "🧩 Jeu d'association", puzzleSub: "Touche un mot arabe, écoute-le, puis touche sa traduction !",
+    puzzleReplay: "🔄 Rejouer",
+    puzzleProgress: (m, t) => `${m} / ${t} associés`,
+    puzzlePickAr: "Touche d'abord un mot arabe ! 👉",
+    puzzleGood: (m, t) => `✅ Bravo ! ${m} / ${t} associés`,
+    puzzleMiss: "Presque ! Essaie une autre paire.",
+    puzzleDoneNew: "🎉 Jeu terminé ! +1 étoile gagnée !",
+    puzzleDoneAgain: "🎉 Super ! Tu as tout associé !",
+    pdfToolbar: "Livre-souvenir RawiNest — prêt à imprimer ou enregistrer en PDF",
+    pdfPrintBtn: "🖨️ Imprimer / PDF",
+    pdfFor: (n) => `💛 Créé spécialement pour ${n}`,
+    pdfForGeneric: "💛 Livre d'histoires arabe personnalisé",
+    pdfPage: (i, t) => `Page ${i} sur ${t}`,
+    pdfVocabTitle: "📚 Mes nouveaux mots arabes",
+    pdfVocabSub: "Révisez ces mots ensemble après la lecture !",
+    createStep3: "3. Langue de l'histoire", createStep4: "4. Longueur", createStep5: "5. Voix des personnages",
+    langAr: "🇸🇦 Arabe", langEn: "🇬🇧 Anglais", langBi: "🌍 Bilingue",
+    lenS: "Courte · 5m", lenM: "Moyenne · 10m", lenL: "Longue · 15m",
+    castSingle: "🎙️ Narrateur unique", castFamily: "👨‍👩‍👧‍👦 Voix familiales",
+    castHelper: "Narrateur unique : une seule voix · Voix familiales : chaque personnage parle avec sa propre voix.",
+    cancel: "Annuler", generateCta: "✨ Générer mon histoire",
+    genTitle: "Votre histoire prend vie...",
+    genSteps: ["Création de l'aventure", "Préparation des personnages et scènes", "Sélection du vocabulaire arabe", "Préparation de la narration neurale"],
+    summaryBoxTitle: "✨ Votre histoire inclura",
+    summaryBoxSub: "Un récit arabe adapté à l'âge, illustrations, choix interactifs, narration neurale et vocabulaire enregistré dans Mes mots.",
+    selectedTag: "Sélectionné",
+  },
+  de: {
+    brandSub: "Lesen · Hören · Wachsen",
+    navHome: "Startseite", navStories: "Meine Geschichten", navWords: "Meine Wörter",
+    navAlpha: "Arabische Buchstaben", navCreate: "Erstellen", navParent: "Elternbereich",
+    statStars: "Sterne", statDay: "Tag", statWords: "Wörter",
+    wordsPreviewTitle: "⭐ Meine Wörter", viewAll: "Alle ansehen →", practiceWords: "🎮 Wörter üben",
+    exploreHeading: "✨ Geschichten entdecken",
+    c1Title: "Zauberhafte Geschichten", c1Sub: "Kurze Geschichten mit sanftem Audio & Bildern",
+    c2Title: "Abenteuergeschichten", c2Sub: "Spannende Geschichten, Entscheidungen & Wortschatz",
+    c3Title: "Große Abenteuer", c3Sub: "Tiefere Geschichten, Wissenschaft & Ideen",
+    exploreChip: "Entdecken →",
+    allAges: "Alle Alter", searchPh: "🔍 Geschichten suchen...",
+    topics: { all: "Alle", animals: "🦁 Tiere", space: "🚀 Weltraum", science: "🔬 Wissenschaft", football: "⚽ Fußball", ocean: "🌊 Ozean", heritage: "🏰 Kultur", cooking: "🍳 Kochen", nature: "🌲 Natur" },
+    libMeta: (n, d) => `${n} Geschichte${n === 1 ? "" : "n"} verfügbar · ${d} abgeschlossen`,
+    libEmpty: "Keine Geschichten gefunden. Versuche ein anderes Thema!",
+    alphaSub: "Tippe auf einen Buchstaben, um Laut, Beispielwort und Schreiben zu entdecken!",
+    alphaHome: "← Startseite", alphaJourney: "Deine Lernreise", alphaLettersUnit: "Buchstaben",
+    alphaExplore: "Entdecke die Buchstaben", alphaTap: "Tippe auf einen Buchstaben",
+    adTop: "Lass uns entdecken!", adStateNew: "Entdeckung", adStateDone: "✅ Gemeistert!",
+    adWordLabel: "Beispielwort", adListen: "🔊 Anhören", adWord: "🔊 Wort",
+    adTrace: "✏️ Nachfahren", adMark: "✅ Als gelernt markieren", adMarked: "✅ Gelernt!",
+    adTraceHint: "Mit Maus oder Finger nachfahren:", adClear: "Löschen",
+    alphaAchTitle: "⭐ Kleine Lernerfolge",
+    achFirst: "Erste Schritte", achRising: "Fleißiger Leser", achHalf: "Halbzeit-Held", achMaster: "Alphabet-Meister!",
+    achFirstHint: "Entdecke weiter neue Buchstaben!",
+    achRisingHint: "7+ Buchstaben gelernt — super!",
+    achHalfHint: "Schon die Hälfte! Weiter so!",
+    achMasterHint: "Fantastisch! Alle 28 Buchstaben gelernt!",
+    backHome: "← Startseite", printPdf: "🖨️ Drucken / PDF", playCast: "🎭 Familien-Stimmen",
+    puzzleTitle: "🧩 Wort-Zuordnungsspiel", puzzleSub: "Tippe ein arabisches Wort an, höre es und finde die Übersetzung!",
+    puzzleReplay: "🔄 Nochmal",
+    puzzleProgress: (m, t) => `${m} / ${t} zugeordnet`,
+    puzzlePickAr: "Tippe zuerst ein arabisches Wort an! 👉",
+    puzzleGood: (m, t) => `✅ Super! ${m} / ${t} zugeordnet`,
+    puzzleMiss: "Fast! Versuch ein anderes Paar.",
+    puzzleDoneNew: "🎉 Geschafft! +1 Stern verdient!",
+    puzzleDoneAgain: "🎉 Toll! Alle Wörter richtig zugeordnet!",
+    pdfToolbar: "RawiNest Erinnerungsbuch — bereit zum Drucken oder als PDF",
+    pdfPrintBtn: "🖨️ Drucken / Als PDF",
+    pdfFor: (n) => `💛 Extra erstellt für ${n}`,
+    pdfForGeneric: "💛 Personalisiertes arabisches Bilderbuch",
+    pdfPage: (i, t) => `Seite ${i} von ${t}`,
+    pdfVocabTitle: "📚 Meine neuen arabischen Wörter",
+    pdfVocabSub: "Wiederholt diese Wörter gemeinsam nach dem Lesen!",
+    createStep3: "3. Sprache", createStep4: "4. Länge", createStep5: "5. Stimmen",
+    langAr: "🇸🇦 Arabisch", langEn: "🇬🇧 Englisch", langBi: "🌍 Zweisprachig",
+    lenS: "Kurz · 5m", lenM: "Mittel · 10m", lenL: "Lang · 15m",
+    castSingle: "🎙️ Ein Erzähler", castFamily: "👨‍👩‍👧‍👦 Familien-Stimmen",
+    castHelper: "Ein Erzähler: eine Stimme · Familien-Stimmen: jede Figur spricht mit eigener Stimme.",
+    cancel: "Abbrechen", generateCta: "✨ Geschichte erstellen",
+    genTitle: "Deine Geschichte entsteht...",
+    genSteps: ["Abenteuer wird erstellt", "Figuren und Szenen werden vorbereitet", "Neuer Wortschatz wird ausgewählt", "Vorlesestimmen werden vorbereitet"],
+    summaryBoxTitle: "✨ Deine Geschichte enthält",
+    summaryBoxSub: "Altersgerechtes Arabisch, Illustrationen, Entscheidungen, neuronale Stimmen und neue Wörter in Meine Wörter.",
+    selectedTag: "Ausgewählt",
+  },
+  es: {
+    brandSub: "Leer · Escuchar · Crecer",
+    navHome: "Inicio", navStories: "Mis cuentos", navWords: "Mis palabras",
+    navAlpha: "Letras árabes", navCreate: "Crear cuento", navParent: "Zona Padres",
+    statStars: "Estrellas", statDay: "día", statWords: "Palabras",
+    wordsPreviewTitle: "⭐ Mis palabras", viewAll: "Ver todo →", practiceWords: "🎮 Practicar palabras",
+    exploreHeading: "✨ Explorar cuentos",
+    c1Title: "Cuentos mágicos", c1Sub: "Cuentos cortos con audio suave e imágenes",
+    c2Title: "Cuentos de aventura", c2Sub: "Historias divertidas, opciones y vocabulario",
+    c3Title: "Grandes aventuras", c3Sub: "Historias profundas, ciencia e ideas",
+    exploreChip: "Explorar →",
+    allAges: "Todas las edades", searchPh: "🔍 Buscar cuentos...",
+    topics: { all: "Todos", animals: "🦁 Animales", space: "🚀 Espacio", science: "🔬 Ciencia", football: "⚽ Fútbol", ocean: "🌊 Océano", heritage: "🏰 Patrimonio", cooking: "🍳 Cocina", nature: "🌲 Naturaleza" },
+    libMeta: (n, d) => `${n} cuento${n === 1 ? "" : "s"} disponible${n === 1 ? "" : "s"} · ${d} completado${d === 1 ? "" : "s"}`,
+    libEmpty: "Ningún cuento coincide con tu filtro. ¡Prueba otro tema!",
+    alphaSub: "¡Toca una letra para descubrir su sonido, una palabra y trazarla!",
+    alphaHome: "← Inicio", alphaJourney: "Tu camino de aprendizaje", alphaLettersUnit: "letras",
+    alphaExplore: "Explora las letras", alphaTap: "Toca una letra para descubrirla",
+    adTop: "¡Descubramos!", adStateNew: "Descubrimiento", adStateDone: "✅ ¡Dominada!",
+    adWordLabel: "Palabra de ejemplo", adListen: "🔊 Escuchar", adWord: "🔊 Palabra",
+    adTrace: "✏️ Trazar la letra", adMark: "✅ Marcar como aprendida", adMarked: "✅ ¡Aprendida!",
+    adTraceHint: "Traza con el ratón o el dedo:", adClear: "Borrar",
+    alphaAchTitle: "⭐ Logros del pequeño lector",
+    achFirst: "Primeros pasos", achRising: "Lector en ascenso", achHalf: "Héroe a mitad", achMaster: "¡Maestro del alfabeto!",
+    achFirstHint: "¡Sigue descubriendo nuevas letras!",
+    achRisingHint: "7+ letras aprendidas — ¡genial!",
+    achHalfHint: "¡Ya vas por la mitad!",
+    achMasterHint: "¡Increíble! ¡Aprendiste las 28 letras!",
+    backHome: "← Inicio", printPdf: "🖨️ Imprimir / PDF", playCast: "🎭 Voces familiares",
+    puzzleTitle: "🧩 Juego de parejas", puzzleSub: "Toca una palabra árabe, escúchala y toca su significado.",
+    puzzleReplay: "🔄 Jugar de nuevo",
+    puzzleProgress: (m, t) => `${m} / ${t} emparejadas`,
+    puzzlePickAr: "¡Toca primero una palabra árabe! 👉",
+    puzzleGood: (m, t) => `✅ ¡Muy bien! ${m} / ${t} emparejadas`,
+    puzzleMiss: "¡Casi! Prueba otra pareja.",
+    puzzleDoneNew: "🎉 ¡Completado! +1 estrella ganada!",
+    puzzleDoneAgain: "🎉 ¡Genial! ¡Emparejaste todas las palabras!",
+    pdfToolbar: "Libro-recuerdo RawiNest — listo para imprimir o guardar como PDF",
+    pdfPrintBtn: "🖨️ Imprimir / Guardar PDF",
+    pdfFor: (n) => `💛 Creado especialmente para ${n}`,
+    pdfForGeneric: "💛 Libro de cuentos árabe personalizado",
+    pdfPage: (i, t) => `Página ${i} de ${t}`,
+    pdfVocabTitle: "📚 Mis nuevas palabras árabes",
+    pdfVocabSub: "¡Repasen estas palabras juntos después de leer!",
+    createStep3: "3. Idioma del cuento", createStep4: "4. Duración", createStep5: "5. Voces",
+    langAr: "🇸🇦 Árabe", langEn: "🇬🇧 Inglés", langBi: "🌍 Bilingüe",
+    lenS: "Corto · 5m", lenM: "Medio · 10m", lenL: "Largo · 15m",
+    castSingle: "🎙️ Un narrador", castFamily: "👨‍👩‍👧‍👦 Voces familiares",
+    castHelper: "Un narrador: una sola voz · Voces familiares: cada personaje habla con su propia voz.",
+    cancel: "Cancelar", generateCta: "✨ Crear mi cuento",
+    genTitle: "Tu cuento está cobrando vida...",
+    genSteps: ["Creando tu aventura", "Preparando personajes y escenas", "Buscando vocabulario árabe", "Preparando la narración"],
+    summaryBoxTitle: "✨ Tu cuento incluirá",
+    summaryBoxSub: "Cuentos en árabe adaptados a su edad, ilustraciones, opciones interactivas, audio neuronal y vocabulario en Mis palabras.",
+    selectedTag: "Seleccionado",
+  },
+};
+
+function appT() {
+  return APP_I18N[state.lang] || APP_I18N.en;
+}
+
+function applyFullAppLocale() {
+  const d = appT();
+  const setSpan = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+  setSpan(".sidebar-brand small", d.brandSub);
+  setSpan("#navHome span:last-child", d.navHome);
+  setSpan("#navStories span:last-child", d.navStories);
+  setSpan("#navWords span:last-child", d.navWords);
+  setSpan("#navAlphabet span:last-child", d.navAlpha);
+  setSpan("#navCreate span:last-child", d.navCreate);
+  setSpan("#parentBtn span:last-child", d.navParent);
+
+  const statSmalls = document.querySelectorAll(".stats-pill small");
+  if (statSmalls[0]) statSmalls[0].textContent = d.statStars;
+  if (statSmalls[1]) statSmalls[1].textContent = d.statDay;
+  if (statSmalls[2]) statSmalls[2].textContent = d.statWords;
+
+  setSpan(".words-preview-card .card-head h3", d.wordsPreviewTitle);
+  setSpan("#viewAllWordsBtn", d.viewAll);
+  setSpan("#practiceWordsBtn", d.practiceWords);
+  setSpan("#exploreHeading", d.exploreHeading);
+
+  const cards = document.querySelectorAll(".age-card");
+  const cData = [[d.c1Title, d.c1Sub], [d.c2Title, d.c2Sub], [d.c3Title, d.c3Sub]];
+  cards.forEach((c, i) => {
+    if (!cData[i]) return;
+    const h = c.querySelector("h3"); if (h) h.textContent = cData[i][0];
+    const p = c.querySelector("p"); if (p) p.textContent = cData[i][1];
+    const chip = c.querySelector(".explore-chip"); if (chip) chip.textContent = d.exploreChip;
+  });
+
+  setSpan(".tier-btn[data-tier='all']", d.allAges);
+  const searchEl = $("storySearchInput");
+  if (searchEl) searchEl.placeholder = d.searchPh;
+  document.querySelectorAll(".topic-pill").forEach((pill) => {
+    const k = pill.dataset.topic;
+    if (d.topics[k]) pill.textContent = d.topics[k];
+  });
+
+  // Arabic Letters view
+  setSpan("#alphabetPanel .section-head .hint", d.alphaSub);
+  setSpan("#backFromAlphaBtn", d.alphaHome);
+  setSpan(".alpha-journey .p-row strong", d.alphaJourney);
+  const journeySpan = document.querySelector(".alpha-journey .p-row > span");
+  if (journeySpan) {
+    const cnt = $("alphaLearnedCount")?.textContent || "0";
+    journeySpan.innerHTML = `<strong id="alphaLearnedCount">${cnt}</strong> / 28 ${d.alphaLettersUnit}`;
+  }
+  setSpan(".alpha-subhead strong", d.alphaExplore);
+  setSpan(".alpha-subhead .hint", d.alphaTap);
+  setSpan(".ad-top-label", d.adTop);
+  setSpan(".ad-word-label", d.adWordLabel);
+  setSpan("#adListenBtn", d.adListen);
+  setSpan("#adListenWordBtn", d.adWord);
+  setSpan("#adTraceToggleBtn", d.adTrace);
+  setSpan(".ad-trace-head span", d.adTraceHint);
+  setSpan("#adClearTraceBtn", d.adClear);
+  setSpan(".alpha-achieve-bar strong", d.alphaAchTitle);
+
+  // Story Reader & Puzzle
+  setSpan("#backHomeBtn", d.backHome);
+  setSpan("#printPdfBtn", d.printPdf);
+  setSpan("#playCastBtn", d.playCast);
+  setSpan("#wordPuzzleBox .puzzle-head h3", d.puzzleTitle);
+  setSpan("#wordPuzzleBox .puzzle-head .hint", d.puzzleSub);
+  setSpan("#puzzleShuffleBtn", d.puzzleReplay);
+
+  // Create Story Modal
+  const cSteps = document.querySelectorAll("#createFormBody .create-row-2 .step-label");
+  if (cSteps[0]) cSteps[0].textContent = d.createStep3;
+  if (cSteps[1]) cSteps[1].textContent = d.createStep4;
+  setSpan("#createLangPills [data-lang-mode='ar']", d.langAr);
+  setSpan("#createLangPills [data-lang-mode='en']", d.langEn);
+  setSpan("#createLangPills [data-lang-mode='bilingual']", d.langBi);
+  setSpan("#createLenPills [data-length='short']", d.lenS);
+  setSpan("#createLenPills [data-length='medium']", d.lenM);
+  setSpan("#createLenPills [data-length='long']", d.lenL);
+  const step5 = document.querySelectorAll("#createFormBody > .create-step .step-label");
+  if (step5.length >= 3) step5[2].textContent = d.createStep5;
+  setSpan("#createCastPills [data-cast='single']", d.castSingle);
+  setSpan("#createCastPills [data-cast='family']", d.castFamily);
+  setSpan(".cast-helper", d.castHelper);
+  setSpan(".create-summary-box strong", d.summaryBoxTitle);
+  setSpan(".create-summary-box p", d.summaryBoxSub);
+  setSpan("#cancelCreateBtn", d.cancel);
+  setSpan("#generateStoryBtn", d.generateCta);
+  setSpan("#createProgressView h3", d.genTitle);
+  document.querySelectorAll("#createTopicGrid .topic-card").forEach((tc) => {
+    const k = tc.dataset.topic;
+    const nm = tc.querySelector(".tc-name");
+    const sel = tc.querySelector(".tc-sel");
+    if (nm && d.topics[k]) nm.textContent = d.topics[k].replace(/^\S+\s+/, "");
+    if (sel) sel.textContent = d.selectedTag;
+  });
+  document.querySelectorAll("#genStepsList li").forEach((li, i) => {
+    if (d.genSteps[i]) li.innerHTML = `<span class="gs-dot">${i + 1}</span> ${d.genSteps[i]}`;
+  });
+}
+
 function applyLocale() {
   const t = UI_TEXT[state.lang] || UI_TEXT.en;
   $("libraryHeading").textContent = t.pick;
@@ -740,10 +1070,12 @@ function applyLocale() {
   $("flashMasterBtn").textContent = t.knowIt;
   $("emptyWordsTitle").textContent = t.emptyTitle;
   $("emptyWordsSub").textContent = t.emptySub;
+  applyFullAppLocale();
   updateWelcome();
   updateContinueCard();
   renderWordsPreview();
   renderLibrary();
+  renderAlphabet();
   renderFlashcards();
   if (state.activeStory) renderScene();
 }
@@ -777,11 +1109,11 @@ function renderLibrary() {
 
   const doneCount = list.filter((s) => state.progress.completed.includes(s.story_id)).length;
   if ($("libraryMeta")) {
-    $("libraryMeta").textContent = `${list.length} stor${list.length === 1 ? "y" : "ies"} available · ${doneCount} completed`;
+    $("libraryMeta").textContent = appT().libMeta(list.length, doneCount);
   }
 
   if (!list.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>No stories match your filter. Try clearing search or picking another topic!</p></div>`;
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>${appT().libEmpty}</p></div>`;
     return;
   }
 
@@ -909,7 +1241,7 @@ function openPrintableBooklet(story) {
       <section class="book-page">
         <div class="page-head">
           <span class="brand-mini">RawiNest · راوي نيست</span>
-          <span class="page-num">Page ${idx + 1} of ${scenes.length}</span>
+          <span class="page-num">${appT().pdfPage(idx + 1, scenes.length)}</span>
         </div>
         <div class="scene-frame">
           <img src="${escapeHtml(imgUrl)}" alt="Scene ${idx + 1}" />
@@ -927,8 +1259,8 @@ function openPrintableBooklet(story) {
           <span class="brand-mini">RawiNest · راوي نيست</span>
           <span class="page-num">My New Words</span>
         </div>
-        <h2 class="vocab-title">📚 My New Arabic Words</h2>
-        <p class="vocab-sub">Review these words together after reading your story!</p>
+        <h2 class="vocab-title">${appT().pdfVocabTitle}</h2>
+        <p class="vocab-sub">${appT().pdfVocabSub}</p>
         <div class="vocab-grid" dir="rtl">
           ${vocabList
             .map((w) => {
@@ -1157,8 +1489,8 @@ function openPrintableBooklet(story) {
 </head>
 <body>
   <div class="toolbar">
-    <span>📖 <strong>RawiNest Keepsake Storybook</strong> — ready to print or save as PDF</span>
-    <button type="button" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <span>📖 <strong>${appT().pdfToolbar}</strong></span>
+    <button type="button" onclick="window.print()">${appT().pdfPrintBtn}</button>
   </div>
 
   <section class="book-page cover-page">
@@ -1167,7 +1499,7 @@ function openPrintableBooklet(story) {
     <div>
       <h1 class="cover-title-ar ar" dir="rtl">${escapeHtml(titleAr)}</h1>
       <p class="cover-title-tr">${escapeHtml(titleTr)}</p>
-      ${childName ? `<div class="cover-for">💛 Created especially for ${escapeHtml(childName)}</div>` : `<div class="cover-for">💛 Personalized Arabic Storybook</div>`}
+      ${childName ? `<div class="cover-for">${escapeHtml(appT().pdfFor(childName))}</div>` : `<div class="cover-for">${appT().pdfForGeneric}</div>`}
       <div class="cover-tier">${escapeHtml(tierLabel)}</div>
     </div>
     <div class="keepsake-footer" style="width:100%;margin-top:0">
@@ -1247,7 +1579,7 @@ function renderWordPuzzle(story) {
 
   arCol.innerHTML = "";
   trCol.innerHTML = "";
-  if (statusEl) statusEl.textContent = `0 / ${pairs.length} matched`;
+  if (statusEl) statusEl.textContent = appT().puzzleProgress(0, pairs.length);
   box.classList.remove("hidden");
 
   pairs.forEach((item) => {
@@ -1274,7 +1606,7 @@ function renderWordPuzzle(story) {
     btn.textContent = item.tr;
     btn.addEventListener("click", () => {
       if (matched.has(item.id) || !selectedAr) {
-        if (!selectedAr && statusEl) statusEl.textContent = "Tap an Arabic word first! 👉";
+        if (!selectedAr && statusEl) statusEl.textContent = appT().puzzlePickAr;
         return;
       }
       if (item.id === selectedAr.id) {
@@ -1296,16 +1628,16 @@ function renderWordPuzzle(story) {
             state.progress.puzzleDone.push(rewardKey);
             state.progress.stars += 1;
             saveProgress();
-            if (statusEl) statusEl.textContent = "🎉 Puzzle complete! +1 Star earned!";
+            if (statusEl) statusEl.textContent = appT().puzzleDoneNew;
           } else {
-            if (statusEl) statusEl.textContent = "🎉 Awesome job! You matched every word!";
+            if (statusEl) statusEl.textContent = appT().puzzleDoneAgain;
           }
         } else if (statusEl) {
-          statusEl.textContent = `✅ Great match! ${matched.size} / ${pairs.length} matched`;
+          statusEl.textContent = appT().puzzleGood(matched.size, pairs.length);
         }
       } else {
         btn.classList.add("wrong");
-        if (statusEl) statusEl.textContent = "Almost! Try another match.";
+        if (statusEl) statusEl.textContent = appT().puzzleMiss;
         setTimeout(() => btn.classList.remove("wrong"), 500);
       }
     });
