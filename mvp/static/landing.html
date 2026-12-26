@@ -390,6 +390,14 @@
       },
     };
 
+    const DEMO_CARDS = [
+      { emoji: "⭐", ar: "نَجْمٌ", tr: { en: "Star", fr: "Étoile", de: "Stern", es: "Estrella" } },
+      { emoji: "🌙", ar: "قَمَرٌ", tr: { en: "Moon", fr: "Lune", de: "Mond", es: "Luna" } },
+      { emoji: "🦁", ar: "أَسَدٌ", tr: { en: "Lion", fr: "Lion", de: "Löwe", es: "León" } },
+    ];
+    let mfIdx = 0;
+    let mfFlipped = false;
+
     function applyLandingLang(lang) {
       const t = I18N[lang] || I18N.en;
       localStorage.setItem("rawinest_ui_lang", lang);
@@ -441,13 +449,6 @@
     });
 
     // 2. Flip-to-reveal flashcard demo
-    const DEMO_CARDS = [
-      { emoji: "⭐", ar: "نَجْمٌ", tr: { en: "Star", fr: "Étoile", de: "Stern", es: "Estrella" } },
-      { emoji: "🌙", ar: "قَمَرٌ", tr: { en: "Moon", fr: "Lune", de: "Mond", es: "Luna" } },
-      { emoji: "🦁", ar: "أَسَدٌ", tr: { en: "Lion", fr: "Lion", de: "Löwe", es: "León" } },
-    ];
-    let mfIdx = 0;
-    let mfFlipped = false;
     function renderMiniFlash() {
       const c = DEMO_CARDS[mfIdx];
       const lang = document.getElementById("topLang").value || "en";
