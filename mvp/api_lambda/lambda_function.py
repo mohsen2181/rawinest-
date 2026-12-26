@@ -13,8 +13,6 @@ import json
 import os
 import re
 import time
-import urllib.error
-import urllib.request
 import uuid
 from pathlib import Path
 
@@ -29,9 +27,6 @@ BEDROCK_MODEL_ID = os.environ.get(
 )
 GUARDRAIL_ID = os.environ.get("GUARDRAIL_ID", "")
 GUARDRAIL_VERSION = os.environ.get("GUARDRAIL_VERSION", "DRAFT")
-AZURE_SPEECH_KEY = os.environ.get("AZURE_SPEECH_KEY", "").strip()
-AZURE_SPEECH_REGION = os.environ.get("AZURE_SPEECH_REGION", "eastus").strip()
-TTS_PROVIDER = os.environ.get("TTS_PROVIDER", "auto").strip().lower()
 
 dynamodb = boto3.resource("dynamodb").Table(TABLE_NAME)
 bedrock = boto3.client("bedrock-runtime")
@@ -419,55 +414,6 @@ CHARACTER_VOICES = {
     "grandma":  ("Hala", "neural", "80%"),
 }
 
-AZURE_CHARACTER_VOICES = {
-    "narrator": ("ar-SA-ZariyahNeural", "92%", "+0%"),
-    "mom":      ("ar-SA-ZariyahNeural", "96%", "+2%"),
-    "child":    ("ar-SA-ZariyahNeural", "105%", "+10%"),
-    "dad":      ("ar-SA-HamedNeural",   "96%", "-2%"),
-    "grandpa":  ("ar-SA-HamedNeural",   "82%", "-8%"),
-    "grandma":  ("ar-SA-ZariyahNeural", "82%", "-6%"),
-}
-
-
-def _synthesize_azure_speech(clean: str, ssml_body: str, char_key: str, voice_id: str) -> tuple[bytes, str] | None:
-    if not AZURE_SPEECH_KEY or not AZURE_SPEECH_REGION:
-        return None
-    if char_key in AZURE_CHARACTER_VOICES:
-        az_voice, az_rate, az_pitch = AZURE_CHARACTER_VOICES[char_key]
-    elif voice_id == "Zayd":
-        az_voice, az_rate, az_pitch = ("ar-SA-HamedNeural", "92%", "+0%")
-    else:
-        az_voice, az_rate, az_pitch = ("ar-SA-ZariyahNeural", "92%", "+0%")
-
-    ssml = (
-        f'<speak version="1.0" xml:lang="ar-SA">'
-        f'<voice name="{az_voice}">'
-        f'<prosody rate="{az_rate}" pitch="{az_pitch}">{ssml_body}</prosody>'
-        f'</voice></speak>'
-    )
-    url = f"https://{AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1"
-    req = urllib.request.Request(
-        url,
-        data=ssml.encode("utf-8"),
-        method="POST",
-        headers={
-            "Ocp-Apim-Subscription-Key": AZURE_SPEECH_KEY,
-            "Content-Type": "application/ssml+xml",
-            "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-            "User-Agent": "RawiNest-TTS",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return resp.read(), az_voice
-
-
-def _active_tts_provider() -> str:
-    if TTS_PROVIDER == "polly":
-        return "polly"
-    if TTS_PROVIDER in ("azure", "auto") and AZURE_SPEECH_KEY:
-        return "azure"
-    return "polly"
-
 
 def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "") -> dict:
     clean = (text or "").strip()[:500]
@@ -495,53 +441,6 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
-
-    # Prefer Azure Neural Arabic (ar-SA) when configured; fall back cleanly to Polly.
-    provider = _active_tts_provider()
-    if provider == "azure":
-        az_voice, az_rate, az_pitch = (
-            AZURE_CHARACTER_VOICES[char_key]
-            if char_key in AZURE_CHARACTER_VOICES
-            else (("ar-SA-HamedNeural", "92%", "+0%") if voice_id == "Zayd" else ("ar-SA-ZariyahNeural", "92%", "+0%"))
-        )
-        az_digest = hashlib.sha256(
-            f"azure:{az_voice}:{az_rate}:{az_pitch}:{clean}".encode("utf-8")
-        ).hexdigest()[:20]
-        az_key = f"audio/azure-{az_digest}.mp3"
-        try:
-            s3.head_object(Bucket=BUCKET_NAME, Key=az_key)
-            return {
-                "audio_url": f"/{az_key}",
-                "provider": "azure",
-                "voice": az_voice,
-                "engine": "neural-ar-SA",
-                "character": char_key or None,
-                "cached": True,
-            }
-        except ClientError:
-            pass
-        try:
-            az_res = _synthesize_azure_speech(clean, ssml_body, char_key, voice_id)
-            if az_res:
-                az_bytes, used_voice = az_res
-                s3.put_object(
-                    Bucket=BUCKET_NAME,
-                    Key=az_key,
-                    Body=az_bytes,
-                    ContentType="audio/mpeg",
-                    CacheControl="public, max-age=31536000, immutable",
-                )
-                return {
-                    "audio_url": f"/{az_key}",
-                    "provider": "azure",
-                    "voice": used_voice,
-                    "engine": "neural-ar-SA",
-                    "character": char_key or None,
-                    "cached": False,
-                }
-        except Exception as exc:
-            print(f"Azure TTS failed, falling back to Polly: {exc}")
-
     ssml_text = f'<speak><prosody rate="{rate}">{ssml_body}</prosody></speak>'
 
     digest = hashlib.sha256(f"{voice}:{engine}:{rate}:{clean}".encode("utf-8")).hexdigest()[:20]
@@ -551,7 +450,6 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         s3.head_object(Bucket=BUCKET_NAME, Key=s3_key)
         return {
             "audio_url": f"/{s3_key}",
-            "provider": "polly",
             "voice": voice,
             "engine": engine,
             "character": char_key or None,
@@ -578,7 +476,6 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
     )
     return {
         "audio_url": f"/{s3_key}",
-        "provider": "polly",
         "voice": voice,
         "engine": engine,
         "character": char_key or None,
@@ -599,8 +496,6 @@ def lambda_handler(event, _context):
                 "mode": "serverless",
                 "bedrock": True,
                 "polly": True,
-                "azure_configured": bool(AZURE_SPEECH_KEY),
-                "tts_provider": _active_tts_provider(),
                 "guardrail": bool(GUARDRAIL_ID),
                 "model": BEDROCK_MODEL_ID,
             },

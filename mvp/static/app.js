@@ -510,44 +510,6 @@ function initTraceCanvas() {
   });
 }
 
-const NON_CONNECTING_IDS = new Set(["alif", "dal", "dhal", "ra", "zay", "waw"]);
-const NEW_ARABIC_SOUND_IDS = new Set([
-  "tha", "ha", "kha", "dhal", "sad", "dad",
-  "ta-emph", "dha-emph", "ayn", "ghayn", "qaf",
-]);
-
-function renderLetterForms(item) {
-  const row = $("adFormsRow");
-  const note = $("adFormsNote");
-  if (!row) return;
-  const base = (item.ch || "").replace(/\u0640/g, "");
-  const isNonConn = NON_CONNECTING_IDS.has(item.id);
-  const forms = isNonConn
-    ? [
-        { label: "Start", glyph: base },
-        { label: "End", glyph: `\u0640${base}` },
-      ]
-    : [
-        { label: "Start", glyph: `${base}\u0640` },
-        { label: "Middle", glyph: `\u0640${base}\u0640` },
-        { label: "End", glyph: `\u0640${base}` },
-      ];
-  row.innerHTML = forms
-    .map(
-      (f) => `
-      <div class="ad-form-cell">
-        <span class="ad-form-glyph ar-text">${f.glyph}</span>
-        <span class="ad-form-lbl">${f.label}</span>
-      </div>`
-    )
-    .join("");
-  if (note) {
-    note.textContent = isNonConn
-      ? "Does not connect to the letter after it"
-      : "Reads right → left: Start · Middle · End";
-  }
-}
-
 function getLetterVowels(item) {
   if (item.id === "alif") {
     return {
@@ -614,11 +576,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   $("adGlyph").style.color = item.color;
   $("adName").textContent = `${item.name} · ${item.latin} ${item.ipa ? `(${item.ipa})` : ""}`;
   $("adStatePill").textContent = isLearned ? "✅ Mastered!" : "Letter discovery";
-  if ($("adNewSoundPill")) {
-    $("adNewSoundPill").classList.toggle("hidden", !NEW_ARABIC_SOUND_IDS.has(item.id));
-  }
   if ($("adTip")) $("adTip").textContent = item.tip || "";
-  renderLetterForms(item);
   const vowels = getLetterVowels(item);
   renderVowelPill($("adShortVowels"), vowels.short, item.color);
   renderVowelPill($("adLongVowels"), vowels.long, item.color);
