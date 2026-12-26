@@ -395,35 +395,53 @@ function setActiveNav(activeId) {
 }
 
 const ARABIC_ALPHABET = [
-  { ch: "أ", name: "أَلِف", latin: "Alif", word: "أَسَدٌ", emoji: "🦁", color: "#EF4444", tr: { en: "Lion", fr: "Lion", de: "Löwe", es: "León" } },
-  { ch: "ب", name: "بَاء", latin: "Ba", word: "بَطَّةٌ", emoji: "🦆", color: "#F97316", tr: { en: "Duck", fr: "Canard", de: "Ente", es: "Pato" } },
-  { ch: "ت", name: "تَاء", latin: "Ta", word: "تُفَّاحَةٌ", emoji: "🍎", color: "#EAB308", tr: { en: "Apple", fr: "Pomme", de: "Apfel", es: "Manzana" } },
-  { ch: "ث", name: "ثَاء", latin: "Tha", word: "ثَعْلَبٌ", emoji: "🦊", color: "#84CC16", tr: { en: "Fox", fr: "Renard", de: "Fuchs", es: "Zorro" } },
-  { ch: "ج", name: "جِيم", tts: "جِييم", latin: "Jeem", word: "جَمَلٌ", emoji: "🐪", color: "#22C55E", tr: { en: "Camel", fr: "Chameau", de: "Kamel", es: "Camello" } },
-  { ch: "ح", name: "حَاء", latin: "Ha", word: "حِصَانٌ", emoji: "🐴", color: "#14B8A6", tr: { en: "Horse", fr: "Cheval", de: "Pferd", es: "Caballo" } },
-  { ch: "خ", name: "خَاء", latin: "Kha", word: "خَرُوفٌ", emoji: "🐑", color: "#06B6D4", tr: { en: "Sheep", fr: "Mouton", de: "Schaf", es: "Oveja" } },
-  { ch: "د", name: "دَال", latin: "Dal", word: "دُبٌّ", emoji: "🐻", color: "#3B82F6", tr: { en: "Bear", fr: "Ours", de: "Bär", es: "Oso" } },
-  { ch: "ذ", name: "ذَال", latin: "Dhal", word: "ذُرَةٌ", emoji: "🌽", color: "#6366F1", tr: { en: "Corn", fr: "Maïs", de: "Mais", es: "Maíz" } },
-  { ch: "ر", name: "رَاء", latin: "Ra", word: "رُمَّانٌ", emoji: "🫐", color: "#8B5CF6", tr: { en: "Pomegranate", fr: "Grenade", de: "Granatapfel", es: "Granada" } },
-  { ch: "ز", name: "زَاي", latin: "Zay", word: "زَرَافَةٌ", emoji: "🦒", color: "#A855F7", tr: { en: "Giraffe", fr: "Girafe", de: "Giraffe", es: "Jirafa" } },
-  { ch: "س", name: "سِين", latin: "Sin", word: "سَمَكَةٌ", emoji: "🐟", color: "#D946EF", tr: { en: "Fish", fr: "Poisson", de: "Fisch", es: "Pez" } },
-  { ch: "ش", name: "شِين", latin: "Shin", word: "شَمْسٌ", emoji: "☀️", color: "#EC4899", tr: { en: "Sun", fr: "Soleil", de: "Sonne", es: "Sol" } },
-  { ch: "ص", name: "صَاد", latin: "Sad", word: "صَارُوخٌ", emoji: "🚀", color: "#F43F5E", tr: { en: "Rocket", fr: "Fusée", de: "Rakete", es: "Cohete" } },
-  { ch: "ض", name: "ضَاد", latin: "Dad", word: "ضِفْدَعٌ", emoji: "🐸", color: "#10B981", tr: { en: "Frog", fr: "Grenouille", de: "Frosch", es: "Rana" } },
-  { ch: "ط", name: "طَاء", latin: "Ta", word: "طَائِرٌ", emoji: "🐦", color: "#0EA5E9", tr: { en: "Bird", fr: "Oiseau", de: "Vogel", es: "Pájaro" } },
-  { ch: "ظ", name: "ظَاء", latin: "Dha", word: "ظَرْفٌ", emoji: "✉️", color: "#64748B", tr: { en: "Envelope", fr: "Enveloppe", de: "Umschlag", es: "Sobre" } },
-  { ch: "ع", name: "عَيْن", latin: "Ayn", word: "عِنَبٌ", emoji: "🍇", color: "#7C3AED", tr: { en: "Grapes", fr: "Raisins", de: "Trauben", es: "Uvas" } },
-  { ch: "غ", name: "غَيْن", latin: "Ghayn", word: "غَيْمَةٌ", emoji: "☁️", color: "#0284C7", tr: { en: "Cloud", fr: "Nuage", de: "Wolke", es: "Nube" } },
-  { ch: "ف", name: "فَاء", latin: "Fa", word: "فِيلٌ", emoji: "🐘", color: "#0D9488", tr: { en: "Elephant", fr: "Éléphant", de: "Elefant", es: "Elefante" } },
-  { ch: "ق", name: "قَاف", latin: "Qaf", word: "قَمَرٌ", emoji: "🌙", color: "#4F46E5", tr: { en: "Moon", fr: "Lune", de: "Mond", es: "Luna" } },
-  { ch: "ك", name: "كَاف", latin: "Kaf", word: "كِتَابٌ", emoji: "📖", color: "#EA580C", tr: { en: "Book", fr: "Livre", de: "Buch", es: "Libro" } },
-  { ch: "ل", name: "لَام", latin: "Lam", word: "لَيْمُونٌ", emoji: "🍋", color: "#CA8A04", tr: { en: "Lemon", fr: "Citron", de: "Zitrone", es: "Limón" } },
-  { ch: "م", name: "مِيم", latin: "Mim", word: "مَوْزٌ", emoji: "🍌", color: "#D97706", tr: { en: "Banana", fr: "Banane", de: "Banane", es: "Plátano" } },
-  { ch: "ن", name: "نُون", latin: "Nun", word: "نَجْمَةٌ", emoji: "⭐", color: "#DB2777", tr: { en: "Star", fr: "Étoile", de: "Stern", es: "Estrella" } },
-  { ch: "هـ", name: "هَاء", latin: "Ha", word: "هِلَالٌ", emoji: "🌙", color: "#059669", tr: { en: "Crescent", fr: "Croissant", de: "Mondsichel", es: "Media luna" } },
-  { ch: "و", name: "وَاو", latin: "Waw", word: "وَرْدَةٌ", emoji: "🌹", color: "#E11D48", tr: { en: "Rose", fr: "Rose", de: "Rose", es: "Rosa" } },
-  { ch: "ي", name: "يَاء", latin: "Ya", word: "يَدٌ", emoji: "✋", color: "#2563EB", tr: { en: "Hand", fr: "Main", de: "Hand", es: "Mano" } },
+  { id:"alif", ch: "أ", name: "أَلِف", tts: "أَلِفْ", ipa: "/ʔ/", tip: "Crisp open 'a' sound, like in 'apple'.", latin: "Alif", word: "أَسَدٌ", wordTts: "أَسَدُنْ", emoji: "🦁", color: "#EF4444", tr: { en: "Lion", fr: "Lion", de: "Löwe", es: "León" } },
+  { id:"ba", ch: "ب", name: "بَاء", tts: "بَاء", ipa: "/b/", tip: "Just like English 'b' in 'ball'.", latin: "Ba", word: "بَطَّةٌ", wordTts: "بَطَّتُنْ", emoji: "🦆", color: "#F97316", tr: { en: "Duck", fr: "Canard", de: "Ente", es: "Pato" } },
+  { id:"ta", ch: "ت", name: "تَاء", tts: "تَاء", ipa: "/t/", tip: "Soft 't' with tongue behind upper teeth.", latin: "Ta", word: "تُفَّاحَةٌ", wordTts: "تُفَّاحَتُنْ", emoji: "🍎", color: "#EAB308", tr: { en: "Apple", fr: "Pomme", de: "Apfel", es: "Manzana" } },
+  { id:"tha", ch: "ث", name: "ثَاء", tts: "ثَاء", ipa: "/θ/", tip: "Like 'th' in 'think'.", latin: "Tha", word: "ثَعْلَبٌ", wordTts: "ثَعْلَبُنْ", emoji: "🦊", color: "#84CC16", tr: { en: "Fox", fr: "Renard", de: "Fuchs", es: "Zorro" } },
+  { id:"jeem", ch: "ج", name: "جِيم", tts: "جِييم", ipa: "/d͡ʒ/", tip: "Like 'j' in 'jam', holding the long 'ee'.", latin: "Jeem", word: "جَمَلٌ", wordTts: "جَمَلُنْ", emoji: "🐪", color: "#22C55E", tr: { en: "Camel", fr: "Chameau", de: "Kamel", es: "Camello" } },
+  { id:"ha", ch: "ح", name: "حَاء", tts: "حَاء", ipa: "/ħ/", tip: "Warm, breathy 'h' from the middle throat.", latin: "Ha", word: "حِصَانٌ", wordTts: "حِصَانُنْ", emoji: "🐴", color: "#14B8A6", tr: { en: "Horse", fr: "Cheval", de: "Pferd", es: "Caballo" } },
+  { id:"kha", ch: "خ", name: "خَاء", tts: "خَاء", ipa: "/x/", tip: "Like 'ch' in Scottish 'loch' or German 'Bach'.", latin: "Kha", word: "خَرُوفٌ", wordTts: "خَرُوفُنْ", emoji: "🐑", color: "#06B6D4", tr: { en: "Sheep", fr: "Mouton", de: "Schaf", es: "Oveja" } },
+  { id:"dal", ch: "د", name: "دَال", tts: "دَال", ipa: "/d/", tip: "Soft 'd' just like in 'door'.", latin: "Dal", word: "دُبٌّ", wordTts: "دُبُّنْ", emoji: "🐻", color: "#3B82F6", tr: { en: "Bear", fr: "Ours", de: "Bär", es: "Oso" } },
+  { id:"dhal", ch: "ذ", name: "ذَال", tts: "ذَال", ipa: "/ð/", tip: "Voiced 'th' like in 'this'.", latin: "Dhal", word: "ذُرَةٌ", wordTts: "ذُرَتُنْ", emoji: "🌽", color: "#6366F1", tr: { en: "Corn", fr: "Maïs", de: "Mais", es: "Maíz" } },
+  { id:"ra", ch: "ر", name: "رَاء", tts: "رَاء", ipa: "/r/", tip: "Lightly rolled 'r' like in Spanish 'pero'.", latin: "Ra", word: "رُمَّانٌ", wordTts: "رُمَّانُنْ", emoji: "🫐", color: "#8B5CF6", tr: { en: "Pomegranate", fr: "Grenade", de: "Granatapfel", es: "Granada" } },
+  { id:"zay", ch: "ز", name: "زَاي", tts: "زَاي", ipa: "/z/", tip: "Buzzing 'z' like in 'zebra'.", latin: "Zay", word: "زَرَافَةٌ", wordTts: "زَرَافَتُنْ", emoji: "🦒", color: "#A855F7", tr: { en: "Giraffe", fr: "Girafe", de: "Giraffe", es: "Jirafa" } },
+  { id:"sin", ch: "س", name: "سِين", tts: "سِيين", ipa: "/s/", tip: "Crisp 's' like in 'sun'.", latin: "Sin", word: "سَمَكَةٌ", wordTts: "سَمَكَتُنْ", emoji: "🐟", color: "#D946EF", tr: { en: "Fish", fr: "Poisson", de: "Fisch", es: "Pez" } },
+  { id:"shin", ch: "ش", name: "شِين", tts: "شِيين", ipa: "/ʃ/", tip: "Soft 'sh' like in 'shoe'.", latin: "Shin", word: "شَمْسٌ", wordTts: "شَمْسُنْ", emoji: "☀️", color: "#EC4899", tr: { en: "Sun", fr: "Soleil", de: "Sonne", es: "Sol" } },
+  { id:"sad", ch: "ص", name: "صَاد", tts: "صَاد", ipa: "/sˤ/", tip: "Deep, heavy 's' with raised tongue back.", latin: "Sad", word: "صَارُوخٌ", wordTts: "صَارُوخُنْ", emoji: "🚀", color: "#F43F5E", tr: { en: "Rocket", fr: "Fusée", de: "Rakete", es: "Cohete" } },
+  { id:"dad", ch: "ض", name: "ضَاد", tts: "ضَاد", ipa: "/dˤ/", tip: "Deep emphatic 'd' against upper molars.", latin: "Dad", word: "ضِفْدَعٌ", wordTts: "ضِفْدَعُنْ", emoji: "🐸", color: "#10B981", tr: { en: "Frog", fr: "Grenouille", de: "Frosch", es: "Rana" } },
+  { id:"ta-emph", ch: "ط", name: "طَاء", tts: "طَاء", ipa: "/tˤ/", tip: "Deep, heavy 't' rounded in the mouth.", latin: "Ta", word: "طَائِرٌ", wordTts: "طَائِرُنْ", emoji: "🐦", color: "#0EA5E9", tr: { en: "Bird", fr: "Oiseau", de: "Vogel", es: "Pájaro" } },
+  { id:"dha-emph", ch: "ظ", name: "ظَاء", tts: "ظَاء", ipa: "/ðˤ/", tip: "Deep, heavy 'th' (as in 'this').", latin: "Dha", word: "ظَرْفٌ", wordTts: "ظَرْفُنْ", emoji: "✉️", color: "#64748B", tr: { en: "Envelope", fr: "Enveloppe", de: "Umschlag", es: "Sobre" } },
+  { id:"ayn", ch: "ع", name: "عَيْن", tts: "عَيْن", ipa: "/ʕ/", tip: "Gentle voiced squeeze deep in the throat.", latin: "Ayn", word: "عِنَبٌ", wordTts: "عِنَبُنْ", emoji: "🍇", color: "#7C3AED", tr: { en: "Grapes", fr: "Raisins", de: "Trauben", es: "Uvas" } },
+  { id:"ghayn", ch: "غ", name: "غَيْن", tts: "غَييْن", ipa: "/ɣ/", tip: "Voiced throat sound like a soft French 'r'.", latin: "Ghayn", word: "غَيْمَةٌ", wordTts: "غَيْمَتُنْ", emoji: "☁️", color: "#0284C7", tr: { en: "Cloud", fr: "Nuage", de: "Wolke", es: "Nube" } },
+  { id:"fa", ch: "ف", name: "فَاء", tts: "فَاء", ipa: "/f/", tip: "Just like English 'f' in 'fish'.", latin: "Fa", word: "فِيلٌ", wordTts: "فِيلُنْ", emoji: "🐘", color: "#0D9488", tr: { en: "Elephant", fr: "Éléphant", de: "Elefant", es: "Elefante" } },
+  { id:"qaf", ch: "ق", name: "قَاف", tts: "قَاف", ipa: "/q/", tip: "Deep 'k' from the back throat (pure Fusha 'q', NOT 'g').", latin: "Qaf", word: "قَمَرٌ", wordTts: "قَمَرُنْ", emoji: "🌙", color: "#4F46E5", tr: { en: "Moon", fr: "Lune", de: "Mond", es: "Luna" } },
+  { id:"kaf", ch: "ك", name: "كَاف", tts: "كَاف", ipa: "/k/", tip: "Just like English 'k' in 'kite'.", latin: "Kaf", word: "كِتَابٌ", wordTts: "كِتَابُنْ", emoji: "📖", color: "#EA580C", tr: { en: "Book", fr: "Livre", de: "Buch", es: "Libro" } },
+  { id:"lam", ch: "ل", name: "لَام", tts: "لَام", ipa: "/l/", tip: "Clear, light 'l' like in 'lemon'.", latin: "Lam", word: "لَيْمُونٌ", wordTts: "لَيْمُونُنْ", emoji: "🍋", color: "#CA8A04", tr: { en: "Lemon", fr: "Citron", de: "Zitrone", es: "Limón" } },
+  { id:"mim", ch: "م", name: "مِيم", tts: "مِييم", ipa: "/m/", tip: "Just like English 'm' in 'moon'.", latin: "Mim", word: "مَوْزٌ", wordTts: "مَوْزُنْ", emoji: "🍌", color: "#D97706", tr: { en: "Banana", fr: "Banane", de: "Banane", es: "Plátano" } },
+  { id:"nun", ch: "ن", name: "نُون", tts: "نُون", ipa: "/n/", tip: "Just like English 'n' in 'nest'.", latin: "Nun", word: "نَجْمَةٌ", wordTts: "نَجْمَتُنْ", emoji: "⭐", color: "#DB2777", tr: { en: "Star", fr: "Étoile", de: "Stern", es: "Estrella" } },
+  { id:"ha-soft", ch: "هـ", name: "هَاء", tts: "هَاء", ipa: "/h/", tip: "Light, soft 'h' like in 'hello'.", latin: "Ha", word: "هِلَالٌ", wordTts: "هِلَالُنْ", emoji: "🌙", color: "#059669", tr: { en: "Crescent", fr: "Croissant", de: "Mondsichel", es: "Media luna" } },
+  { id:"waw", ch: "و", name: "وَاو", tts: "وَاو", ipa: "/w/", tip: "Like 'w' in 'water' or long 'oo'.", latin: "Waw", word: "وَرْدَةٌ", wordTts: "وَرْدَتُنْ", emoji: "🌹", color: "#E11D48", tr: { en: "Rose", fr: "Rose", de: "Rose", es: "Rosa" } },
+  { id:"ya", ch: "ي", name: "يَاء", tts: "يَاء", ipa: "/j/", tip: "Like 'y' in 'yes' or long 'ee'.", latin: "Ya", word: "يَدٌ", wordTts: "يَدُنْ", emoji: "✋", color: "#2563EB", tr: { en: "Hand", fr: "Main", de: "Hand", es: "Mano" } },
 ];
+
+async function playLetterAudio(item) {
+  if (!item) return;
+  const staticUrl = `/audio/letters/${item.id}.mp3`;
+  if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+  try {
+    const test = await fetch(staticUrl, { method: "HEAD" });
+    if (test.ok) {
+      const audio = new Audio(staticUrl);
+      activeAudio = audio;
+      await audio.play();
+      return;
+    }
+  } catch {
+    // Fall through to Polly TTS fallback until native MP3 is uploaded
+  }
+  await speakArabic(item.tts || item.name);
+}
 
 function getLearnedLetters() {
   try { return JSON.parse(localStorage.getItem("rawinest_letters") || "[]"); } catch { return []; }
@@ -497,8 +515,9 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   const isLearned = learned.includes(item.ch);
   $("adGlyph").textContent = item.ch;
   $("adGlyph").style.color = item.color;
-  $("adName").textContent = `${item.name} · ${item.latin}`;
+  $("adName").textContent = `${item.name} · ${item.latin} ${item.ipa ? `(${item.ipa})` : ""}`;
   $("adStatePill").textContent = isLearned ? "✅ Mastered!" : "Letter discovery";
+  if ($("adTip")) $("adTip").textContent = item.tip || "";
   $("adWordAr").textContent = item.word;
   $("adEmoji").textContent = item.emoji;
   $("adTranslations").innerHTML = ["en", "fr", "de", "es"]
@@ -506,8 +525,8 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
     .join("");
   $("adMarkBtn").textContent = isLearned ? "✅ Learned!" : "✅ Mark as Learned";
 
-  $("adListenBtn").onclick = () => speakArabic(item.tts || item.name);
-  $("adListenWordBtn").onclick = () => speakArabic(item.word);
+  $("adListenBtn").onclick = () => playLetterAudio(item);
+  $("adListenWordBtn").onclick = () => speakArabic(item.wordTts || item.word);
   $("adTraceToggleBtn").onclick = () => {
     const wrap = $("adTraceWrap");
     wrap.classList.toggle("hidden");
@@ -529,7 +548,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   if (!$("adTraceWrap")?.classList.contains("hidden")) {
     drawTraceGuide(item);
   }
-  if (autoSpeak) speakArabic(`${item.tts || item.name}، ${item.word}`);
+  if (autoSpeak) playLetterAudio(item);
 }
 
 function renderAlphabet() {
