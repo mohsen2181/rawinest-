@@ -1903,6 +1903,7 @@ function renderListenGame() {
       optsEl.querySelectorAll(".lg-opt").forEach((b) => (b.disabled = true));
       if (c.word_ar === picked.word_ar) {
         btn.classList.add("correct");
+        recordWordPractice(picked.word_ar, true);
         lgScoreVal += 1;
         if (scoreEl) scoreEl.textContent = `Score: ${lgScoreVal}`;
         if (lgScoreVal > 0 && lgScoreVal % 3 === 0) {
@@ -2760,7 +2761,43 @@ function openCreateModal() {
   $("createModal").classList.remove("hidden");
 }
 
+function recordWordPractice(wordAr, isCorrect) {
+  const key = stripTashkeel(wordAr || "").trim();
+  const w = (state.progress.words || []).find((x) => stripTashkeel(x.word_ar || "").trim() === key);
+  if (!w) return;
+  w.correctCount = Number(w.correctCount || 0) + (isCorrect ? 1 : 0);
+  w.lastPracticed = Date.now();
+  if (w.correctCount >= 3) {
+    w.vocabState = "mastered";
+    w.mastered = true;
+  } else if (w.correctCount >= 2) {
+    w.vocabState = "learning";
+  } else {
+    w.vocabState = "practicing";
+  }
+  saveProgress();
+}
+
+function getReviewWordsForStory() {
+  return (state.progress.words || [])
+    .filter((w) => w.vocabState === "practicing" || w.vocabState === "learning" || !w.mastered)
+    .slice(0, 3)
+    .map((w) => w.word_ar);
+}
+
 function openParentModal() {
+  const a = 3 + Math.floor(Math.random() * 6);
+  const b = 2 + Math.floor(Math.random() * 6);
+  const promptMap = {
+    en: `Parent check: What is ${a} + ${b}?`,
+    fr: `Vérification parent : combien font ${a} + ${b} ?`,
+    de: `Eltern-Prüfung: Was ist ${a} + ${b}?`,
+    es: `Verificación para padres: ¿cuánto es ${a} + ${b}?`,
+  };
+  const ans = window.prompt(promptMap[state.lang] || promptMap.en, "");
+  if (ans === null || Number(String(ans).trim()) !== a + b) {
+    return;
+  }
   updateParentDashboard();
   $("childNameInput").value = state.progress.childName || "";
   $("parentPanel").classList.remove("hidden");
@@ -3371,6 +3408,7 @@ function renderSubtopics() {
           age_tier: state.tier === "all" ? "explorer" : state.tier,
           topic: state.createTopic,
           subtopic: state.createSubtopic || "",
+          review_words: getReviewWordsForStory(),
           story_language: state.createLangMode,
           story_length: state.createLength,
           multi_character: state.createMultiChar,

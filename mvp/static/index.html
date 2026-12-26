@@ -121,6 +121,22 @@
     .wl-msg { margin-top: 12px; font-weight: 700; min-height: 24px; }
     footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 36px; }
     @media (max-width: 820px) { .hero, .preview-grid, .grid-3, .demo-strip { grid-template-columns: 1fr; } h1 { font-size: 2rem; } }
+    .pricing-section { margin: 34px 0; }
+    .pricing-head { text-align: center; margin-bottom: 18px; }
+    .pricing-head h2 { margin: 0 0 6px; font-size: 1.7rem; color: #0f4c4c; }
+    .pricing-head p { margin: 0; color: #546e72; font-size: 0.96rem; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .price-card { background: #fff; border: 2px solid #d5ece9; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 20px rgba(15,76,76,0.05); }
+    .price-card.featured { border-color: #14a098; background: linear-gradient(170deg, #effaf9 0%, #fff 60%); box-shadow: 0 14px 30px rgba(20,160,152,0.14); }
+    .price-badge { display: inline-block; align-self: flex-start; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #e2f5f3; color: #0f766e; }
+    .price-amount { font-size: 2rem; font-weight: 800; color: #0f4c4c; line-height: 1.1; }
+    .price-amount small { font-size: 0.92rem; color: #5c7678; font-weight: 700; }
+    .price-list { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 6px; font-size: 0.9rem; color: #30494d; }
+    .faq-section { margin: 28px 0; display: grid; gap: 10px; }
+    .faq-item { background: #fff; border: 1px solid #d9eeec; border-radius: 16px; padding: 14px 18px; }
+    .faq-item strong { color: #0f4c4c; display: block; margin-bottom: 4px; }
+    .faq-item p { margin: 0; color: #546e72; font-size: 0.9rem; line-height: 1.5; }
+    .privacy-strip { margin: 20px 0 28px; background: #f1f8f7; border: 1px solid #cce7e4; border-radius: 16px; padding: 14px 18px; font-size: 0.85rem; color: #3d5a5e; text-align: center; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -278,6 +294,58 @@
         <p id="t3Sub">Richer science, heritage, and mystery stories with a sleek theme and tashkeel toggle.</p>
       </div>
     </section>
+
+    <section class="pricing-section" id="pricing">
+      <div class="pricing-head">
+        <h2 id="prTitle">Simple, family-friendly pricing</h2>
+        <p id="prSub">Try RawiNest free during our beta. No credit card required.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <span class="price-badge">FREE</span>
+          <h3 id="prFreeName" style="margin:0">Discover RawiNest</h3>
+          <div class="price-amount">€0 <small id="prFreeUnit">/ forever</small></div>
+          <ul class="price-list" id="prFreeList">
+            <li>✓ 1 child profile</li>
+            <li>✓ Curated starter stories &amp; audio</li>
+            <li>✓ Arabic letters &amp; flashcards</li>
+            <li>✓ Zero ads, child-safe</li>
+          </ul>
+          <a href="#waitlist" class="btn btn-ghost" id="prFreeCta">Start Free</a>
+        </div>
+        <div class="price-card featured">
+          <span class="price-badge" id="prPlusBadge">BETA · PLANNED PLAN</span>
+          <h3 id="prPlusName" style="margin:0">RawiNest Plus</h3>
+          <div class="price-amount">€39.99 <small id="prPlusUnit">/ year (~€3.33/mo)</small></div>
+          <ul class="price-list" id="prPlusList">
+            <li>✓ Up to 3 child profiles (ages 2–14)</li>
+            <li>✓ Full 28-letter path, vowels &amp; tracing</li>
+            <li>✓ Personalized stories + Family Cast + Movie Mode</li>
+            <li>✓ Printable PDF keepsakes &amp; cloud progress sync</li>
+          </ul>
+          <a href="#waitlist" class="btn btn-primary" id="prPlusCta">Create Free Account</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faq">
+      <div class="faq-item">
+        <strong id="fq1Q">Is RawiNest safe and ad-free?</strong>
+        <p id="fq1A">Yes. Zero ads, zero external links, strict child-safety content filters, and parent-controlled accounts protected by Amazon Cognito.</p>
+      </div>
+      <div class="faq-item">
+        <strong id="fq2Q">Can I manage multiple children with different ages?</strong>
+        <p id="fq2A">Yes. One parent account holds separate child profiles for Sprout (2–5), Explorer (6–9), and Navigator (10–14) with synced progress.</p>
+      </div>
+      <div class="faq-item">
+        <strong id="fq3Q">How do you handle privacy and GDPR?</strong>
+        <p id="fq3A">We collect only the parent email and child first name/nickname you enter. No tracking ads and no selling of family data.</p>
+      </div>
+    </section>
+
+    <div class="privacy-strip" id="privacyStrip">
+      🛡️ <strong>Child Privacy &amp; GDPR:</strong> Parent-controlled accounts · Minimal data collection · Zero third-party ads · Cancel or request deletion anytime.
+    </div>
 
     <section id="waitlist" class="waitlist">
       <h2 id="wlHeading">Sign In or Create Your Family Account</h2>
@@ -564,6 +632,13 @@
       const aso = document.getElementById("authSignOutBtn");
       if (aso && t.authSignOut) aso.textContent = t.authSignOut;
       document.querySelector("footer").textContent = t.footer;
+      const setT = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      setT("prTitle", t.prTitle); setT("prSub", t.prSub);
+      setT("prFreeUnit", t.prFreeUnit); setT("prPlusBadge", t.prPlusBadge); setT("prPlusUnit", t.prPlusUnit);
+      setT("prFreeCta", t.prFreeCta); setT("prPlusCta", t.prPlusCta);
+      setT("fq1Q", t.fq1Q); setT("fq1A", t.fq1A);
+      setT("fq2Q", t.fq2Q); setT("fq2A", t.fq2A);
+      setT("fq3Q", t.fq3Q); setT("fq3A", t.fq3A);
       renderPreview();
       if (typeof renderMiniFlash === "function") renderMiniFlash();
     }
@@ -681,6 +756,12 @@
       authPassPh: "Password (min 8 chars + number)",
       authSignIn: "Sign In", authSignUp: "Create Account", authVerify: "Verify Code",
       authOpen: "Open My Library →", authSignOut: "Sign Out",
+      prTitle: "Simple, family-friendly pricing", prSub: "Try RawiNest free during our beta. No credit card required.",
+      prFreeUnit: "/ forever", prPlusBadge: "BETA · PLANNED PLAN", prPlusUnit: "/ year (~€3.33/mo)",
+      prFreeCta: "Start Free", prPlusCta: "Create Free Account",
+      fq1Q: "Is RawiNest safe and ad-free?", fq1A: "Yes. Zero ads, zero external links, strict child-safety content filters, and parent-controlled accounts protected by Amazon Cognito.",
+      fq2Q: "Can I manage multiple children with different ages?", fq2A: "Yes. One parent account holds separate child profiles for Sprout (2–5), Explorer (6–9), and Navigator (10–14) with synced progress.",
+      fq3Q: "How do you handle privacy and GDPR?", fq3A: "We collect only the parent email and child first name/nickname you enter. No tracking ads and no selling of family data.",
     });
     Object.assign(I18N.fr, {
       authTitle: "Connexion ou création de compte famille",
@@ -688,6 +769,12 @@
       authPassPh: "Mot de passe (min 8 caractères + chiffre)",
       authSignIn: "Connexion", authSignUp: "Créer un compte", authVerify: "Vérifier",
       authOpen: "Ouvrir ma bibliothèque →", authSignOut: "Déconnexion",
+      prTitle: "Des tarifs simples pour les familles", prSub: "Testez RawiNest gratuitement pendant la bêta. Aucune carte bancaire requise.",
+      prFreeUnit: "/ toujours", prPlusBadge: "BÊTA · OFFRE PRÉVUE", prPlusUnit: "/ an (~3,33 €/mois)",
+      prFreeCta: "Commencer gratuitement", prPlusCta: "Créer un compte gratuit",
+      fq1Q: "RawiNest est-il sûr et sans publicité ?", fq1A: "Oui. Zéro publicité, filtres de sécurité stricts et comptes parents protégés par Amazon Cognito.",
+      fq2Q: "Puis-je gérer plusieurs enfants d'âges différents ?", fq2A: "Oui. Un seul compte parent regroupe des profils séparés pour Sprout (2–5), Explorer (6–9) et Navigator (10–14).",
+      fq3Q: "Comment gérez-vous la confidentialité (RGPD) ?", fq3A: "Nous collectons uniquement l'e-mail du parent et le prénom choisi. Aucune pub ciblée ni revente de données.",
     });
     Object.assign(I18N.de, {
       authTitle: "Anmelden oder Familienkonto erstellen",
@@ -695,6 +782,12 @@
       authPassPh: "Passwort (mind. 8 Zeichen + Zahl)",
       authSignIn: "Anmelden", authSignUp: "Konto erstellen", authVerify: "Code prüfen",
       authOpen: "Meine Bibliothek öffnen →", authSignOut: "Abmelden",
+      prTitle: "Einfache Preise für Familien", prSub: "Teste RawiNest in der Beta kostenlos. Keine Kreditkarte nötig.",
+      prFreeUnit: "/ dauerhaft", prPlusBadge: "BETA · GEPLANTER TARIF", prPlusUnit: "/ Jahr (~3,33 €/Monat)",
+      prFreeCta: "Kostenlos starten", prPlusCta: "Kostenloses Konto",
+      fq1Q: "Ist RawiNest sicher und werbefrei?", fq1A: "Ja. Keine Werbung, strenge Sicherheitsfilter und geschützte Elternkonten über Amazon Cognito.",
+      fq2Q: "Kann ich mehrere Kinder anlegen?", fq2A: "Ja. Ein Elternkonto verwaltet getrennte Profile für Sprout (2–5), Explorer (6–9) und Navigator (10–14).",
+      fq3Q: "Wie steht es um Datenschutz & DSGVO?", fq3A: "Wir speichern nur die E-Mail der Eltern und den Vornamen des Kindes. Keine Werbetracker.",
     });
     Object.assign(I18N.es, {
       authTitle: "Inicia sesión o crea tu cuenta familiar",
@@ -702,6 +795,12 @@
       authPassPh: "Contraseña (mín. 8 caracteres + número)",
       authSignIn: "Entrar", authSignUp: "Crear cuenta", authVerify: "Verificar",
       authOpen: "Abrir mi biblioteca →", authSignOut: "Salir",
+      prTitle: "Precios claros para familias", prSub: "Prueba RawiNest gratis durante la beta. Sin tarjeta de crédito.",
+      prFreeUnit: "/ siempre", prPlusBadge: "BETA · PLAN PREVISTO", prPlusUnit: "/ año (~3,33 €/mes)",
+      prFreeCta: "Empezar gratis", prPlusCta: "Crear cuenta gratis",
+      fq1Q: "¿Es RawiNest seguro y sin anuncios?", fq1A: "Sí. Sin publicidad, filtros de seguridad estrictos y cuentas protegidas con Amazon Cognito.",
+      fq2Q: "¿Puedo gestionar varios niños de distintas edades?", fq2A: "Sí. Una cuenta familiar tiene perfiles separados para Sprout (2–5), Explorer (6–9) y Navigator (10–14).",
+      fq3Q: "¿Cómo protegéis la privacidad (RGPD)?", fq3A: "Solo guardamos el correo del padre/madre y el nombre elegido. Sin anuncios ni venta de datos.",
     });
 
     renderLandingAuth();

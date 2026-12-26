@@ -398,6 +398,7 @@ def _generate_story(
     story_language: str = "ar",
     story_length: str = "short",
     subtopic: str = "",
+    review_words: list | None = None,
 ) -> dict:
     name = (child_name or "سَامِي").strip()[:40]
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
@@ -467,10 +468,16 @@ def _generate_story(
 
     sub = (subtopic or "").strip()[:60]
     topic_label = f"{sub} in {topic}" if sub else topic
+    rw = [str(w).strip()[:40] for w in (review_words or []) if str(w).strip()][:3]
+    review_clause = (
+        f" Naturally weave in these previously learned Arabic words if they fit: {', '.join(rw)}."
+        if rw
+        else ""
+    )
 
     user_prompt = (
         f"Please write a friendly children's story starring {name} about {topic_label} "
-        f"for age group {age_tier}."
+        f"for age group {age_tier}.{review_clause}"
     )
 
     converse_kwargs = {
@@ -729,6 +736,7 @@ def lambda_handler(event, _context):
                 body.get("story_language", "ar"),
                 body.get("story_length", "short"),
                 body.get("subtopic", ""),
+                body.get("review_words"),
             )
             return _response(201, story)
         except Exception as exc:
