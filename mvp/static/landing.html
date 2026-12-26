@@ -391,9 +391,9 @@
     };
 
     const DEMO_CARDS = [
-      { emoji: "⭐", ar: "نَجْمٌ", tr: { en: "Star", fr: "Étoile", de: "Stern", es: "Estrella" } },
-      { emoji: "☀️", ar: "شَمْسٌ", tr: { en: "Sun", fr: "Soleil", de: "Sonne", es: "Sol" } },
-      { emoji: "🦁", ar: "أَسَدٌ", tr: { en: "Lion", fr: "Lion", de: "Löwe", es: "León" } },
+      { emoji: "⭐", ar: "نَجْمٌ", tts: "نَجْمُنْ", tr: { en: "Star", fr: "Étoile", de: "Stern", es: "Estrella" } },
+      { emoji: "☀️", ar: "شَمْسٌ", tts: "شَمْسُنْ", tr: { en: "Sun", fr: "Soleil", de: "Sonne", es: "Sol" } },
+      { emoji: "🦁", ar: "أَسَدٌ", tts: "أَسَدُنْ", tr: { en: "Lion", fr: "Lion", de: "Löwe", es: "León" } },
     ];
     let mfIdx = 0;
     let mfFlipped = false;
@@ -465,7 +465,7 @@
       mfFlipped = !mfFlipped;
       renderMiniFlash();
     });
-    document.getElementById("mfListenBtn").addEventListener("click", () => playPreviewAudio(DEMO_CARDS[mfIdx].ar));
+    document.getElementById("mfListenBtn").addEventListener("click", () => playPreviewAudio(DEMO_CARDS[mfIdx].tts || DEMO_CARDS[mfIdx].ar));
     document.getElementById("mfNextBtn").addEventListener("click", () => {
       mfIdx = (mfIdx + 1) % DEMO_CARDS.length;
       mfFlipped = false;
