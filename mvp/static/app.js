@@ -880,6 +880,44 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   if (autoSpeak) playLetterAudio(item);
 }
 
+let selectedAlphaUnit = -1; // -1 = all 28 letters
+
+function renderAlphaUnitPath(learned) {
+  const pathEl = $("alphaUnitPath");
+  if (!pathEl) return;
+  const lang = state.lang || "en";
+  const allLbl = { en: "All 28", fr: "Tous (28)", de: "Alle 28", es: "Todas (28)" }[lang] || "All 28";
+  const unitLbl = { en: "Unit", fr: "Étape", de: "Stufe", es: "Unidad" }[lang] || "Unit";
+
+  pathEl.innerHTML = "";
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = "unit-node" + (selectedAlphaUnit === -1 ? " active" : "");
+  allBtn.innerHTML = `<span class="un-top">🌈</span><span class="un-ar" dir="ltr">${allLbl}</span><span class="un-prog">${learned.length}/28</span>`;
+  allBtn.addEventListener("click", () => {
+    selectedAlphaUnit = -1;
+    renderAlphabet();
+  });
+  pathEl.appendChild(allBtn);
+
+  for (let u = 0; u < 7; u++) {
+    const slice = ARABIC_ALPHABET.slice(u * 4, u * 4 + 4);
+    const doneCnt = slice.filter((x) => learned.includes(x.ch)).length;
+    const isDone = doneCnt === slice.length;
+    const preview = slice.map((x) => x.ch.replace(/\u0640/g, "")).join(" ");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "unit-node" + (isDone ? " done" : "") + (selectedAlphaUnit === u ? " active" : "");
+    btn.innerHTML = `<span class="un-top">${isDone ? "⭐" : "📍"} ${unitLbl} ${u + 1}</span><span class="un-ar" dir="rtl">${preview}</span><span class="un-prog">${doneCnt}/4</span>`;
+    btn.addEventListener("click", () => {
+      selectedAlphaUnit = u;
+      selectedLetterIdx = u * 4;
+      renderAlphabet();
+    });
+    pathEl.appendChild(btn);
+  }
+}
+
 function renderAlphabet() {
   const grid = $("alphabetGrid");
   if (!grid) return;
@@ -887,6 +925,7 @@ function renderAlphabet() {
   const pct = Math.round((learned.length / 28) * 100);
   if ($("alphaLearnedCount")) $("alphaLearnedCount").textContent = learned.length;
   if ($("alphaJourneyFill")) $("alphaJourneyFill").style.width = `${pct}%`;
+  renderAlphaUnitPath(learned);
 
   const achievePill = $("alphaAchievePill");
   const achieveHint = $("alphaAchieveHint");
@@ -909,6 +948,7 @@ function renderAlphabet() {
 
   grid.innerHTML = "";
   ARABIC_ALPHABET.forEach((item, idx) => {
+    if (selectedAlphaUnit >= 0 && Math.floor(idx / 4) !== selectedAlphaUnit) return;
     const isLearned = learned.includes(item.ch);
     const btn = document.createElement("button");
     btn.type = "button";
@@ -921,7 +961,8 @@ function renderAlphabet() {
     `;
     btn.addEventListener("click", () => {
       selectedLetterIdx = idx;
-      grid.querySelectorAll(".alpha-tile").forEach((t, i) => t.classList.toggle("selected", i === idx));
+      grid.querySelectorAll(".alpha-tile").forEach((t) => t.classList.remove("selected"));
+      btn.classList.add("selected");
       updateDiscoveryPanel(item, true);
     });
     grid.appendChild(btn);
