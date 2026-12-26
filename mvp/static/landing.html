@@ -103,14 +103,17 @@
 
     <section class="hero">
       <div>
-        <h1 id="heroTitle">Screen time you feel proud of.</h1>
+        <h1 id="heroTitle">Arabic becomes their favorite story.</h1>
         <p class="lead" id="heroLead">
-          A personalized Arabic storytelling and vocabulary-learning companion for children worldwide — with <strong>neural Arabic narration</strong>, <strong>live <em>tashkeel</em></strong>, <strong>Family Cast audio</strong>, and <strong>zero ads</strong>.
+          Interactive Arabic stories adapted to your child's age, with natural voices and playful vocabulary learning — zero ads.
         </p>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           <a href="#waitlist" class="btn btn-primary" id="heroJoinBtn">Join Family Early Access</a>
           <a href="#preview" class="btn btn-ghost" id="heroTryBtn">Try Free Story ↓</a>
         </div>
+        <p id="heroOfferNote" style="margin:12px 0 0;font-size:0.88rem;font-weight:700;color:#0f7e78">
+          🎁 Early access: 3 months free · Free signup, no commitment
+        </p>
       </div>
       <div class="hero-card">
         <img src="/images/explorer-star-sami.svg" alt="RawiNest storybook illustration" />
@@ -156,27 +159,27 @@
     <section class="demo-strip" aria-label="Interactive feature demos">
       <!-- 1. FAMILY CAST VOICE PREVIEW -->
       <div class="demo-card">
-        <h3>🎭 Family Cast Voices</h3>
-        <p>Tap any character to hear how the voice switches live in Arabic:</p>
+        <h3 id="demoCastTitle">🎭 Family Cast Voices</h3>
+        <p id="demoCastSub">Tap any character to hear how the voice switches live in Arabic:</p>
         <div class="cast-demo-grid" id="castDemoGrid">
-          <button type="button" class="cast-demo-btn" data-char="grandpa">👴 Grandpa</button>
-          <button type="button" class="cast-demo-btn" data-char="grandma">👵 Grandma</button>
-          <button type="button" class="cast-demo-btn" data-char="dad">👨 Dad</button>
-          <button type="button" class="cast-demo-btn" data-char="mom">👩 Mom</button>
-          <button type="button" class="cast-demo-btn" data-char="child">🧒 Child</button>
+          <button type="button" class="cast-demo-btn" data-char="grandpa">👴 <span data-ck="grandpa">Grandpa</span></button>
+          <button type="button" class="cast-demo-btn" data-char="grandma">👵 <span data-ck="grandma">Grandma</span></button>
+          <button type="button" class="cast-demo-btn" data-char="dad">👨 <span data-ck="dad">Dad</span></button>
+          <button type="button" class="cast-demo-btn" data-char="mom">👩 <span data-ck="mom">Mom</span></button>
+          <button type="button" class="cast-demo-btn" data-char="child">🧒 <span data-ck="child">Child</span></button>
         </div>
         <div id="castQuote" class="cast-quote" dir="rtl">اضْغَطْ عَلَى شَخْصِيَّةٍ لِتَسْمَعَ صَوْتَهَا!</div>
       </div>
 
       <!-- 2. FLIP-TO-REVEAL FLASHCARD DEMO -->
       <div class="demo-card">
-        <h3>🗂️ Interactive Flashcards</h3>
-        <p>Tap the card to flip and reveal translations in EN, FR, DE &amp; ES:</p>
+        <h3 id="demoFlashTitle">🗂️ Interactive Flashcards</h3>
+        <p id="demoFlashSub">Tap the card to flip and reveal translations in EN, FR, DE &amp; ES:</p>
         <div id="miniFlash" class="mini-flash" role="button" tabindex="0">
           <div id="mfFront">
             <div id="mfEmoji" style="font-size:2rem">⭐</div>
             <div id="mfAr" class="mini-flash-ar" dir="rtl">نَجْمٌ</div>
-            <small style="color:var(--muted)">Tap to flip</small>
+            <small id="mfFlipHint" style="color:var(--muted)">Tap to flip</small>
           </div>
           <div id="mfBack" style="display:none">
             <div id="mfMainTr" class="mini-flash-tr">Star</div>
@@ -191,8 +194,8 @@
 
       <!-- 3. ARABIC LETTERS TASTE (SPROUT 2-5) -->
       <div class="demo-card">
-        <h3>🎨 Arabic Letters (2–5)</h3>
-        <p>Tap a colorful tile to hear the letter &amp; starter word aloud:</p>
+        <h3 id="demoAlphaTitle">🎨 Arabic Letters (2–5)</h3>
+        <p id="demoAlphaSub">Tap a colorful tile to hear the letter &amp; starter word aloud:</p>
         <div class="mini-alpha-grid" dir="rtl">
           <button type="button" class="mini-alpha-tile" style="background:#EF4444" data-say="أَلِف، أَسَدٌ"><strong>أ</strong><span>🦁 Alif</span></button>
           <button type="button" class="mini-alpha-tile" style="background:#F97316" data-say="بَاء، بَطَّةٌ"><strong>ب</strong><span>🦆 Ba</span></button>
@@ -205,36 +208,36 @@
     <section class="grid-3">
       <div class="card">
         <div style="font-size:2rem">🎙️</div>
-        <h3>Neural Arabic Voices &amp; Family Cast</h3>
-        <p>Natural storytelling by Hala &amp; Zayd with full <em>tashkeel</em> — plus Grandpa, Grandma, Dad, Mom &amp; Child dialogue mode.</p>
+        <h3 id="b1Title">Expressive voices bring every story to life</h3>
+        <p id="b1Sub">Natural narration with tashkeel — plus Grandpa, Grandma, Dad, Mom &amp; Child character voices.</p>
       </div>
       <div class="card">
         <div style="font-size:2rem">🗂️</div>
-        <h3>Active Vocabulary Learning</h3>
-        <p>Kids tap highlighted Arabic words right inside stories to hear them, see translations in EN, FR, DE &amp; ES, and practice flashcards.</p>
+        <h3 id="b2Title">Every story grows their Arabic vocabulary</h3>
+        <p id="b2Sub">Tap any highlighted Arabic word to hear it, see its meaning in EN, FR, DE &amp; ES, and save flashcards.</p>
       </div>
       <div class="card">
         <div style="font-size:2rem">🛡️</div>
-        <h3>Calm, Ad-Free &amp; Child-Safe</h3>
-        <p>No YouTube rabbit holes or ads. Protected by strict child-safety guardrails and a PIN-gated Parent Dashboard.</p>
+        <h3 id="b3Title">A calm, ad-free space built for kids</h3>
+        <p id="b3Sub">No interruptions or rabbit holes. Strict child-safety filters and a dedicated Parent Dashboard.</p>
       </div>
     </section>
 
     <section class="grid-3 tiers">
       <div class="card">
         <img src="/images/sprout-little-cat.svg" alt="Sprout 2-5" />
-        <h3>🌱 Sprout (2–5)</h3>
-        <p>Short, cozy tales with giant tap targets, full <em>tashkeel</em>, and warm read-aloud narration.</p>
+        <h3 id="t1Title">🌱 Sprout (2–5)</h3>
+        <p id="t1Sub">Short, cozy tales with big tap targets, full tashkeel, colorful Arabic letters, and gentle narration.</p>
       </div>
       <div class="card">
         <img src="/images/topic-animals.svg" alt="Explorer 6-9" />
-        <h3>🧭 Explorer (6–9)</h3>
-        <p>Interactive choices, quizzes, inline Arabic vocabulary, and personalized adventures across 8 themes.</p>
+        <h3 id="t2Title">🧭 Explorer (6–9)</h3>
+        <p id="t2Sub">Interactive choices, quizzes, inline Arabic vocabulary, and adventures across 8 themes.</p>
       </div>
       <div class="card">
         <img src="/images/navigator-library-secret.svg" alt="Navigator 10-14" />
-        <h3>🚀 Navigator (10–14)</h3>
-        <p>Richer science, heritage, and mystery stories with a sleek theme and <em>tashkeel</em> toggle.</p>
+        <h3 id="t3Title">🚀 Navigator (10–14)</h3>
+        <p id="t3Sub">Richer science, heritage, and mystery stories with a sleek theme and tashkeel toggle.</p>
       </div>
     </section>
 
@@ -329,64 +332,100 @@
 
     const I18N = {
       en: {
-        navPreview: "Free Story Preview",
-        navApp: "Join Waitlist",
-        heroTitle: "Screen time you feel proud of.",
-        heroLead: "A personalized Arabic storytelling and vocabulary-learning companion for children worldwide — with <strong>neural Arabic narration</strong>, <strong>live <em>tashkeel</em></strong>, <strong>Family Cast audio</strong>, and <strong>zero ads</strong>.",
-        heroJoin: "Join Family Early Access",
-        heroTry: "Try Free Story ↓",
+        navPreview: "Free Story Preview", navApp: "Join Waitlist",
+        heroTitle: "Arabic becomes their favorite story.",
+        heroLead: "Interactive Arabic stories adapted to your child's age, with natural voices and playful vocabulary learning — zero ads.",
+        heroJoin: "Join Family Early Access", heroTry: "Try Free Story ↓",
+        heroOffer: "🎁 Early access: 3 months free · Free signup, no commitment",
         pvHeading: "✨ Try a Free Story Preview",
         pvHint: "👆 Tap any highlighted Arabic word above to hear & translate it!",
-        pvListen: "🔊 Listen (Hala Neural)",
-        pvCreate: "Get Early Access →",
-        wlHeading: "Get Early Family Access",
-        wlSub: "Be the first to try RawiNest on iOS & Android — and get <strong>3 months free</strong> at launch.",
-        wlBtn: "Join Waitlist",
+        pvListen: "🔊 Listen (Hala Neural)", pvCreate: "Get Early Access →",
+        demoCastTitle: "🎭 Family Cast Voices", demoCastSub: "Tap any character to hear how the voice switches live in Arabic:",
+        cast: { grandpa: "Grandpa", grandma: "Grandma", dad: "Dad", mom: "Mom", child: "Child" },
+        demoFlashTitle: "🗂️ Interactive Flashcards", demoFlashSub: "Tap the card to flip and reveal translations in EN, FR, DE & ES:",
+        mfFlip: "Tap to flip", mfListen: "🔊 Listen", mfNext: "Next Card →",
+        demoAlphaTitle: "🎨 Arabic Letters (2–5)", demoAlphaSub: "Tap a colorful tile to hear the letter & starter word aloud:",
+        b1Title: "Expressive voices bring every story to life", b1Sub: "Natural narration with tashkeel — plus Grandpa, Grandma, Dad, Mom & Child character voices.",
+        b2Title: "Every story grows their Arabic vocabulary", b2Sub: "Tap any highlighted Arabic word to hear it, see its meaning in EN, FR, DE & ES, and save flashcards.",
+        b3Title: "A calm, ad-free space built for kids", b3Sub: "No interruptions or rabbit holes. Strict child-safety filters and a dedicated Parent Dashboard.",
+        t1Title: "🌱 Sprout (2–5)", t1Sub: "Short, cozy tales with big tap targets, full tashkeel, colorful Arabic letters, and gentle narration.",
+        t2Title: "🧭 Explorer (6–9)", t2Sub: "Interactive choices, quizzes, inline Arabic vocabulary, and adventures across 8 themes.",
+        t3Title: "🚀 Navigator (10–14)", t3Sub: "Richer science, heritage, and mystery stories with a sleek theme and tashkeel toggle.",
+        wlHeading: "Did your child enjoy Sami's story?",
+        wlSub: "Unlock more adventures adapted to their age — <strong>3 months free</strong> for early families.",
+        wlBtn: "Join Waitlist", footer: "🪺 RawiNest · Safe, ad-free Arabic learning for families worldwide",
       },
       fr: {
-        navPreview: "Histoire gratuite",
-        navApp: "S'inscrire",
-        heroTitle: "Un temps d'écran dont vous êtes fier.",
-        heroLead: "Un compagnon personnalisé d'histoires et de vocabulaire arabe pour tous les enfants — avec <strong>narration neurale</strong>, <strong><em>tachkil</em></strong>, <strong>voix familiales</strong> et <strong>sans publicité</strong>.",
-        heroJoin: "Rejoindre l'accès anticipé",
-        heroTry: "Essayer une histoire ↓",
-        pvHeading: "✨ Essayez un extrait gratuit",
+        navPreview: "Histoire gratuite", navApp: "S'inscrire",
+        heroTitle: "L'arabe devient leur histoire préférée.",
+        heroLead: "Des histoires interactives en arabe, adaptées à l'âge de vos enfants, avec des voix naturelles et un apprentissage ludique du vocabulaire — sans publicité.",
+        heroJoin: "Rejoindre l'accès anticipé", heroTry: "Essayer une histoire ↓",
+        heroOffer: "🎁 Accès anticipé : 3 mois offerts · Inscription gratuite, sans engagement",
+        pvHeading: "✨ Essayez une histoire gratuite",
         pvHint: "👆 Touchez un mot arabe surligné pour l'écouter et le traduire !",
-        pvListen: "🔊 Écouter (Hala Neural)",
-        pvCreate: "Accès anticipé →",
-        wlHeading: "Rejoindre l'accès anticipé",
-        wlSub: "Soyez les premiers à tester RawiNest sur iOS et Android — avec <strong>3 mois offerts</strong>.",
-        wlBtn: "S'inscrire",
+        pvListen: "🔊 Écouter (Hala Neural)", pvCreate: "Accès anticipé →",
+        demoCastTitle: "🎭 Voix familiales", demoCastSub: "Touchez un personnage pour écouter sa voix en arabe :",
+        cast: { grandpa: "Papi", grandma: "Mamie", dad: "Papa", mom: "Maman", child: "Enfant" },
+        demoFlashTitle: "🗂️ Cartes mémoire interactives", demoFlashSub: "Touchez la carte pour découvrir la traduction (EN, FR, DE, ES) :",
+        mfFlip: "Toucher pour retourner", mfListen: "🔊 Écouter", mfNext: "Carte suivante →",
+        demoAlphaTitle: "🎨 Lettres arabes (2–5)", demoAlphaSub: "Touchez une tuile colorée pour écouter la lettre et le mot :",
+        b1Title: "Des voix expressives qui donnent vie aux histoires", b1Sub: "Narration naturelle avec tachkil — plus les voix de Papi, Mamie, Papa, Maman et Enfant.",
+        b2Title: "Chaque histoire enrichit son vocabulaire arabe", b2Sub: "Touchez un mot surligné pour l'écouter, voir son sens en FR, EN, DE, ES et l'enregistrer.",
+        b3Title: "Un espace sans publicité, pensé pour les enfants", b3Sub: "Aucune interruption publicitaire. Filtres de sécurité stricts et espace dédié aux parents.",
+        t1Title: "🌱 Sprout (2–5 ans)", t1Sub: "Histoires courtes, gros boutons, tachkil complet, lettres arabes colorées et lecture douce.",
+        t2Title: "🧭 Explorer (6–9 ans)", t2Sub: "Choix interactifs, quiz, vocabulaire intégré et aventures sur 8 thèmes.",
+        t3Title: "🚀 Navigator (10–14 ans)", t3Sub: "Histoires de science, patrimoine et mystère avec tachkil réglable.",
+        wlHeading: "Votre enfant a aimé l'histoire de Sami ?",
+        wlSub: "Débloquez bientôt d'autres aventures adaptées à son âge — <strong>3 mois offerts</strong> aux premiers inscrits.",
+        wlBtn: "S'inscrire", footer: "🪺 RawiNest · Un espace sûr et sans publicité pour apprendre l'arabe",
       },
       de: {
-        navPreview: "Kostenlose Vorschau",
-        navApp: "Anmelden",
-        heroTitle: "Bildschirmzeit, auf die Sie stolz sind.",
-        heroLead: "Ein personalisierter Arabisch-Lernbegleiter mit Geschichten für alle Kinder weltweit — mit <strong>neuronaler Stimme</strong>, <strong><em>Taschkil</em></strong>, <strong>Familien-Stimmen</strong> und <strong>werbefrei</strong>.",
-        heroJoin: "Frühen Zugang sichern",
-        heroTry: "Gratis-Geschichte testen ↓",
+        navPreview: "Kostenlose Vorschau", navApp: "Anmelden",
+        heroTitle: "Arabisch wird ihre Lieblingsgeschichte.",
+        heroLead: "Interaktive arabische Geschichten passend zum Alter Ihres Kindes, mit natürlichen Stimmen und spielerischem Wortschatz — werbefrei.",
+        heroJoin: "Frühen Zugang sichern", heroTry: "Gratis-Geschichte testen ↓",
+        heroOffer: "🎁 Früher Zugang: 3 Monate gratis · Kostenlos, unverbindlich",
         pvHeading: "✨ Kostenlose Geschichten-Vorschau",
         pvHint: "👆 Tippe auf ein markiertes arabisches Wort zum Hören & Übersetzen!",
-        pvListen: "🔊 Anhören (Hala Neural)",
-        pvCreate: "Frühen Zugang sichern →",
-        wlHeading: "Frühen Familienzugang sichern",
-        wlSub: "Testen Sie RawiNest zuerst auf iOS & Android — mit <strong>3 Monaten gratis</strong>.",
-        wlBtn: "Anmelden",
+        pvListen: "🔊 Anhören (Hala Neural)", pvCreate: "Frühen Zugang sichern →",
+        demoCastTitle: "🎭 Familien-Stimmen", demoCastSub: "Tippe auf eine Figur, um ihre arabische Stimme zu hören:",
+        cast: { grandpa: "Opa", grandma: "Oma", dad: "Papa", mom: "Mama", child: "Kind" },
+        demoFlashTitle: "🗂️ Interaktive Lernkarten", demoFlashSub: "Tippe auf die Karte für Übersetzungen in EN, FR, DE & ES:",
+        mfFlip: "Zum Umdrehen tippen", mfListen: "🔊 Anhören", mfNext: "Nächste Karte →",
+        demoAlphaTitle: "🎨 Arabische Buchstaben (2–5)", demoAlphaSub: "Tippe auf eine bunte Kachel für Buchstabe & Beispielwort:",
+        b1Title: "Ausdrucksstarke Stimmen erwecken jede Geschichte zum Leben", b1Sub: "Natürliches Vorlesen mit Taschkil — plus Stimmen für Opa, Oma, Papa, Mama & Kind.",
+        b2Title: "Jede Geschichte erweitert den arabischen Wortschatz", b2Sub: "Markierte Wörter antippen, hören, übersetzen und als Lernkarte speichern.",
+        b3Title: "Ein ruhiger, werbefreier Raum für Kinder", b3Sub: "Keine Werbeunterbrechungen. Strenge Sicherheitsfilter und Eltern-Dashboard.",
+        t1Title: "🌱 Sprout (2–5)", t1Sub: "Kurze Geschichten, große Tasten, volles Taschkil, bunte Buchstaben und sanftes Vorlesen.",
+        t2Title: "🧭 Explorer (6–9)", t2Sub: "Interaktive Entscheidungen, Quiz, integrierter Wortschatz und 8 Themen.",
+        t3Title: "🚀 Navigator (10–14)", t3Sub: "Spannende Wissenschafts-, Kultur- und Rätselgeschichten mit Taschkil-Schalter.",
+        wlHeading: "Hat Ihrem Kind Samis Geschichte gefallen?",
+        wlSub: "Bald mehr Abenteuer passend zum Alter — <strong>3 Monate gratis</strong> für die ersten Familien.",
+        wlBtn: "Anmelden", footer: "🪺 RawiNest · Sicher und werbefrei Arabisch lernen",
       },
       es: {
-        navPreview: "Cuento gratis",
-        navApp: "Unirme",
-        heroTitle: "Tiempo de pantalla del que sentirse orgulloso.",
-        heroLead: "Un compañero personalizado de cuentos y vocabulario árabe para todos los niños — con <strong>voz neural</strong>, <strong><em>tashkil</em></strong>, <strong>voces familiares</strong> y <strong>sin anuncios</strong>.",
-        heroJoin: "Unirme al acceso anticipado",
-        heroTry: "Probar cuento gratis ↓",
+        navPreview: "Cuento gratis", navApp: "Unirme",
+        heroTitle: "El árabe se convierte en su cuento favorito.",
+        heroLead: "Cuentos interactivos en árabe adaptados a la edad de tu hijo, con voces naturales y vocabulario divertido — sin anuncios.",
+        heroJoin: "Unirme al acceso anticipado", heroTry: "Probar cuento gratis ↓",
+        heroOffer: "🎁 Acceso anticipado: 3 meses gratis · Registro gratuito, sin compromiso",
         pvHeading: "✨ Prueba un cuento gratis",
         pvHint: "👆 ¡Toca cualquier palabra árabe resaltada para escucharla y traducirla!",
-        pvListen: "🔊 Escuchar (Hala Neural)",
-        pvCreate: "Acceso anticipado →",
-        wlHeading: "Acceso anticipado para familias",
-        wlSub: "Sé de los primeros en probar RawiNest en iOS y Android — con <strong>3 meses gratis</strong>.",
-        wlBtn: "Unirme",
+        pvListen: "🔊 Escuchar (Hala Neural)", pvCreate: "Acceso anticipado →",
+        demoCastTitle: "🎭 Voces familiares", demoCastSub: "Toca un personaje para escuchar su voz en árabe:",
+        cast: { grandpa: "Abuelo", grandma: "Abuela", dad: "Papá", mom: "Mamá", child: "Niño/a" },
+        demoFlashTitle: "🗂️ Tarjetas interactivas", demoFlashSub: "Toca la tarjeta para ver traducciones en EN, FR, DE y ES:",
+        mfFlip: "Toca para girar", mfListen: "🔊 Escuchar", mfNext: "Siguiente →",
+        demoAlphaTitle: "🎨 Letras árabes (2–5)", demoAlphaSub: "Toca una ficha de color para escuchar la letra y la palabra:",
+        b1Title: "Voces expresivas que dan vida a cada cuento", b1Sub: "Narración natural con tashkil — más voces de Abuelo, Abuela, Papá, Mamá y Niño.",
+        b2Title: "Cada cuento enriquece su vocabulario árabe", b2Sub: "Toca palabras resaltadas para escucharlas, traducirlas y guardar tarjetas.",
+        b3Title: "Un espacio tranquilo y sin anuncios para niños", b3Sub: "Sin interrupciones. Filtros de seguridad estrictos y panel para padres.",
+        t1Title: "🌱 Sprout (2–5)", t1Sub: "Cuentos cortos, botones grandes, tashkil completo, letras de colores y voz suave.",
+        t2Title: "🧭 Explorer (6–9)", t2Sub: "Opciones interactivas, quiz, vocabulario integrado y 8 temas.",
+        t3Title: "🚀 Navigator (10–14)", t3Sub: "Historias de ciencia, herencia y misterio con tashkil ajustable.",
+        wlHeading: "¿A tu hijo le gustó el cuento de Sami?",
+        wlSub: "Desbloquea más aventuras adaptadas a su edad — <strong>3 meses gratis</strong> para las primeras familias.",
+        wlBtn: "Unirme", footer: "🪺 RawiNest · Aprendizaje seguro y sin anuncios para familias",
       },
     };
 
@@ -410,13 +449,37 @@
       document.getElementById("heroLead").innerHTML = t.heroLead;
       document.getElementById("heroJoinBtn").textContent = t.heroJoin;
       document.getElementById("heroTryBtn").textContent = t.heroTry;
+      document.getElementById("heroOfferNote").textContent = t.heroOffer;
       document.getElementById("pvHeading").textContent = t.pvHeading;
       document.getElementById("pvTrText").textContent = t.pvHint;
       document.getElementById("pvListenBtn").textContent = t.pvListen;
       document.querySelector(".preview-actions a").textContent = t.pvCreate;
+      document.getElementById("demoCastTitle").textContent = t.demoCastTitle;
+      document.getElementById("demoCastSub").textContent = t.demoCastSub;
+      document.querySelectorAll("[data-ck]").forEach((el) => { el.textContent = t.cast[el.dataset.ck] || el.textContent; });
+      document.getElementById("demoFlashTitle").textContent = t.demoFlashTitle;
+      document.getElementById("demoFlashSub").textContent = t.demoFlashSub;
+      document.getElementById("mfFlipHint").textContent = t.mfFlip;
+      document.getElementById("mfListenBtn").textContent = t.mfListen;
+      document.getElementById("mfNextBtn").textContent = t.mfNext;
+      document.getElementById("demoAlphaTitle").textContent = t.demoAlphaTitle;
+      document.getElementById("demoAlphaSub").textContent = t.demoAlphaSub;
+      document.getElementById("b1Title").textContent = t.b1Title;
+      document.getElementById("b1Sub").textContent = t.b1Sub;
+      document.getElementById("b2Title").textContent = t.b2Title;
+      document.getElementById("b2Sub").textContent = t.b2Sub;
+      document.getElementById("b3Title").textContent = t.b3Title;
+      document.getElementById("b3Sub").textContent = t.b3Sub;
+      document.getElementById("t1Title").textContent = t.t1Title;
+      document.getElementById("t1Sub").textContent = t.t1Sub;
+      document.getElementById("t2Title").textContent = t.t2Title;
+      document.getElementById("t2Sub").textContent = t.t2Sub;
+      document.getElementById("t3Title").textContent = t.t3Title;
+      document.getElementById("t3Sub").textContent = t.t3Sub;
       document.getElementById("wlHeading").textContent = t.wlHeading;
       document.getElementById("wlSub").innerHTML = t.wlSub;
       document.querySelector("#wlForm button[type='submit']").textContent = t.wlBtn;
+      document.querySelector("footer").textContent = t.footer;
       renderPreview();
       if (typeof renderMiniFlash === "function") renderMiniFlash();
     }
