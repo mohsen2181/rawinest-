@@ -34,9 +34,9 @@ polly = boto3.client("polly")
 s3 = boto3.client("s3")
 
 TIER_RULES = {
-    "sprout": "Ages 2-5: 3 scenes, 1 very short simple sentence per scene, everyday words, warm tone.",
-    "explorer": "Ages 6-9: 3 scenes, 1-2 engaging sentences per scene, fun fact or gentle moral.",
-    "navigator": "Ages 10-14: 3 scenes, 2 richer sentences per scene, engaging plot (mystery, science, heritage, sports).",
+    "sprout": "Ages 2-5: 1 very short simple sentence per scene, everyday words, warm tone.",
+    "explorer": "Ages 6-9: 1-2 engaging sentences per scene, fun fact or gentle moral.",
+    "navigator": "Ages 10-14: 2 richer sentences per scene, engaging plot (mystery, science, heritage, sports).",
 }
 
 
@@ -357,7 +357,7 @@ def _generate_story(
             "text": (
                 "You are an award-winning children's author and Arabic educator. "
                 "Create joyful, culturally warm, strictly child-safe stories in Modern Standard Arabic (Fusha). "
-                "Return ONLY valid raw JSON with no markdown fences and no extra commentary. "
+                "Return ONLY minified single-line raw JSON (no markdown fences, no pretty printing, no commentary). "
                 "Use accurate Arabic diacritics (tashkeel) in text_ar_tashkeel and title_ar_tashkeel, "
                 "double-checking Form II verbs and shadda placement (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُسَاعِدُ, يُعَلِّمُ), "
                 "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
@@ -380,11 +380,11 @@ def _generate_story(
         '"title_translations":{"en":"...","fr":"...","de":"...","es":"..."},'
         f'"age_tier":"{age_tier}","topic":"{topic}","multi_character":{str(multi_character).lower()},'
         '"scenes":[{"scene_number":1,"emoji":"single emoji","text_ar_tashkeel":"...","text_ar_plain":"...",'
-        '"dialogue":[{"speaker":"narrator","name_ar":"الرَّاوِي","text_ar_tashkeel":"...","text_ar_plain":"..."}],'
-        '"glossary":[{"word_ar":"...","translations":{"en":"...","fr":"...","de":"...","es":"..."}}]},'
+        + ('"dialogue":[{"speaker":"narrator","name_ar":"الرَّاوِي","text_ar_tashkeel":"...","text_ar_plain":"..."}],' if multi_character else '')
+        + '"glossary":[{"word_ar":"...","translations":{"en":"...","fr":"...","de":"...","es":"..."}}]},'
         '{"scene_number":2,"emoji":"single emoji","text_ar_tashkeel":"...","text_ar_plain":"...",'
-        '"dialogue":[{"speaker":"grandpa","name_ar":"الجَدُّ","text_ar_tashkeel":"...","text_ar_plain":"..."}],'
-        '"glossary":[{"word_ar":"...","translations":{"en":"...","fr":"...","de":"...","es":"..."}}],'
+        + ('"dialogue":[{"speaker":"grandpa","name_ar":"الجَدُّ","text_ar_tashkeel":"...","text_ar_plain":"..."}],' if multi_character else '')
+        + '"glossary":[{"word_ar":"...","translations":{"en":"...","fr":"...","de":"...","es":"..."}}],'
         '"choices":[{"label_ar":"...","label_translations":{"en":"...","fr":"...","de":"...","es":"..."},'
         '"outcome_ar":"...","outcome_translations":{"en":"...","fr":"...","de":"...","es":"..."},"outcome_emoji":"✨"},'
         '{"label_ar":"...","label_translations":{"en":"...","fr":"...","de":"...","es":"..."},'
@@ -397,7 +397,7 @@ def _generate_story(
         "modelId": BEDROCK_MODEL_ID,
         "system": system,
         "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
-        "inferenceConfig": {"maxTokens": 4096, "temperature": 0.7},
+        "inferenceConfig": {"maxTokens": 8192, "temperature": 0.7},
     }
     if GUARDRAIL_ID:
         converse_kwargs["guardrailConfig"] = {
@@ -407,7 +407,14 @@ def _generate_story(
 
     resp = bedrock.converse(**converse_kwargs)
     raw_text = resp["output"]["message"]["content"][0]["text"]
-    story = _extract_json(raw_text)
+    stop_reason = resp.get("stopReason")
+    if not raw_text.strip():
+        raise ValueError(f"Empty Bedrock response (stopReason={stop_reason})")
+    try:
+        story = _extract_json(raw_text)
+    except json.JSONDecodeError as exc:
+        print(f"Bedrock non-JSON (stopReason={stop_reason}): {raw_text[:400]!r}")
+        raise ValueError(f"Invalid story JSON (stopReason={stop_reason}): {raw_text[:180]}") from exc
     story = _proofread_tashkeel_pass2(story)
     story = _sanitize_story_tashkeel(story)
     story_id = f"ai-{uuid.uuid4().hex[:8]}"
