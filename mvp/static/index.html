@@ -83,6 +83,7 @@
     .wl-msg { margin-top: 12px; font-weight: 700; min-height: 24px; }
     footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 36px; }
     @media (max-width: 820px) { .hero, .preview-grid, .grid-3, .demo-strip { grid-template-columns: 1fr; } h1 { font-size: 2rem; } }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -242,23 +243,36 @@
     </section>
 
     <section id="waitlist" class="waitlist">
-      <h2 id="wlHeading">Get Early Family Access</h2>
-      <p id="wlSub">Be the first to try RawiNest on iOS &amp; Android — and get <strong>3 months free</strong> at launch.</p>
-      <form id="wlForm" class="wl-form">
-        <input type="email" id="wlEmail" required placeholder="Parent email address" />
-        <select id="wlLang" aria-label="Support language">
-          <option value="en">English</option>
-          <option value="fr">Français</option>
-          <option value="de">Deutsch</option>
-          <option value="es">Español</option>
-        </select>
-        <select id="wlAge" aria-label="Child age">
-          <option value="2-5">Age 2–5</option>
-          <option value="6-9" selected>Age 6–9</option>
-          <option value="10-14">Age 10–14</option>
-        </select>
-        <button type="submit" class="btn" style="background:#fff;color:#0f7e78">Join Waitlist</button>
-      </form>
+      <h2 id="wlHeading">Sign In or Create Your Family Account</h2>
+      <p id="wlSub">One free account — stories, progress, stars &amp; Arabic letters synced across all your devices.</p>
+
+      <div id="authLoggedOut">
+        <form id="authForm" class="wl-form" style="max-width:680px;margin:0 auto">
+          <input type="email" id="authEmail" required placeholder="Parent email address" autocomplete="email" />
+          <input type="password" id="authPass" required placeholder="Password (min 8 chars + number)" autocomplete="current-password" />
+          <select id="wlLang" aria-label="Support language">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+          </select>
+          <button type="submit" id="authSignInBtn" class="btn" style="background:#fff;color:#0f7e78">Sign In</button>
+          <button type="button" id="authSignUpBtn" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border:1.5px solid rgba(255,255,255,0.75)">Create Account</button>
+        </form>
+        <div id="authCodeRow" class="wl-form hidden" style="max-width:420px;margin:12px auto 0">
+          <input type="text" id="authCode" placeholder="6-digit email verification code" inputmode="numeric" />
+          <button type="button" id="authVerifyBtn" class="btn" style="background:#f5b700;color:#182b2d">Verify Code</button>
+        </div>
+      </div>
+
+      <div id="authLoggedIn" class="hidden" style="margin-top:10px">
+        <p id="authWelcomeEmail" style="font-weight:800;margin:0 0 12px"></p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <a href="/app.html" id="authOpenAppBtn" class="btn" style="background:#fff;color:#0f7e78">Open My Library →</a>
+          <button type="button" id="authSignOutBtn" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border:1.5px solid rgba(255,255,255,0.75)">Sign Out</button>
+        </div>
+      </div>
+
       <div id="wlMsg" class="wl-msg"></div>
     </section>
 
@@ -332,7 +346,7 @@
 
     const I18N = {
       en: {
-        navPreview: "Free Story Preview", navApp: "Join Waitlist",
+        navPreview: "Free Story Preview", navApp: "Sign In",
         heroTitle: "Arabic becomes their favorite story.",
         heroLead: "Interactive Arabic stories adapted to your child's age, with natural voices and playful vocabulary learning — zero ads.",
         heroJoin: "Join Family Early Access", heroTry: "Try Free Story ↓",
@@ -359,7 +373,7 @@
         footer: "🪺 RawiNest · Safe, ad-free Arabic learning for families worldwide",
       },
       fr: {
-        navPreview: "Histoire gratuite", navApp: "S'inscrire",
+        navPreview: "Histoire gratuite", navApp: "Connexion",
         heroTitle: "L'arabe devient leur histoire préférée.",
         heroLead: "Des histoires interactives en arabe, adaptées à l'âge de vos enfants, avec des voix naturelles et un apprentissage ludique du vocabulaire — sans publicité.",
         heroJoin: "Rejoindre l'accès anticipé", heroTry: "Essayer une histoire ↓",
@@ -413,7 +427,7 @@
         footer: "🪺 RawiNest · Sicher und werbefrei Arabisch lernen",
       },
       es: {
-        navPreview: "Cuento gratis", navApp: "Unirme",
+        navPreview: "Cuento gratis", navApp: "Entrar",
         heroTitle: "El árabe se convierte en su cuento favorito.",
         heroLead: "Cuentos interactivos en árabe adaptados a la edad de tu hijo, con voces naturales y vocabulario divertido — sin anuncios.",
         heroJoin: "Unirme al acceso anticipado", heroTry: "Probar cuento gratis ↓",
@@ -488,11 +502,22 @@
       document.getElementById("t2Sub").textContent = t.t2Sub;
       document.getElementById("t3Title").textContent = t.t3Title;
       document.getElementById("t3Sub").textContent = t.t3Sub;
-      document.getElementById("wlHeading").textContent = t.wlHeading;
-      document.getElementById("wlSub").innerHTML = t.wlSub;
-      document.querySelector("#wlForm button[type='submit']").textContent = t.wlBtn;
-      const wlEmailEl = document.getElementById("wlEmail");
-      if (wlEmailEl && t.wlEmailPh) wlEmailEl.placeholder = t.wlEmailPh;
+      document.getElementById("wlHeading").textContent = t.authTitle || t.wlHeading;
+      document.getElementById("wlSub").innerHTML = t.authSub || t.wlSub;
+      const ae = document.getElementById("authEmail");
+      if (ae && t.wlEmailPh) ae.placeholder = t.wlEmailPh;
+      const ap = document.getElementById("authPass");
+      if (ap && t.authPassPh) ap.placeholder = t.authPassPh;
+      const asi = document.getElementById("authSignInBtn");
+      if (asi && t.authSignIn) asi.textContent = t.authSignIn;
+      const asu = document.getElementById("authSignUpBtn");
+      if (asu && t.authSignUp) asu.textContent = t.authSignUp;
+      const avb = document.getElementById("authVerifyBtn");
+      if (avb && t.authVerify) avb.textContent = t.authVerify;
+      const aoa = document.getElementById("authOpenAppBtn");
+      if (aoa && t.authOpen) aoa.textContent = t.authOpen;
+      const aso = document.getElementById("authSignOutBtn");
+      if (aso && t.authSignOut) aso.textContent = t.authSignOut;
       document.querySelector("footer").textContent = t.footer;
       renderPreview();
       if (typeof renderMiniFlash === "function") renderMiniFlash();
@@ -555,38 +580,168 @@
       tile.addEventListener("click", () => playPreviewAudio(tile.dataset.say));
     });
 
-    document.getElementById("wlForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById("wlMsg");
-      const curT = I18N[document.getElementById("wlLang").value] || I18N.en;
-      msg.textContent = curT.wlJoining || "Joining...";
+    const COGNITO_REGION = "us-east-1";
+    const COGNITO_CLIENT_ID = "1nhhavkihvna0mb0me0ikfs60q";
+    const COGNITO_ENDPOINT = `https://cognito-idp.${COGNITO_REGION}.amazonaws.com/`;
+
+    async function cognitoCall(target, payload) {
+      const resp = await fetch(COGNITO_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-amz-json-1.1",
+          "X-Amz-Target": `AWSCognitoIdentityProviderService.${target}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.message || data.__type || "Auth failed");
+      return data;
+    }
+
+    function decodeJwtPayload(token) {
       try {
-        const resp = await fetch("/api/waitlist", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: document.getElementById("wlEmail").value,
-            language: document.getElementById("wlLang").value,
-            child_age: document.getElementById("wlAge").value,
-          }),
-        });
-        const data = await resp.json();
-        if (resp.ok) {
-          const lang = document.getElementById("wlLang").value || "en";
-          const emailNorm = (data.email || "").trim().toLowerCase();
-          localStorage.setItem("rawinest_ui_lang", lang);
-          if (emailNorm) {
-            localStorage.setItem("rawinest_parent_email", emailNorm);
-            localStorage.setItem("rawinest_owner_id", `email:${emailNorm}`);
-          }
-          msg.textContent = curT.wlWelcome || "🎉 Welcome to RawiNest! Opening your private library...";
-          setTimeout(() => { window.location.href = "/app.html"; }, 900);
-        } else {
-          msg.textContent = data.error || curT.wlErr || "Could not join right now. Please try again.";
-        }
-      } catch {
-        msg.textContent = curT.wlNetErr || "Network error. Please try again.";
+        const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        return JSON.parse(atob(part));
+      } catch { return {}; }
+    }
+
+    function getAuthSession() {
+      try { return JSON.parse(localStorage.getItem("rawinest_cognito") || "null"); } catch { return null; }
+    }
+
+    function renderLandingAuth() {
+      const sess = getAuthSession();
+      const lo = document.getElementById("authLoggedOut");
+      const li = document.getElementById("authLoggedIn");
+      if (sess?.idToken) {
+        lo.classList.add("hidden");
+        li.classList.remove("hidden");
+        document.getElementById("authWelcomeEmail").textContent = `✅ ${sess.email || "Signed in"}`;
+      } else {
+        lo.classList.remove("hidden");
+        li.classList.add("hidden");
       }
+    }
+
+    Object.assign(I18N.en, {
+      authTitle: "Sign In or Create Your Family Account",
+      authSub: "One free account — stories, stars & Arabic letters synced across all your devices.",
+      authPassPh: "Password (min 8 chars + number)",
+      authSignIn: "Sign In", authSignUp: "Create Account", authVerify: "Verify Code",
+      authOpen: "Open My Library →", authSignOut: "Sign Out",
+    });
+    Object.assign(I18N.fr, {
+      authTitle: "Connexion ou création de compte famille",
+      authSub: "Un seul compte gratuit — histoires, étoiles et lettres synchronisées sur tous vos appareils.",
+      authPassPh: "Mot de passe (min 8 caractères + chiffre)",
+      authSignIn: "Connexion", authSignUp: "Créer un compte", authVerify: "Vérifier",
+      authOpen: "Ouvrir ma bibliothèque →", authSignOut: "Déconnexion",
+    });
+    Object.assign(I18N.de, {
+      authTitle: "Anmelden oder Familienkonto erstellen",
+      authSub: "Ein kostenloses Konto — Geschichten, Sterne & Buchstaben auf allen Geräten synchronisiert.",
+      authPassPh: "Passwort (mind. 8 Zeichen + Zahl)",
+      authSignIn: "Anmelden", authSignUp: "Konto erstellen", authVerify: "Code prüfen",
+      authOpen: "Meine Bibliothek öffnen →", authSignOut: "Abmelden",
+    });
+    Object.assign(I18N.es, {
+      authTitle: "Inicia sesión o crea tu cuenta familiar",
+      authSub: "Una sola cuenta gratis — cuentos, estrellas y letras sincronizadas en todos tus dispositivos.",
+      authPassPh: "Contraseña (mín. 8 caracteres + número)",
+      authSignIn: "Entrar", authSignUp: "Crear cuenta", authVerify: "Verificar",
+      authOpen: "Abrir mi biblioteca →", authSignOut: "Salir",
+    });
+
+    renderLandingAuth();
+    applyLandingLang(localStorage.getItem("rawinest_ui_lang") || "en");
+
+    async function doCognitoSignIn(email, password) {
+      const msg = document.getElementById("wlMsg");
+      msg.textContent = "Signing in...";
+      const res = await cognitoCall("InitiateAuth", {
+        AuthFlow: "USER_PASSWORD_AUTH",
+        ClientId: COGNITO_CLIENT_ID,
+        AuthParameters: { USERNAME: email, PASSWORD: password },
+      });
+      const auth = res.AuthenticationResult || {};
+      const claims = decodeJwtPayload(auth.IdToken || "");
+      const lang = document.getElementById("wlLang").value || "en";
+      localStorage.setItem("rawinest_ui_lang", lang);
+      localStorage.setItem("rawinest_parent_email", claims.email || email);
+      localStorage.setItem("rawinest_owner_id", `cognito:${claims.sub || ""}`);
+      localStorage.setItem("rawinest_cognito", JSON.stringify({
+        email: claims.email || email,
+        sub: claims.sub || "",
+        idToken: auth.IdToken,
+        refreshToken: auth.RefreshToken,
+      }));
+      msg.textContent = "🎉 Welcome! Opening your library...";
+      setTimeout(() => { window.location.href = "/app.html"; }, 500);
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+      const password = document.getElementById("authPass").value || "";
+      const msg = document.getElementById("wlMsg");
+      try {
+        await doCognitoSignIn(email, password);
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("authSignUpBtn").addEventListener("click", async () => {
+      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+      const password = document.getElementById("authPass").value || "";
+      const msg = document.getElementById("wlMsg");
+      if (!email || password.length < 8) {
+        msg.textContent = "Enter your email and a password (min 8 chars + number).";
+        return;
+      }
+      try {
+        msg.textContent = "Creating your account...";
+        await cognitoCall("SignUp", {
+          ClientId: COGNITO_CLIENT_ID,
+          Username: email,
+          Password: password,
+          UserAttributes: [{ Name: "email", Value: email }],
+        });
+        document.getElementById("authCodeRow").classList.remove("hidden");
+        msg.textContent = "📩 Check your email for the 6-digit verification code.";
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("authVerifyBtn").addEventListener("click", async () => {
+      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+      const password = document.getElementById("authPass").value || "";
+      const code = (document.getElementById("authCode").value || "").trim();
+      const msg = document.getElementById("wlMsg");
+      if (!email || !code) {
+        msg.textContent = "Enter the 6-digit verification code from your email.";
+        return;
+      }
+      try {
+        msg.textContent = "Verifying...";
+        await cognitoCall("ConfirmSignUp", {
+          ClientId: COGNITO_CLIENT_ID,
+          Username: email,
+          ConfirmationCode: code,
+        });
+        document.getElementById("authCodeRow").classList.add("hidden");
+        msg.textContent = "✅ Email verified! Signing you in...";
+        if (password) await doCognitoSignIn(email, password);
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("authSignOutBtn").addEventListener("click", () => {
+      localStorage.removeItem("rawinest_cognito");
+      renderLandingAuth();
+      document.getElementById("wlMsg").textContent = "Signed out.";
     });
   </script>
 </body>

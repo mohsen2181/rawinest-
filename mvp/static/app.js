@@ -541,8 +541,7 @@ function bindCloudSyncHandlers() {
 
   $("csSignOutBtn")?.addEventListener("click", () => {
     setAuthSession(null);
-    renderCloudSyncUI();
-    setMsg("Signed out (local progress kept on this device).");
+    window.location.href = "/";
   });
 }
 
@@ -2186,6 +2185,13 @@ function openParentModal() {
 }
 
 async function init() {
+  const preParams = new URLSearchParams(window.location.search);
+  const hasSharedStory = Boolean((preParams.get("story") || "").trim());
+  if (!hasSharedStory && !getAuthSession()?.idToken) {
+    window.location.replace("/#waitlist");
+    return;
+  }
+
   state.stories = await loadStoriesWithFallback();
   if ($("langSelect")) $("langSelect").value = state.lang;
   bindCloudSyncHandlers();
