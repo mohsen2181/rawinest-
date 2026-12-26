@@ -493,7 +493,10 @@ select, input[type="text"], input[type="password"] {
 .flash-main-tr { font-size: 1.5rem; font-weight: 800; color: var(--accent-dark); margin-bottom: 10px; }
 .flash-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
 
-.reader-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.reader-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.reader-top-actions { display: flex; align-items: center; gap: 10px; }
+.print-btn { border-color: #99d5cf; color: var(--accent-dark); background: #effaf9; font-weight: 700; }
+.print-btn:hover { background: #dff4f2; }
 .toggle-wrap { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 
 .progress-track { width: 100%; height: 8px; background: #dceceb; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }

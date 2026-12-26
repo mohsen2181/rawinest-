@@ -829,6 +829,362 @@ function renderFlashcards() {
   $("flashcard").classList.toggle("mastered", Boolean(w.mastered));
 }
 
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function openPrintableBooklet(story) {
+  if (!story) return;
+  const win = window.open("", "_blank", "width=900,height=720");
+  if (!win) {
+    alert("Please allow pop-ups for RawiNest to open your printable PDF storybook.");
+    return;
+  }
+
+  const lang = state.lang || "en";
+  const showTash = Boolean(state.showTashkeel);
+  const childName = (state.progress?.childName || "").trim();
+  const titleAr = showTash ? (story.title_ar_tashkeel || story.title_ar_plain) : (story.title_ar_plain || story.title_ar_tashkeel);
+  const titleTr = story.title_translations?.[lang] || story.title_translations?.en || "";
+  const coverSrc = new URL(storyCoverUrl(story), location.origin).href;
+  const tierLabels = {
+    sprout: "Sprout · Ages 2–5",
+    explorer: "Explorer · Ages 6–9",
+    navigator: "Navigator · Ages 10–14",
+  };
+  const tierLabel = tierLabels[story.age_tier] || "RawiNest Story";
+  const scenes = Array.isArray(story.scenes) ? story.scenes : [];
+
+  const seenWords = new Set();
+  const vocabList = [];
+  scenes.forEach((sc) => {
+    (sc.glossary || []).forEach((w) => {
+      const key = stripTashkeel(w.word_ar || "").trim();
+      if (!key || seenWords.has(key)) return;
+      seenWords.add(key);
+      vocabList.push(w);
+    });
+  });
+
+  const speakerIcons = {
+    narrator: "🎙️",
+    mom: "👩",
+    dad: "👨",
+    child: "🧒",
+    grandpa: "👴",
+    grandma: "👵",
+  };
+
+  const scenePagesHtml = scenes
+    .map((sc, idx) => {
+      const imgUrl = new URL(sc.illustration_url || storyCoverUrl(story), location.origin).href;
+      const bodyAr = showTash
+        ? (sc.text_ar_tashkeel || sc.text_ar_plain || "")
+        : (sc.text_ar_plain || sc.text_ar_tashkeel || "");
+      const dialogue = Array.isArray(sc.dialogue) ? sc.dialogue : [];
+      const dialogueHtml = dialogue.length
+        ? `<div class="dlg-list" dir="rtl">${dialogue
+            .map((ln) => {
+              const spk = (ln.speaker || "narrator").toLowerCase();
+              const icon = speakerIcons[spk] || "💬";
+              const txt = showTash
+                ? (ln.text_ar_tashkeel || ln.text_ar_plain || "")
+                : (ln.text_ar_plain || ln.text_ar_tashkeel || "");
+              return `<div class="dlg-item"><strong>${icon} ${escapeHtml(ln.speaker_label || spk)}</strong><span class="ar">${escapeHtml(txt)}</span></div>`;
+            })
+            .join("")}</div>`
+        : "";
+      const choices = Array.isArray(sc.choices) ? sc.choices : [];
+      const choiceHtml = choices.length
+        ? `<div class="choice-note"><strong>✨ Story Moment:</strong> ${choices
+            .map((c) => `<span class="ar-inline">${escapeHtml(c.label_ar || c.text_ar || "")}</span>`)
+            .join(" · ")}</div>`
+        : "";
+      return `
+      <section class="book-page">
+        <div class="page-head">
+          <span class="brand-mini">RawiNest · راوي نيست</span>
+          <span class="page-num">Page ${idx + 1} of ${scenes.length}</span>
+        </div>
+        <div class="scene-frame">
+          <img src="${escapeHtml(imgUrl)}" alt="Scene ${idx + 1}" />
+        </div>
+        <div class="scene-body ar" dir="rtl">${escapeHtml(bodyAr)}</div>
+        ${dialogueHtml}
+        ${choiceHtml}
+      </section>`;
+    })
+    .join("");
+
+  const vocabHtml = vocabList.length
+    ? `<section class="book-page vocab-page">
+        <div class="page-head">
+          <span class="brand-mini">RawiNest · راوي نيست</span>
+          <span class="page-num">My New Words</span>
+        </div>
+        <h2 class="vocab-title">📚 My New Arabic Words</h2>
+        <p class="vocab-sub">Review these words together after reading your story!</p>
+        <div class="vocab-grid" dir="rtl">
+          ${vocabList
+            .map((w) => {
+              const tr = w.translations?.[lang] || w.translations?.en || "";
+              const trAll = ["en", "fr", "de", "es"]
+                .filter((c) => w.translations?.[c])
+                .map((c) => `<span><strong>${c.toUpperCase()}:</strong> ${escapeHtml(w.translations[c])}</span>`)
+                .join(" · ");
+              return `<div class="vocab-card">
+                <div class="vocab-ar ar">${escapeHtml(w.word_ar || "")}</div>
+                <div class="vocab-main" dir="ltr">${escapeHtml(tr)}</div>
+                <div class="vocab-all" dir="ltr">${trAll}</div>
+              </div>`;
+            })
+            .join("")}
+        </div>
+        <div class="keepsake-footer">
+          <strong>RawiNest</strong> — Arabic storytelling &amp; vocabulary companion · storrytelling.mycloudhomelab.click
+        </div>
+      </section>`
+    : "";
+
+  const html = `<!DOCTYPE html>
+<html lang="${escapeHtml(lang)}">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(titleTr || "RawiNest Storybook")} — Printable Booklet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@600;700;800&display=swap" />
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Nunito", system-ui, sans-serif;
+      background: #eef4f3;
+      color: #163033;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .ar { font-family: "Amiri", Georgia, serif; }
+    .ar-inline { font-family: "Amiri", Georgia, serif; font-size: 1.15em; }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #0f4c4c;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+    .toolbar button {
+      background: #f5b700;
+      color: #182b2d;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .book-page {
+      width: 190mm;
+      min-height: 268mm;
+      margin: 18px auto;
+      background: #fffdf7;
+      border: 3px solid #cce7e4;
+      border-radius: 22px;
+      padding: 18mm 16mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 30px rgba(15, 76, 76, 0.08);
+      page-break-after: always;
+      break-after: page;
+    }
+    .book-page:last-child { page-break-after: auto; break-after: auto; }
+    .cover-page {
+      background: linear-gradient(165deg, #e8f7f5 0%, #fffdf7 50%, #fef6de 100%);
+      border: 4px solid #14a098;
+      text-align: center;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: #14a098;
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+    }
+    .cover-art {
+      width: 100%;
+      max-width: 132mm;
+      height: 102mm;
+      object-fit: cover;
+      border-radius: 22px;
+      border: 4px solid #fff;
+      box-shadow: 0 12px 26px rgba(15, 76, 76, 0.14);
+    }
+    .cover-title-ar {
+      font-size: 3rem;
+      line-height: 1.5;
+      color: #0f4c4c;
+      margin: 12px 0 4px;
+    }
+    .cover-title-tr {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #466669;
+      margin: 0 0 12px;
+    }
+    .cover-for {
+      display: inline-block;
+      background: #fef3c7;
+      border: 2px dashed #f59e0b;
+      color: #92400e;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .cover-tier { font-size: 0.9rem; font-weight: 700; color: #5c7678; margin-top: 8px; }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #e1efed;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: #5c7678;
+      font-weight: 700;
+    }
+    .brand-mini { color: #14a098; font-weight: 800; }
+    .scene-frame {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .scene-frame img {
+      width: 100%;
+      max-height: 112mm;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 2px solid #d9eeec;
+    }
+    .scene-body {
+      font-size: 2rem;
+      line-height: 2;
+      color: #163033;
+      text-align: center;
+      padding: 12px 10px;
+      background: #fff;
+      border: 1.5px solid #e7f2f1;
+      border-radius: 16px;
+    }
+    .dlg-list { margin-top: 12px; display: grid; gap: 8px; }
+    .dlg-item {
+      background: #f3faf9;
+      border: 1px solid #d5ece9;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dlg-item strong { font-size: 0.8rem; color: #0f766e; }
+    .dlg-item .ar { font-size: 1.45rem; line-height: 1.75; }
+    .choice-note {
+      margin-top: 12px;
+      background: #fef9e7;
+      border: 1.5px dashed #eab308;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      color: #713f12;
+      text-align: center;
+    }
+    .vocab-title { text-align: center; font-size: 1.7rem; color: #0f4c4c; margin: 4px 0 2px; }
+    .vocab-sub { text-align: center; color: #5c7678; margin: 0 0 18px; font-size: 0.95rem; }
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      align-content: start;
+    }
+    .vocab-card {
+      background: #fff;
+      border: 1.5px solid #d9eeec;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .vocab-ar { font-size: 2rem; line-height: 1.5; color: #0f4c4c; font-weight: 700; }
+    .vocab-main { font-size: 1rem; font-weight: 800; color: #163033; margin-top: 2px; }
+    .vocab-all { font-size: 0.72rem; color: #5c7678; margin-top: 4px; }
+    .keepsake-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1.5px solid #e1efed;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #5c7678;
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .book-page {
+        margin: 0;
+        width: 100%;
+        min-height: 266mm;
+        box-shadow: none;
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>📖 <strong>RawiNest Keepsake Storybook</strong> — ready to print or save as PDF</span>
+    <button type="button" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+
+  <section class="book-page cover-page">
+    <div class="cover-badge">✨ RawiNest · راوي نيست</div>
+    <img class="cover-art" src="${escapeHtml(coverSrc)}" alt="Story cover" />
+    <div>
+      <h1 class="cover-title-ar ar" dir="rtl">${escapeHtml(titleAr)}</h1>
+      <p class="cover-title-tr">${escapeHtml(titleTr)}</p>
+      ${childName ? `<div class="cover-for">💛 Created especially for ${escapeHtml(childName)}</div>` : `<div class="cover-for">💛 Personalized Arabic Storybook</div>`}
+      <div class="cover-tier">${escapeHtml(tierLabel)}</div>
+    </div>
+    <div class="keepsake-footer" style="width:100%;margin-top:0">
+      Read together · Learn Arabic naturally · Ad-free &amp; Child-safe
+    </div>
+  </section>
+
+  ${scenePagesHtml}
+  ${vocabHtml}
+</body>
+</html>`;
+
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
+
 function openStory(story, startScene = 0) {
   state.activeStory = story;
   state.sceneIndex = Math.min(startScene, Math.max(0, (story.scenes || []).length - 1));
@@ -1244,6 +1600,10 @@ async function init() {
   $("tashkeelToggle").addEventListener("change", (e) => {
     state.showTashkeel = e.target.checked;
     renderScene();
+  });
+
+  $("printPdfBtn")?.addEventListener("click", () => {
+    if (state.activeStory) openPrintableBooklet(state.activeStory);
   });
 
   $("prevSceneBtn").addEventListener("click", () => {
