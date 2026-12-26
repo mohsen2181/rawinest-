@@ -577,8 +577,36 @@ const SPEAKER_EMOJI = {
   child: "🧒",
 };
 
+function clearKaraokeHighlights() {
+  document.querySelectorAll(".read-word.karaoke-active").forEach((el) => el.classList.remove("karaoke-active"));
+}
+
+function attachKaraokeSync(audio, marks) {
+  if (!Array.isArray(marks) || !marks.length) return;
+  const wordEls = Array.from(document.querySelectorAll("#sceneText .read-word"));
+  if (!wordEls.length) return;
+
+  let lastIdx = -1;
+  const sync = () => {
+    const ms = audio.currentTime * 1000;
+    let activeIdx = -1;
+    for (let i = 0; i < marks.length; i++) {
+      if (marks[i].time <= ms) activeIdx = i;
+      else break;
+    }
+    if (activeIdx !== lastIdx) {
+      lastIdx = activeIdx;
+      wordEls.forEach((el, idx) => el.classList.toggle("karaoke-active", idx === activeIdx));
+    }
+  };
+  audio.addEventListener("timeupdate", sync);
+  audio.addEventListener("ended", clearKaraokeHighlights);
+  audio.addEventListener("pause", () => { if (audio.ended) clearKaraokeHighlights(); });
+}
+
 async function speakArabic(text, character = "", mode = "story") {
   if (!text) return;
+  clearKaraokeHighlights();
   if (activeAudio) {
     activeAudio.pause();
     activeAudio = null;
@@ -600,9 +628,12 @@ async function speakArabic(text, character = "", mode = "story") {
         const audio = new Audio(data.audio_url);
         audio.playbackRate = state.speed;
         activeAudio = audio;
+        if (mode === "story" && !character && Array.isArray(data.marks) && data.marks.length) {
+          attachKaraokeSync(audio, data.marks);
+        }
         await new Promise((resolve) => {
-          audio.onended = resolve;
-          audio.onerror = resolve;
+          audio.onended = () => { clearKaraokeHighlights(); resolve(); };
+          audio.onerror = () => { clearKaraokeHighlights(); resolve(); };
           audio.play().catch(resolve);
         });
         return;
@@ -1471,6 +1502,159 @@ function renderFlashcards() {
   $("flashcard").classList.toggle("mastered", Boolean(w.mastered));
 }
 
+let lgScoreVal = 0;
+let lgCurrent = null;
+let wordsActiveMode = "flash";
+
+function setWordsMode(mode) {
+  wordsActiveMode = mode;
+  document.querySelectorAll("#wordsModeTabs .wm-tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.wmode === mode);
+  });
+  const hasWords = state.progress.words.length > 0;
+  $("wordsEmpty")?.classList.toggle("hidden", hasWords);
+  $("flashcardArea")?.classList.toggle("hidden", !hasWords || mode !== "flash");
+  $("listenGameArea")?.classList.toggle("hidden", !hasWords || mode !== "listen");
+  $("matchGameArea")?.classList.toggle("hidden", !hasWords || mode !== "match");
+  if (hasWords && mode === "flash") renderFlashcards();
+  if (hasWords && mode === "listen") renderListenGame();
+  if (hasWords && mode === "match") renderMyWordsMatchGame();
+}
+
+function renderListenGame() {
+  const words = state.progress.words;
+  const optsEl = $("lgOptions");
+  const fbEl = $("lgFeedback");
+  const nextBtn = $("lgNextBtn");
+  const scoreEl = $("lgScore");
+  if (!optsEl || !words.length) return;
+
+  if (scoreEl) scoreEl.textContent = `Score: ${lgScoreVal}`;
+  if (fbEl) fbEl.textContent = "";
+  if (nextBtn) nextBtn.classList.add("hidden");
+
+  const picked = words[Math.floor(Math.random() * words.length)];
+  lgCurrent = picked;
+  if ($("lgWordPrompt")) $("lgWordPrompt").textContent = picked.word_ar;
+
+  const distractors = shuffleArray(words.filter((w) => w.word_ar !== picked.word_ar)).slice(0, 3);
+  const choices = shuffleArray([picked, ...distractors]);
+  optsEl.innerHTML = "";
+  choices.forEach((c) => {
+    const tr = c.translations?.[state.lang] || c.translations?.en || c.word_ar;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lg-opt";
+    btn.textContent = tr;
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      optsEl.querySelectorAll(".lg-opt").forEach((b) => (b.disabled = true));
+      if (c.word_ar === picked.word_ar) {
+        btn.classList.add("correct");
+        lgScoreVal += 1;
+        if (scoreEl) scoreEl.textContent = `Score: ${lgScoreVal}`;
+        if (lgScoreVal > 0 && lgScoreVal % 3 === 0) {
+          state.progress.stars += 1;
+          saveProgress();
+          if (fbEl) fbEl.textContent = "🎉 Bravo! 3 in a row — +1 Star!";
+        } else if (fbEl) {
+          fbEl.textContent = "✅ Correct! Well done!";
+        }
+      } else {
+        btn.classList.add("wrong");
+        const correctTr = picked.translations?.[state.lang] || picked.translations?.en || "";
+        if (fbEl) fbEl.textContent = `Almost! It means: ${correctTr}`;
+      }
+      if (nextBtn) nextBtn.classList.remove("hidden");
+    });
+    optsEl.appendChild(btn);
+  });
+
+  if ($("lgPlayBtn")) $("lgPlayBtn").onclick = () => speakArabic(picked.word_ar, "", "word");
+  if (nextBtn) nextBtn.onclick = () => renderListenGame();
+  speakArabic(picked.word_ar, "", "word");
+}
+
+function renderMyWordsMatchGame() {
+  const words = state.progress.words;
+  const arCol = $("mgArCol");
+  const trCol = $("mgTrCol");
+  const statusEl = $("mgStatus");
+  const shuffleBtn = $("mgShuffleBtn");
+  if (!arCol || !trCol || !words.length) return;
+
+  const pairs = shuffleArray(words).slice(0, Math.min(4, words.length)).map((w) => ({
+    id: stripTashkeel(w.word_ar || "").trim(),
+    ar: state.showTashkeel ? w.word_ar : stripTashkeel(w.word_ar),
+    arSpeak: w.word_ar,
+    tr: w.translations?.[state.lang] || w.translations?.en || "",
+  })).filter((p) => p.id && p.tr);
+
+  const trItems = shuffleArray(pairs);
+  let selectedAr = null;
+  const matched = new Set();
+
+  arCol.innerHTML = "";
+  trCol.innerHTML = "";
+  if (statusEl) statusEl.textContent = appT().puzzleProgress(0, pairs.length);
+
+  pairs.forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "puzzle-tile ar-text";
+    btn.dataset.id = item.id;
+    btn.textContent = item.ar;
+    btn.addEventListener("click", () => {
+      if (matched.has(item.id)) return;
+      arCol.querySelectorAll(".puzzle-tile").forEach((b) => b.classList.remove("selected", "wrong"));
+      btn.classList.add("selected");
+      selectedAr = item;
+      speakArabic(item.arSpeak, "", "word");
+    });
+    arCol.appendChild(btn);
+  });
+
+  trItems.forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "puzzle-tile";
+    btn.dataset.id = item.id;
+    btn.textContent = item.tr;
+    btn.addEventListener("click", () => {
+      if (matched.has(item.id) || !selectedAr) {
+        if (!selectedAr && statusEl) statusEl.textContent = appT().puzzlePickAr;
+        return;
+      }
+      if (item.id === selectedAr.id) {
+        matched.add(item.id);
+        const arBtn = arCol.querySelector(`.puzzle-tile[data-id="${CSS.escape(item.id)}"]`);
+        if (arBtn) {
+          arBtn.classList.remove("selected");
+          arBtn.classList.add("matched");
+          arBtn.disabled = true;
+        }
+        btn.classList.add("matched");
+        btn.disabled = true;
+        selectedAr = null;
+        if (matched.size === pairs.length) {
+          state.progress.stars += 1;
+          saveProgress();
+          if (statusEl) statusEl.textContent = "🎉 All matched! +1 Star earned!";
+        } else if (statusEl) {
+          statusEl.textContent = appT().puzzleGood(matched.size, pairs.length);
+        }
+      } else {
+        btn.classList.add("wrong");
+        if (statusEl) statusEl.textContent = appT().puzzleMiss;
+        setTimeout(() => btn.classList.remove("wrong"), 500);
+      }
+    });
+    trCol.appendChild(btn);
+  });
+
+  if (shuffleBtn) shuffleBtn.onclick = () => renderMyWordsMatchGame();
+}
+
 function escapeHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -2000,7 +2184,7 @@ function renderScene() {
     });
     if (match) {
       const span = document.createElement("span");
-      span.className = "inline-word" + (savedSet.has(stripTashkeel(match.word_ar)) ? " saved" : "");
+      span.className = "read-word inline-word" + (savedSet.has(stripTashkeel(match.word_ar)) ? " saved" : "");
       span.textContent = token;
       span.addEventListener("click", () => {
         span.classList.add("saved");
@@ -2008,7 +2192,10 @@ function renderScene() {
       });
       sceneTextEl.appendChild(span);
     } else {
-      sceneTextEl.appendChild(document.createTextNode(token));
+      const span = document.createElement("span");
+      span.className = "read-word";
+      span.textContent = token;
+      sceneTextEl.appendChild(span);
     }
   });
 
@@ -2292,7 +2479,10 @@ async function init() {
     showView("wordsPanel");
     setActiveNav("navWords");
     state.flashFlipped = false;
-    renderFlashcards();
+    setWordsMode(wordsActiveMode);
+  });
+  document.querySelectorAll("#wordsModeTabs .wm-tab").forEach((tab) => {
+    tab.addEventListener("click", () => setWordsMode(tab.dataset.wmode));
   });
   $("navAlphabet")?.addEventListener("click", () => {
     window.speechSynthesis?.cancel();

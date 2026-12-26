@@ -594,6 +594,16 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         f"{voice}:{engine}:{mode_key}:{rate}:{lead_ms}:{trail_ms}:{clean}".encode("utf-8")
     ).hexdigest()[:20]
     s3_key = f"audio/{digest}.mp3"
+    marks_key = f"audio/{digest}.marks.json"
+
+    def _load_marks() -> list:
+        if mode_key != "story":
+            return []
+        try:
+            obj = s3.get_object(Bucket=BUCKET_NAME, Key=marks_key)
+            return json.loads(obj["Body"].read().decode("utf-8"))
+        except Exception:
+            return []
 
     try:
         s3.head_object(Bucket=BUCKET_NAME, Key=s3_key)
@@ -604,6 +614,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
             "mode": mode_key,
             "rate": rate,
             "character": char_key or None,
+            "marks": _load_marks(),
             "cached": True,
         }
     except ClientError:
@@ -625,6 +636,35 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         ContentType="audio/mpeg",
         CacheControl="public, max-age=31536000, immutable",
     )
+
+    marks = []
+    if mode_key == "story":
+        try:
+            sm = polly.synthesize_speech(
+                Text=ssml_text,
+                TextType="ssml",
+                OutputFormat="json",
+                SpeechMarkTypes=["word"],
+                VoiceId=voice,
+                Engine=engine,
+                LanguageCode=lang_code,
+            )
+            raw_lines = sm["AudioStream"].read().decode("utf-8").splitlines()
+            for line in raw_lines:
+                if line.strip():
+                    item = json.loads(line)
+                    marks.append({"time": item.get("time", 0), "value": item.get("value", "")})
+            s3.put_object(
+                Bucket=BUCKET_NAME,
+                Key=marks_key,
+                Body=json.dumps(marks, ensure_ascii=False).encode("utf-8"),
+                ContentType="application/json; charset=utf-8",
+                CacheControl="public, max-age=31536000, immutable",
+            )
+        except Exception as exc:
+            print(f"Speech marks skipped: {exc}")
+            marks = []
+
     return {
         "audio_url": f"/{s3_key}",
         "voice": voice,
@@ -632,6 +672,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         "mode": mode_key,
         "rate": rate,
         "character": char_key or None,
+        "marks": marks,
         "cached": False,
     }
 

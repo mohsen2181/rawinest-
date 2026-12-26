@@ -276,11 +276,17 @@
         </div>
       </main>
 
-      <!-- FLASHCARDS VIEW -->
+      <!-- MY WORDS & GAMES HUB VIEW -->
       <main id="wordsPanel" class="hidden">
         <div class="section-head">
-          <h2>🗂️ My Words Flashcards (<span id="tabWordsCount">0</span>)</h2>
+          <h2>⭐ My Words (<span id="tabWordsCount">0</span>)</h2>
           <button id="backFromWordsBtn" class="ghost-btn" type="button">← Home</button>
+        </div>
+
+        <div class="words-mode-tabs" id="wordsModeTabs" role="tablist">
+          <button type="button" class="wm-tab active" data-wmode="flash">🗂️ Flashcards</button>
+          <button type="button" class="wm-tab" data-wmode="listen">🎧 Listen &amp; Pick</button>
+          <button type="button" class="wm-tab" data-wmode="match">🧩 Match Pairs</button>
         </div>
 
         <div id="wordsEmpty" class="empty-state">
@@ -312,6 +318,32 @@
             <button id="flashMasterBtn" class="primary-btn" type="button">✅ I know it!</button>
             <button id="flashNextBtn" class="ghost-btn" type="button">Next</button>
           </div>
+        </div>
+
+        <!-- LISTEN & PICK AUDIO QUIZ -->
+        <div id="listenGameArea" class="wgame-card hidden">
+          <div class="wgame-head">
+            <strong id="lgTitle">🎧 Listen &amp; Pick the Meaning</strong>
+            <span id="lgScore" class="mastery-pill">Score: 0</span>
+          </div>
+          <div id="lgWordPrompt" class="ar-text lg-word" dir="rtl">?</div>
+          <button id="lgPlayBtn" class="primary-btn" type="button">🔊 Play Word</button>
+          <div id="lgOptions" class="lg-options"></div>
+          <p id="lgFeedback" class="puzzle-status"></p>
+          <button id="lgNextBtn" class="ghost-btn hidden" type="button">Next Word →</button>
+        </div>
+
+        <!-- MATCH PAIRS MINI-GAME -->
+        <div id="matchGameArea" class="wgame-card hidden">
+          <div class="puzzle-head">
+            <strong id="mgTitle">🧩 Match Your Saved Words</strong>
+            <button id="mgShuffleBtn" class="ghost-btn small" type="button">🔄 Play Again</button>
+          </div>
+          <div class="puzzle-cols">
+            <div id="mgArCol" class="puzzle-col" dir="rtl"></div>
+            <div id="mgTrCol" class="puzzle-col" dir="ltr"></div>
+          </div>
+          <p id="mgStatus" class="puzzle-status"></p>
         </div>
       </main>
 
