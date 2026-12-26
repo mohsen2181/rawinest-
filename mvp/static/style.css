@@ -1163,6 +1163,23 @@ select, input[type="text"], input[type="password"] {
 }
 
 .hidden { display: none !important; }
+.subtopic-wrap { margin-top: 10px; padding: 10px 12px; background: #f3faf9; border: 1px solid #cceae6; border-radius: 14px; }
+.subtopic-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+.subtopic-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.subtopic-chip {
+  border: 1.5px solid #b8deda;
+  background: #fff;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.subtopic-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.subtopic-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* ---------- RESPONSIVE MOBILE ---------- */
 @media (max-width: 960px) {

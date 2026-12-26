@@ -99,6 +99,7 @@ const state = {
   topicFilter: "all",
   searchQuery: "",
   createTopic: "space",
+  createSubtopic: "",
   createLangMode: "ar",
   createLength: "short",
   createMultiChar: true,
@@ -1337,6 +1338,7 @@ function applyLocale() {
   $("emptyWordsTitle").textContent = t.emptyTitle;
   $("emptyWordsSub").textContent = t.emptySub;
   applyFullAppLocale();
+  if (typeof renderSubtopics === "function") renderSubtopics();
   updateWelcome();
   updateContinueCard();
   renderWordsPreview();
@@ -2429,13 +2431,99 @@ async function init() {
   });
 
   // Create modal visual topic cards
+const SUBTOPICS_BY_TOPIC = {
+  space: [
+    { id: "astronaut", en: "👩‍🚀 Astronaut", fr: "👩‍🚀 Astronaute", de: "👩‍🚀 Astronaut", es: "👩‍🚀 Astronauta" },
+    { id: "moon and stars", en: "🌙 Moon & Stars", fr: "🌙 Lune & Étoiles", de: "🌙 Mond & Sterne", es: "🌙 Luna y Estrellas" },
+    { id: "rockets", en: "🚀 Rockets", fr: "🚀 Fusées", de: "🚀 Raketen", es: "🚀 Cohetes" },
+    { id: "planets", en: "🪐 Planets", fr: "🪐 Planètes", de: "🪐 Planeten", es: "🪐 Planetas" },
+  ],
+  animals: [
+    { id: "jungle", en: "🐒 Jungle", fr: "🐒 Jungle", de: "🐒 Dschungel", es: "🐒 Selva" },
+    { id: "dinosaurs", en: "🦕 Dinosaurs", fr: "🦕 Dinosaures", de: "🦕 Dinosaurier", es: "🦕 Dinosaurios" },
+    { id: "pets", en: "🐱 Cute Pets", fr: "🐱 Animaux de compagnie", de: "🐱 Haustiere", es: "🐱 Mascotas" },
+    { id: "desert animals", en: "🐪 Desert Animals", fr: "🐪 Désert", de: "🐪 Wüstentiere", es: "🐪 Desierto" },
+  ],
+  football: [
+    { id: "football match", en: "⚽ Football", fr: "⚽ Football", de: "⚽ Fußball", es: "⚽ Fútbol" },
+    { id: "swimming", en: "🏊 Swimming", fr: "🏊 Natation", de: "🏊 Schwimmen", es: "🏊 Natación" },
+    { id: "basketball", en: "🏀 Basketball", fr: "🏀 Basket", de: "🏀 Basketball", es: "🏀 Baloncesto" },
+    { id: "running race", en: "🏃 Running", fr: "🏃 Course", de: "🏃 Laufen", es: "🏃 Carrera" },
+  ],
+  science: [
+    { id: "robots", en: "🤖 Robots", fr: "🤖 Robots", de: "🤖 Roboter", es: "🤖 Robots" },
+    { id: "experiments", en: "🧪 Experiments", fr: "🧪 Expériences", de: "🧪 Experimente", es: "🧪 Experimentos" },
+    { id: "inventions", en: "💡 Inventions", fr: "💡 Inventions", de: "💡 Erfindungen", es: "💡 Inventos" },
+    { id: "weather", en: "🌈 Weather", fr: "🌈 Météo", de: "🌈 Wetter", es: "🌈 Clima" },
+  ],
+  ocean: [
+    { id: "coral reef", en: "🐠 Coral Reef", fr: "🐠 Récif corallien", de: "🐠 Korallenriff", es: "🐠 Arrecife" },
+    { id: "dolphins", en: "🐬 Dolphins", fr: "🐬 Dauphins", de: "🐬 Delfine", es: "🐬 Delfines" },
+    { id: "submarine", en: "🚤 Submarine", fr: "🚤 Sous-marin", de: "🚤 U-Boot", es: "🚤 Submarino" },
+    { id: "treasure map", en: "🗺️ Treasure Map", fr: "🗺️ Carte au trésor", de: "🗺️ Schatzkarte", es: "🗺️ Mapa del tesoro" },
+  ],
+  heritage: [
+    { id: "arab legends", en: "📜 Arab Legends", fr: "📜 Légendes arabes", de: "📜 Arabische Legenden", es: "📜 Leyendas árabes" },
+    { id: "world cities", en: "🏛️ World Cities", fr: "🏛️ Villes du monde", de: "🏛️ Weltstädte", es: "🏛️ Ciudades del mundo" },
+    { id: "ancient history", en: "⏳ Ancient History", fr: "⏳ Histoire ancienne", de: "⏳ Geschichte", es: "⏳ Historia antigua" },
+    { id: "family traditions", en: "🪔 Traditions", fr: "🪔 Traditions", de: "🪔 Traditionen", es: "🪔 Tradiciones" },
+  ],
+  cooking: [
+    { id: "baking bread", en: "🥖 Baking Bread", fr: "🥖 Faire du pain", de: "🥖 Brot backen", es: "🥖 Hacer pan" },
+    { id: "family recipe", en: "🍲 Family Recipe", fr: "🍲 Recette familiale", de: "🍲 Familienrezept", es: "🍲 Receta familiar" },
+    { id: "fruit salad", en: "🍓 Fruit Salad", fr: "🍓 Salade de fruits", de: "🍓 Obstsalat", es: "🍓 Ensalada de frutas" },
+    { id: "sweet treats", en: "🧁 Sweet Treats", fr: "🧁 Douceurs", de: "🧁 Leckereien", es: "🧁 Dulces" },
+  ],
+  nature: [
+    { id: "forest", en: "🌲 Forest", fr: "🌲 Forêt", de: "🌲 Wald", es: "🌲 Bosque" },
+    { id: "gardening", en: "🌻 Gardening", fr: "🌻 Jardinage", de: "🌻 Gärtnern", es: "🌻 Jardinería" },
+    { id: "mountains", en: "⛰️ Mountains", fr: "⛰️ Montagnes", de: "⛰️ Berge", es: "⛰️ Montañas" },
+    { id: "seasons", en: "🍂 Seasons", fr: "🍂 Saisons", de: "🍂 Jahreszeiten", es: "🍂 Estaciones" },
+  ],
+};
+
+function renderSubtopics() {
+  const wrap = $("createSubtopicChips");
+  const lbl = $("createSubtopicLabel");
+  if (!wrap) return;
+  const lang = state.lang || "en";
+  const lblMap = { en: "Optional sub-topic:", fr: "Sous-thème (optionnel) :", de: "Unterthema (optional):", es: "Subtema (opcional):" };
+  const anyMap = { en: "✨ Surprise me", fr: "✨ Surprends-moi", de: "✨ Überrasch mich", es: "✨ Sorpréndeme" };
+  if (lbl) lbl.textContent = lblMap[lang] || lblMap.en;
+  const items = SUBTOPICS_BY_TOPIC[state.createTopic] || [];
+  wrap.innerHTML = "";
+  const allChip = document.createElement("button");
+  allChip.type = "button";
+  allChip.className = "subtopic-chip" + (!state.createSubtopic ? " active" : "");
+  allChip.textContent = anyMap[lang] || anyMap.en;
+  allChip.addEventListener("click", () => {
+    state.createSubtopic = "";
+    renderSubtopics();
+  });
+  wrap.appendChild(allChip);
+  items.forEach((it) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "subtopic-chip" + (state.createSubtopic === it.id ? " active" : "");
+    b.textContent = it[lang] || it.en;
+    b.addEventListener("click", () => {
+      state.createSubtopic = it.id;
+      renderSubtopics();
+    });
+    wrap.appendChild(b);
+  });
+}
+
   document.querySelectorAll("#createTopicGrid .topic-card").forEach((card) => {
     card.addEventListener("click", () => {
       document.querySelectorAll("#createTopicGrid .topic-card").forEach((c) => c.classList.remove("active"));
       card.classList.add("active");
       state.createTopic = card.dataset.topic;
+      state.createSubtopic = "";
+      renderSubtopics();
     });
   });
+  renderSubtopics();
 
   // Create modal language & length pills
   document.querySelectorAll("#createLangPills .seg-pill").forEach((pill) => {
@@ -2500,6 +2588,7 @@ async function init() {
           child_name: $("heroNameInput").value,
           age_tier: state.tier === "all" ? "explorer" : state.tier,
           topic: state.createTopic,
+          subtopic: state.createSubtopic || "",
           story_language: state.createLangMode,
           story_length: state.createLength,
           multi_character: state.createMultiChar,

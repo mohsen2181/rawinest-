@@ -395,6 +395,7 @@ def _generate_story(
     owner_id: str = "",
     story_language: str = "ar",
     story_length: str = "short",
+    subtopic: str = "",
 ) -> dict:
     name = (child_name or "سَامِي").strip()[:40]
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
@@ -438,8 +439,11 @@ def _generate_story(
     kb_context = _build_kb_context(age_tier, topic)
     kb_block = f"\n\nKnowledge Base Grounding:\n{kb_context}\n" if kb_context else ""
 
+    sub = (subtopic or "").strip()[:60]
+    topic_label = f"{topic} (specifically: {sub})" if sub else topic
+
     user_prompt = (
-        f"Create a story starring '{name}' for age tier '{age_tier}' ({tier_rule}) about '{topic}'. "
+        f"Create a story starring '{name}' for age tier '{age_tier}' ({tier_rule}) about '{topic_label}'. "
         f"{len_rule} {lang_rule} "
         f"{kb_block}"
         "Include 1 interactive choice inside scene 2. "
@@ -491,6 +495,8 @@ def _generate_story(
     story["model"] = BEDROCK_MODEL_ID
     story["story_language"] = lang_key
     story["story_length"] = len_key
+    if sub:
+        story["subtopic"] = sub
     story.setdefault("age_tier", age_tier)
     story.setdefault("topic", topic)
     story.setdefault("emoji", "📖")
@@ -659,6 +665,7 @@ def lambda_handler(event, _context):
                 (body.get("owner_id") or "").strip()[:80],
                 body.get("story_language", "ar"),
                 body.get("story_length", "short"),
+                body.get("subtopic", ""),
             )
             return _response(201, story)
         except Exception as exc:
