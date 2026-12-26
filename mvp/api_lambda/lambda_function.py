@@ -65,6 +65,23 @@ def _load_seed_stories() -> list:
     return []
 
 
+def _get_story_by_id(story_id: str) -> dict | None:
+    sid = (story_id or "").strip()[:80]
+    if not sid:
+        return None
+    for s in _load_seed_stories():
+        if s.get("story_id") == sid:
+            return s
+    try:
+        resp = dynamodb.get_item(Key={"story_id": sid})
+        item = resp.get("Item")
+        if item and "payload" in item:
+            return json.loads(item["payload"])
+    except Exception:
+        pass
+    return None
+
+
 def _list_stories(owner_id: str = "") -> list:
     generated = []
     if owner_id:
@@ -570,6 +587,12 @@ def lambda_handler(event, _context):
 
     if method == "GET" and path.endswith("/api/stories"):
         qsp = event.get("queryStringParameters") or {}
+        story_id = (qsp.get("id") or "").strip()[:80]
+        if story_id:
+            found = _get_story_by_id(story_id)
+            if not found:
+                return _response(404, {"error": "Story not found"})
+            return _response(200, found)
         owner_id = (qsp.get("owner_id") or "").strip()[:80]
         return _response(200, _list_stories(owner_id))
 

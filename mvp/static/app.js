@@ -756,7 +756,7 @@ const APP_I18N = {
     achRisingHint: "7+ letters learned — wonderful progress!",
     achHalfHint: "Halfway there! Keep going!",
     achMasterHint: "Amazing! You learned all 28 Arabic letters!",
-    backHome: "← Back Home", printPdf: "🖨️ Print / PDF", playCast: "🎭 Play Cast Voices",
+    backHome: "← Back Home", shareBtn: "🔗 Share", shareCopied: "✅ Link copied!", printPdf: "🖨️ Print / PDF", playCast: "🎭 Play Cast Voices",
     puzzleTitle: "🧩 Word-Match Puzzle", puzzleSub: "Tap an Arabic word, hear it, then tap its matching meaning!",
     puzzleReplay: "🔄 Play Again",
     puzzleProgress: (m, t) => `${m} / ${t} matched`,
@@ -812,7 +812,7 @@ const APP_I18N = {
     achRisingHint: "7+ lettres apprises — bravo !",
     achHalfHint: "Déjà la moitié ! Continue !",
     achMasterHint: "Incroyable ! Tu as appris les 28 lettres !",
-    backHome: "← Accueil", printPdf: "🖨️ Imprimer / PDF", playCast: "🎭 Voix familiales",
+    backHome: "← Accueil", shareBtn: "🔗 Partager", shareCopied: "✅ Lien copié !", printPdf: "🖨️ Imprimer / PDF", playCast: "🎭 Voix familiales",
     puzzleTitle: "🧩 Jeu d'association", puzzleSub: "Touche un mot arabe, écoute-le, puis touche sa traduction !",
     puzzleReplay: "🔄 Rejouer",
     puzzleProgress: (m, t) => `${m} / ${t} associés`,
@@ -868,7 +868,7 @@ const APP_I18N = {
     achRisingHint: "7+ Buchstaben gelernt — super!",
     achHalfHint: "Schon die Hälfte! Weiter so!",
     achMasterHint: "Fantastisch! Alle 28 Buchstaben gelernt!",
-    backHome: "← Startseite", printPdf: "🖨️ Drucken / PDF", playCast: "🎭 Familien-Stimmen",
+    backHome: "← Startseite", shareBtn: "🔗 Teilen", shareCopied: "✅ Link kopiert!", printPdf: "🖨️ Drucken / PDF", playCast: "🎭 Familien-Stimmen",
     puzzleTitle: "🧩 Wort-Zuordnungsspiel", puzzleSub: "Tippe ein arabisches Wort an, höre es und finde die Übersetzung!",
     puzzleReplay: "🔄 Nochmal",
     puzzleProgress: (m, t) => `${m} / ${t} zugeordnet`,
@@ -924,7 +924,7 @@ const APP_I18N = {
     achRisingHint: "7+ letras aprendidas — ¡genial!",
     achHalfHint: "¡Ya vas por la mitad!",
     achMasterHint: "¡Increíble! ¡Aprendiste las 28 letras!",
-    backHome: "← Inicio", printPdf: "🖨️ Imprimir / PDF", playCast: "🎭 Voces familiares",
+    backHome: "← Inicio", shareBtn: "🔗 Compartir", shareCopied: "✅ ¡Enlace copiado!", printPdf: "🖨️ Imprimir / PDF", playCast: "🎭 Voces familiares",
     puzzleTitle: "🧩 Juego de parejas", puzzleSub: "Toca una palabra árabe, escúchala y toca su significado.",
     puzzleReplay: "🔄 Jugar de nuevo",
     puzzleProgress: (m, t) => `${m} / ${t} emparejadas`,
@@ -1018,6 +1018,7 @@ function applyFullAppLocale() {
 
   // Story Reader & Puzzle
   setSpan("#backHomeBtn", d.backHome);
+  setSpan("#shareStoryBtn", d.shareBtn);
   setSpan("#printPdfBtn", d.printPdf);
   setSpan("#playCastBtn", d.playCast);
   setSpan("#wordPuzzleBox .puzzle-head h3", d.puzzleTitle);
@@ -1924,6 +1925,30 @@ async function init() {
   saveProgress();
   applyLocale();
 
+  // Support shareable read-only story links: /app.html?story=<id>&lang=<en|fr|de|es>
+  const urlParams = new URLSearchParams(window.location.search);
+  const sharedStoryId = (urlParams.get("story") || "").trim();
+  const sharedLang = (urlParams.get("lang") || "").trim().toLowerCase();
+  if (sharedLang && UI_TEXT[sharedLang]) {
+    state.lang = sharedLang;
+    if ($("langSelect")) $("langSelect").value = sharedLang;
+    applyLocale();
+  }
+  if (sharedStoryId) {
+    let shared = state.stories.find((s) => s.story_id === sharedStoryId);
+    if (!shared) {
+      try {
+        const resp = await fetch(`/api/stories?id=${encodeURIComponent(sharedStoryId)}`);
+        if (resp.ok) shared = await resp.json();
+      } catch {
+        // Ignore if offline or missing
+      }
+    }
+    if (shared && shared.story_id) {
+      openStory(shared, 0);
+    }
+  }
+
   // Sidebar navigation
   $("brandHomeBtn")?.addEventListener("click", () => $("navHome").click());
   $("navHome").addEventListener("click", () => {
@@ -2054,6 +2079,32 @@ async function init() {
   $("tashkeelToggle").addEventListener("change", (e) => {
     state.showTashkeel = e.target.checked;
     renderScene();
+  });
+
+  $("shareStoryBtn")?.addEventListener("click", async () => {
+    const story = state.activeStory;
+    if (!story) return;
+    const shareUrl = `${window.location.origin}/app.html?story=${encodeURIComponent(story.story_id)}&lang=${encodeURIComponent(state.lang || "en")}`;
+    const title = story.title_translations?.[state.lang] || story.title_translations?.en || "RawiNest Arabic Story";
+    const btn = $("shareStoryBtn");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `RawiNest — ${title}`, text: story.title_ar_tashkeel || title, url: shareUrl });
+        return;
+      }
+    } catch {
+      // User cancelled or share unsupported — fall through to clipboard
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = appT().shareCopied;
+        setTimeout(() => { btn.textContent = appT().shareBtn || prev; }, 2200);
+      }
+    } catch {
+      window.prompt("Copy this story link:", shareUrl);
+    }
   });
 
   $("printPdfBtn")?.addEventListener("click", () => {
