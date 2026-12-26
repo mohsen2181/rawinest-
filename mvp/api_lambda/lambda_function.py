@@ -483,6 +483,7 @@ def _generate_story(
             "guardrailVersion": GUARDRAIL_VERSION,
         }
 
+    started = time.monotonic()
     resp = bedrock.converse(**converse_kwargs)
     raw_text = resp["output"]["message"]["content"][0]["text"]
     stop_reason = resp.get("stopReason")
@@ -493,7 +494,12 @@ def _generate_story(
     except json.JSONDecodeError as exc:
         print(f"Bedrock non-JSON (stopReason={stop_reason}): {raw_text[:400]!r}")
         raise ValueError(f"Invalid story JSON (stopReason={stop_reason}): {raw_text[:180]}") from exc
-    story = _proofread_tashkeel_pass2(story)
+    elapsed = time.monotonic() - started
+    if elapsed < 12.0:
+        story = _proofread_tashkeel_pass2(story)
+    else:
+        print(f"Skipping pass-2 proofread to stay under 30s gateway timeout (pass1={elapsed:.1f}s)")
+        story["proofread"] = False
     story = _sanitize_story_tashkeel(story)
     story_id = f"ai-{uuid.uuid4().hex[:8]}"
     story["story_id"] = story_id
