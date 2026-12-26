@@ -421,32 +421,11 @@ def _generate_story(
         else ""
     )
 
-    system = [
-        {
-            "text": (
-                "You are an award-winning children's author and Arabic educator. "
-                "Create joyful, culturally warm, strictly child-safe stories in Modern Standard Arabic (Fusha). "
-                "Return ONLY minified single-line raw JSON (no markdown fences, no pretty printing, no commentary). "
-                "Use accurate Arabic diacritics (tashkeel) in text_ar_tashkeel and title_ar_tashkeel, "
-                "double-checking Form II verbs and shadda placement (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُسَاعِدُ, يُعَلِّمُ), "
-                "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
-                "Translate title, each glossary word (2-3 per scene), choices, and quiz question into en, fr, de, and es."
-                + cast_rule
-            )
-        }
-    ]
-
     kb_context = _build_kb_context(age_tier, topic)
     kb_block = f"\n\nKnowledge Base Grounding:\n{kb_context}\n" if kb_context else ""
 
-    sub = (subtopic or "").strip()[:60]
-    topic_label = f"{topic} (specifically: {sub})" if sub else topic
-
-    user_prompt = (
-        f"Create a story starring '{name}' for age tier '{age_tier}' ({tier_rule}) about '{topic_label}'. "
-        f"{len_rule} {lang_rule} "
-        f"{kb_block}"
-        "Include 1 interactive choice inside scene 2. "
+    schema_instructions = (
+        " Include 1 interactive choice inside scene 2. "
         "Output ONLY JSON with this exact schema:\n"
         '{"title_ar_tashkeel":"...","title_ar_plain":"...","emoji":"single emoji",'
         '"title_translations":{"en":"...","fr":"...","de":"...","es":"..."},'
@@ -463,6 +442,33 @@ def _generate_story(
         '"outcome_ar":"...","outcome_translations":{"en":"...","fr":"...","de":"...","es":"..."},"outcome_emoji":"🌟"}]}],'
         '"questions":[{"question_ar":"...","question_translations":{"en":"...","fr":"...","de":"...","es":"..."},'
         '"options_ar":["...","...","..."],"correct_index":0}]}'
+    )
+
+    system = [
+        {
+            "text": (
+                "You are an award-winning children's author and Arabic educator. "
+                "Create joyful, culturally warm, strictly child-safe stories in Modern Standard Arabic (Fusha). "
+                "Return ONLY minified single-line raw JSON (no markdown fences, no pretty printing, no commentary). "
+                "Use accurate Arabic diacritics (tashkeel) in text_ar_tashkeel and title_ar_tashkeel, "
+                "double-checking Form II verbs and shadda placement (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُسَاعِدُ, يُعَلِّمُ), "
+                "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
+                "Translate title, each glossary word (2-3 per scene), choices, and quiz question into en, fr, de, and es."
+                + cast_rule
+                + f"\n{len_rule} {lang_rule}"
+                + kb_block
+                + "\n"
+                + schema_instructions
+            )
+        }
+    ]
+
+    sub = (subtopic or "").strip()[:60]
+    topic_label = f"{sub} in {topic}" if sub else topic
+
+    user_prompt = (
+        f"Please write a friendly children's story starring {name} about {topic_label} "
+        f"for age group {age_tier}."
     )
 
     converse_kwargs = {
