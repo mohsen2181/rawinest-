@@ -555,6 +555,10 @@ function bindCloudSyncHandlers() {
 }
 
 function ensureChildProfiles(p) {
+  if (Array.isArray(p.children) && !p.children.length && p.onboarded === false) {
+    p.activeChildId = "";
+    return p;
+  }
   if (!Array.isArray(p.children) || !p.children.length) {
     let letters = [];
     try { letters = JSON.parse(localStorage.getItem("rawinest_letters") || "[]"); } catch {}
@@ -581,6 +585,7 @@ function ensureChildProfiles(p) {
 
 function getActiveChild() {
   ensureChildProfiles(state.progress);
+  if (!Array.isArray(state.progress.children) || !state.progress.children.length) return null;
   return state.progress.children.find((c) => c.id === state.progress.activeChildId) || state.progress.children[0];
 }
 
@@ -667,6 +672,15 @@ function renderChildProfilesUI() {
       pmBadge.textContent = `${pName} · ${used}/${lim.ai_stories_per_month} AI`;
       pmBadge.classList.toggle("synced", pName !== "FREE");
     }
+    if (!state.progress.children.length) {
+      const emptyMsg = {
+        en: "No child profiles yet — add your first child below!",
+        fr: "Aucun profil enfant — ajoutez votre premier enfant ci-dessous !",
+        de: "Noch kein Kinderprofil — fügen Sie unten Ihr erstes Kind hinzu!",
+        es: "Aún no hay perfiles — ¡añade a tu primer hijo abajo!",
+      }[state.lang] || "No child profiles yet — add your first child below!";
+      pmList.innerHTML = `<div style="padding:12px;text-align:center;color:#64748b;font-size:0.86rem;font-weight:600;background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px">${emptyMsg}</div>`;
+    }
     state.progress.children.forEach((c) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -706,6 +720,15 @@ function renderChildProfilesUI() {
       es: { remove: "Eliminar", ask: (n) => `¿Eliminar el perfil de ${n}? Se borrarán sus cuentos, estrellas, progreso y palabras.`, cancel: "Cancelar", confirm: "Eliminar" },
     }[state.lang] || { remove: "Remove", ask: (n) => `Remove ${n}'s profile? Their stories, stars, progress & words will be deleted.`, cancel: "Cancel", confirm: "Delete Profile" };
 
+    if (!state.progress.children.length) {
+      const emptyMsg = {
+        en: "No child profiles yet — add your first child below!",
+        fr: "Aucun profil enfant — ajoutez votre premier enfant ci-dessous !",
+        de: "Noch kein Kinderprofil — fügen Sie unten Ihr erstes Kind hinzu!",
+        es: "Aún no hay perfiles — ¡añade a tu primer hijo abajo!",
+      }[state.lang] || "No child profiles yet — add your first child below!";
+      pmList.innerHTML = `<div style="padding:12px;text-align:center;color:#64748b;font-size:0.86rem;font-weight:600;background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px">${emptyMsg}</div>`;
+    }
     state.progress.children.forEach((c) => {
       const row = document.createElement("div");
       row.className = "pm-child-row" + (c.id === state.progress.activeChildId ? " active" : "");
