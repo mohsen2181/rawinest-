@@ -163,10 +163,22 @@ function updateWelcome() {
   $("welcomeSub").textContent = t.ready;
 }
 
+function storyBelongsToChild(story, child) {
+  if (!story || story.source !== "bedrock") return true; // Classic stories are shared
+  if (!child || !String(child.name || "").trim()) return false;
+  if (story.child_id) return story.child_id === child.id;
+  // Legacy fallback for stories generated before child_id tagging
+  const nm = String(child.name || "").trim().toLowerCase();
+  if (story.child_name && String(story.child_name).trim().toLowerCase() === nm) return true;
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const trAll = `${story.title_translations?.en || ""} ${story.title_translations?.fr || ""} ${story.title_translations?.de || ""} ${story.title_translations?.es || ""}`;
+  return nm.length >= 2 && new RegExp(`\\b${esc(nm)}\\b`, "i").test(trAll);
+}
+
 function updateContinueCard() {
   const t = UI_TEXT[state.lang] || UI_TEXT.en;
-  const hasChild = Array.isArray(state.progress.children) && state.progress.children.some((c) => (c.name || "").trim());
-  const visibleStories = hasChild ? state.stories : state.stories.filter((s) => s.source !== "bedrock");
+  const activeChild = typeof getActiveChild === "function" ? getActiveChild() : null;
+  const visibleStories = state.stories.filter((s) => storyBelongsToChild(s, activeChild));
   if (!visibleStories.length) return;
 
   let story = null;
@@ -2166,8 +2178,8 @@ function renderLibrary() {
     return matchTier && matchTopic && matchQuery;
   });
 
-  const hasChild = Array.isArray(state.progress.children) && state.progress.children.some((c) => (c.name || "").trim());
-  const aiList = hasChild ? list.filter((s) => s.source === "bedrock") : [];
+  const activeChild = typeof getActiveChild === "function" ? getActiveChild() : null;
+  const aiList = activeChild ? list.filter((s) => s.source === "bedrock" && storyBelongsToChild(s, activeChild)) : [];
   const classicList = list.filter((s) => s.source !== "bedrock");
   const visibleList = [...aiList, ...classicList];
   const doneCount = visibleList.filter((s) => state.progress.completed.includes(s.story_id)).length;
@@ -3975,10 +3987,16 @@ function renderSubtopics() {
           multi_character: state.createMultiChar,
           characters: state.createCharacters,
           owner_id: getOwnerId(),
+          child_id: getActiveChild()?.id || "",
         }),
       });
       if (resp.ok) {
         const story = await resp.json();
+        const ac = getActiveChild();
+        if (ac) {
+          story.child_id = story.child_id || ac.id;
+          story.child_name = story.child_name || ac.name || "";
+        }
         stepEls.forEach((el) => {
           el.classList.remove("active");
           el.classList.add("done");
