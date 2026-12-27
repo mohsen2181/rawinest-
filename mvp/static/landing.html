@@ -425,6 +425,7 @@
         <div class="price-card featured">
           <span class="price-badge rec" id="prPlusBadge">Recommended plan</span>
           <h3 id="prPlusName" style="margin:0">RawiNest Plus</h3>
+          <p id="prPlusTag" style="margin:2px 0 4px;font-size:0.84rem;color:#475569;font-weight:600;line-height:1.35">Everything your child needs to enjoy and learn Arabic.</p>
           <div class="price-amount">€39.99<small id="prPlusUnit">/year</small></div>
           <small id="prPlusEq" style="color:#5c7678;margin-top:-6px;font-weight:600">Equivalent to ~€3.33/month, billed annually.</small>
           <ul class="price-list" id="prPlusList">
@@ -446,6 +447,7 @@
         <div class="price-card future">
           <span class="price-badge fut" id="prFamBadge">Future option</span>
           <h3 id="prFamName" style="margin:0">RawiNest Family</h3>
+          <p id="prFamTag" style="margin:2px 0 4px;font-size:0.84rem;color:#475569;font-weight:600;line-height:1.35">One subscription for the whole family, with personalized learning for every child.</p>
           <div class="price-amount">€59.99<small id="prFamUnit">/year</small></div>
           <ul class="price-list" id="prFamList">
             <li>Up to 5 child profiles.</li>
@@ -462,7 +464,7 @@
     <section class="faq-section" id="faq">
       <div class="faq-item">
         <strong id="fq1Q">Is RawiNest safe and ad-free?</strong>
-        <p id="fq1A">Yes. Zero ads, zero external links, strict child-safety content filters, and parent-controlled accounts protected by Amazon Cognito.</p>
+        <p id="fq1A">Yes. Zero ads, zero external links, strict child-safety content filters, and secure accounts controlled by parents.</p>
       </div>
       <div class="faq-item">
         <strong id="fq2Q">Can I manage multiple children with different ages?</strong>
@@ -840,9 +842,9 @@
       const setList = (id, arr) => { const el = document.getElementById(id); if (el && Array.isArray(arr)) el.innerHTML = arr.map((x) => `<li>${x}</li>`).join(""); };
       setT("prTitle", t.prTitle); setT("prSub", t.prSub);
       setT("prFreeBadge", t.prFreeBadge); setT("prFreeName", t.prFreeName); setList("prFreeList", t.prFreeList);
-      setT("prPlusBadge", t.prPlusBadge); setT("prPlusUnit", t.prPlusUnit); setT("prPlusEq", t.prPlusEq); setList("prPlusList", t.prPlusList);
+      setT("prPlusBadge", t.prPlusBadge); setT("prPlusTag", t.prPlusTag); setT("prPlusUnit", t.prPlusUnit); setT("prPlusEq", t.prPlusEq); setList("prPlusList", t.prPlusList);
       setT("prPlusMo", t.prPlusMo); setT("prPlusMoSub", t.prPlusMoSub);
-      setT("prFamBadge", t.prFamBadge); setT("prFamUnit", t.prFamUnit); setT("prFamCta", t.prFamCta); setList("prFamList", t.prFamList);
+      setT("prFamBadge", t.prFamBadge); setT("prFamTag", t.prFamTag); setT("prFamUnit", t.prFamUnit); setT("prFamCta", t.prFamCta); setList("prFamList", t.prFamList);
       const plan = (() => {
         try {
           const p = JSON.parse(localStorage.getItem("rawinest_progress") || "null");
@@ -1339,10 +1341,10 @@
       prTitle: "Simple, family-friendly pricing", prSub: "Try RawiNest free during our beta. No credit card required.",
       prFreeBadge: "FREE", prFreeName: "Discover RawiNest",
       prFreeList: ["First 3 Arabic letters.", "2 complete stories.", "Basic audio narration.", "Limited vocabulary flashcards.", "One child profile."],
-      prPlusBadge: "Recommended plan", prPlusUnit: "/year", prPlusEq: "Equivalent to ~€3.33/month, billed annually.",
+      prPlusBadge: "Recommended plan", prPlusTag: "Everything your child needs to enjoy and learn Arabic.", prPlusUnit: "/year", prPlusEq: "Equivalent to ~€3.33/month, billed annually.",
       prPlusList: ["Full Arabic alphabet.", "Complete story library.", "Human Fusha audio.", "Unlimited vocabulary practice within fair-use limits.", "Learning progress and parent reports.", "Up to 3 child profiles.", "New stories every month."],
       prPlusMo: "€5.99/month", prPlusMoSub: "Monthly subscription, cancel anytime.",
-      prFamBadge: "Future option", prFamUnit: "/year", prFamCta: "Coming Soon",
+      prFamBadge: "Future option", prFamTag: "One subscription for the whole family, with personalized learning for every child.", prFamUnit: "/year", prFamCta: "Coming Soon",
       prFamList: ["Up to 5 child profiles.", "Personalized learning paths.", "Family storytelling.", "Additional parent insights.", "Premium story collections."],
       prFreeCta: "Start Free", prPlusCta: "Create Free Account", prUpgradePlus: "Upgrade to Plus",
       wlInTitle: "Your Arabic Learning Adventure Continues",
@@ -1363,10 +1365,10 @@
       prTitle: "Des tarifs simples pour les familles", prSub: "Testez RawiNest gratuitement pendant la bêta. Aucune carte bancaire requise.",
       prFreeBadge: "GRATUIT", prFreeName: "Découvrir RawiNest",
       prFreeList: ["Les 3 premières lettres arabes.", "2 histoires complètes.", "Narration audio de base.", "Cartes mémoire limitées.", "Un seul profil enfant."],
-      prPlusBadge: "Offre recommandée", prPlusUnit: "/an", prPlusEq: "Équivalent à ~3,33 €/mois, facturé annuellement.",
+      prPlusBadge: "Offre recommandée", prPlusTag: "Tout ce dont votre enfant a besoin pour aimer et apprendre l'arabe.", prPlusUnit: "/an", prPlusEq: "Équivalent à ~3,33 €/mois, facturé annuellement.",
       prPlusList: ["Alphabet arabe complet (28 lettres).", "Bibliothèque complète d'histoires.", "Audio arabe Fusha naturel.", "Vocabulaire illimité (usage raisonnable).", "Suivi des progrès et rapports parents.", "Jusqu'à 3 profils enfants.", "Nouvelles histoires chaque mois."],
       prPlusMo: "5,99 €/mois", prPlusMoSub: "Abonnement mensuel, résiliable à tout moment.",
-      prFamBadge: "Option future", prFamUnit: "/an", prFamCta: "Bientôt disponible",
+      prFamBadge: "Option future", prFamTag: "Un seul abonnement pour toute la famille, avec un parcours personnalisé pour chaque enfant.", prFamUnit: "/an", prFamCta: "Bientôt disponible",
       prFamList: ["Jusqu'à 5 profils enfants.", "Parcours d'apprentissage personnalisés.", "Histoires familiales.", "Analyses parentales avancées.", "Collections d'histoires premium."],
       prFreeCta: "Commencer gratuitement", prPlusCta: "Créer un compte gratuit", prUpgradePlus: "Passer à Plus",
       wlInTitle: "Votre aventure en arabe continue",
@@ -1387,10 +1389,10 @@
       prTitle: "Einfache Preise für Familien", prSub: "Teste RawiNest in der Beta kostenlos. Keine Kreditkarte nötig.",
       prFreeBadge: "KOSTENLOS", prFreeName: "RawiNest entdecken",
       prFreeList: ["Erste 3 arabische Buchstaben.", "2 vollständige Geschichten.", "Basis-Vorlesefunktion.", "Begrenzte Lernkarten.", "Ein Kinderprofil."],
-      prPlusBadge: "Empfohlen", prPlusUnit: "/Jahr", prPlusEq: "Entspricht ~3,33 €/Monat, jährlich abgerechnet.",
+      prPlusBadge: "Empfohlen", prPlusTag: "Alles, was Ihr Kind braucht, um Arabisch mit Freude zu lernen.", prPlusUnit: "/Jahr", prPlusEq: "Entspricht ~3,33 €/Monat, jährlich abgerechnet.",
       prPlusList: ["Vollständiges arabisches Alphabet.", "Komplette Geschichtenbibliothek.", "Natürliches Fusha-Audio.", "Unbegrenztes Wortschatztraining (Fair Use).", "Lernfortschritt und Elternberichte.", "Bis zu 3 Kinderprofile.", "Jeden Monat neue Geschichten."],
       prPlusMo: "5,99 €/Monat", prPlusMoSub: "Monatlich kündbar.",
-      prFamBadge: "Zukünftige Option", prFamUnit: "/Jahr", prFamCta: "Bald verfügbar",
+      prFamBadge: "Zukünftige Option", prFamTag: "Ein Abo für die ganze Familie, mit individuellem Lernpfad für jedes Kind.", prFamUnit: "/Jahr", prFamCta: "Bald verfügbar",
       prFamList: ["Bis zu 5 Kinderprofile.", "Personalisierte Lernpfade.", "Familiengeschichten.", "Erweiterte Eltern-Einblicke.", "Premium-Sammlungen."],
       prFreeCta: "Kostenlos starten", prPlusCta: "Kostenloses Konto", prUpgradePlus: "Auf Plus upgraden",
       wlInTitle: "Ihr Arabisch-Abenteuer geht weiter",
@@ -1411,10 +1413,10 @@
       prTitle: "Precios claros para familias", prSub: "Prueba RawiNest gratis durante la beta. Sin tarjeta de crédito.",
       prFreeBadge: "GRATIS", prFreeName: "Descubrir RawiNest",
       prFreeList: ["Primeras 3 letras árabes.", "2 cuentos completos.", "Narración de audio básica.", "Tarjetas de vocabulario limitadas.", "Un perfil infantil."],
-      prPlusBadge: "Plan recomendado", prPlusUnit: "/año", prPlusEq: "Equivalente a ~3,33 €/mes, facturado anualmente.",
+      prPlusBadge: "Plan recomendado", prPlusTag: "Todo lo que tu hijo necesita para disfrutar y aprender árabe.", prPlusUnit: "/año", prPlusEq: "Equivalente a ~3,33 €/mes, facturado anualmente.",
       prPlusList: ["Alfabeto árabe completo.", "Biblioteca completa de cuentos.", "Audio Fusha natural.", "Práctica de vocabulario ilimitada (uso justo).", "Progreso e informes para padres.", "Hasta 3 perfiles infantiles.", "Nuevos cuentos cada mes."],
       prPlusMo: "5,99 €/mes", prPlusMoSub: "Suscripción mensual, cancela cuando quieras.",
-      prFamBadge: "Opción futura", prFamUnit: "/año", prFamCta: "Próximamente",
+      prFamBadge: "Opción futura", prFamTag: "Una suscripción para toda la familia, con aprendizaje personalizado para cada niño.", prFamUnit: "/año", prFamCta: "Próximamente",
       prFamList: ["Hasta 5 perfiles infantiles.", "Rutas de aprendizaje personalizadas.", "Cuentos en familia.", "Información adicional para padres.", "Colecciones premium."],
       prFreeCta: "Empezar gratis", prPlusCta: "Crear cuenta gratis", prUpgradePlus: "Mejorar a Plus",
       wlInTitle: "Tu aventura en árabe continúa",
