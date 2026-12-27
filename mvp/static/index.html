@@ -148,7 +148,27 @@
     .loop-section h2 { margin: 0 0 6px; font-size: 1.55rem; color: #0f4c4c; }
     .loop-section > p { margin: 0 auto 18px; max-width: 660px; color: #546e72; font-size: 0.96rem; line-height: 1.5; }
     .loop-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
-    .loop-step { position: relative; background: #f3faf9; border: 1px solid #d5ece9; border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.84rem; font-weight: 700; color: #163033; }
+    .loop-step { position: relative; background: #f3faf9; border: 1.5px solid #d5ece9; border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.84rem; font-weight: 700; color: #163033; cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease; }
+    .loop-step:hover, .loop-step.active { border-color: #7c5df7; background: #f5f3ff; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(91, 77, 245, 0.12); }
+    .loop-preview {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eefaf8 100%);
+      border: 1.5px solid #cce7e4;
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-height: 54px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f4c4c;
+    }
+    .loop-preview .lp-ar { font-family: "Amiri", serif; font-size: 1.4rem; color: #1e1b4b; }
+    .loop-preview .lp-pill { background: #fff; border: 1px solid #b8deda; border-radius: 999px; padding: 4px 12px; font-size: 0.82rem; color: #163033; }
+    .loop-preview .lp-glow { background: #fef08a; border-radius: 8px; padding: 1px 8px; }
     @media (min-width: 960px) {
       .loop-step:not(:last-child)::after {
         content: "›";
@@ -263,13 +283,14 @@
       <h2 id="loopTitle">A story that becomes real learning</h2>
       <p id="loopSub">Unlike passive videos, RawiNest turns your child's curiosity into lasting Arabic skills — listen, discover, understand, and remember.</p>
       <div class="loop-steps" id="loopSteps">
-        <div class="loop-step" style="border-color:#c4b5fd;background:#f5f3ff"><span>🪄</span><small>1</small><strong>Create their story</strong></div>
-        <div class="loop-step"><span>🎧</span><small>2</small><strong>Listen in Arabic</strong></div>
-        <div class="loop-step"><span>🔊</span><small>3</small><strong>Tap &amp; hear pronunciation</strong></div>
-        <div class="loop-step"><span>🌍</span><small>4</small><strong>Discover translation</strong></div>
-        <div class="loop-step"><span>🗂️</span><small>5</small><strong>Memorize through play</strong></div>
-        <div class="loop-step"><span>✨</span><small>6</small><strong>Meet words in new stories</strong></div>
+        <div class="loop-step active" data-step="0" tabindex="0"><span>🪄</span><small>1</small><strong>Create a personalized story</strong></div>
+        <div class="loop-step" data-step="1" tabindex="0"><span>🎧</span><small>2</small><strong>Listen to the story in Arabic</strong></div>
+        <div class="loop-step" data-step="2" tabindex="0"><span>🔊</span><small>3</small><strong>Tap a word to hear it</strong></div>
+        <div class="loop-step" data-step="3" tabindex="0"><span>🌍</span><small>4</small><strong>Discover its meaning</strong></div>
+        <div class="loop-step" data-step="4" tabindex="0"><span>🗂️</span><small>5</small><strong>Learn through play</strong></div>
+        <div class="loop-step" data-step="5" tabindex="0"><span>✨</span><small>6</small><strong>Rediscover words in new stories</strong></div>
       </div>
+      <div class="loop-preview" id="loopPreview" aria-live="polite"></div>
     </section>
 
     <!-- INTERACTIVE FEATURE DEMOS -->
@@ -798,6 +819,7 @@
           if (t.loopLabels[i]) el.textContent = t.loopLabels[i];
         });
       }
+      if (typeof renderLoopSample === "function") renderLoopSample(activeLoopStep);
       renderPreview();
       if (typeof renderMiniFlash === "function") renderMiniFlash();
     }
@@ -864,6 +886,62 @@
     renderMiniFlash();
 
     // 3. Arabic Letters taste
+    const LOOP_SAMPLES = {
+      en: [
+        '<span class="lp-pill">👦 Sami</span> <span class="lp-pill">🚀 Space</span> <span class="lp-pill">🌍 Bilingual</span> <span>→</span> <strong>✨ Story generated in seconds!</strong>',
+        '<span class="lp-ar" dir="rtl">نَظَرَ سَامِي إِلَى <span class="lp-glow">السَّمَاءِ</span> وَرَأَى نَجْمًا</span> <span class="lp-pill">👩 Hala · 👨 Zayd</span>',
+        '<span class="lp-pill">👆 Tap</span> <span class="lp-ar lp-glow" dir="rtl">نَجْمٌ</span> <span class="lp-pill">🔊 "najmun"</span>',
+        '<span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>→</span> <span class="lp-pill">EN: Star</span> <span class="lp-pill">FR: Étoile</span> <span class="lp-pill">DE: Stern</span> <span class="lp-pill">ES: Estrella</span>',
+        '<span class="lp-pill">🧩 Match</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>↔</span> <span class="lp-pill" style="background:#dcfce7;border-color:#16a34a;color:#166534">✅ ⭐ Star (+1 ⭐)</span>',
+        '<span class="lp-pill">🔁 Spaced repetition</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>reappears naturally in the next story!</span>',
+      ],
+      fr: [
+        '<span class="lp-pill">👦 Sami</span> <span class="lp-pill">🚀 Espace</span> <span class="lp-pill">🌍 Bilingue</span> <span>→</span> <strong>✨ Histoire créée en quelques secondes !</strong>',
+        '<span class="lp-ar" dir="rtl">نَظَرَ سَامِي إِلَى <span class="lp-glow">السَّمَاءِ</span> وَرَأَى نَجْمًا</span> <span class="lp-pill">👩 Hala · 👨 Zayd</span>',
+        '<span class="lp-pill">👆 Toucher</span> <span class="lp-ar lp-glow" dir="rtl">نَجْمٌ</span> <span class="lp-pill">🔊 « najmun »</span>',
+        '<span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>→</span> <span class="lp-pill">FR: Étoile</span> <span class="lp-pill">EN: Star</span> <span class="lp-pill">DE: Stern</span> <span class="lp-pill">ES: Estrella</span>',
+        '<span class="lp-pill">🧩 Jeu</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>↔</span> <span class="lp-pill" style="background:#dcfce7;border-color:#16a34a;color:#166534">✅ ⭐ Étoile (+1 ⭐)</span>',
+        '<span class="lp-pill">🔁 Répétition</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>revient naturellement dans l\'histoire suivante !</span>',
+      ],
+      de: [
+        '<span class="lp-pill">👦 Sami</span> <span class="lp-pill">🚀 Weltraum</span> <span class="lp-pill">🌍 Zweisprachig</span> <span>→</span> <strong>✨ Geschichte in Sekunden erstellt!</strong>',
+        '<span class="lp-ar" dir="rtl">نَظَرَ سَامِي إِلَى <span class="lp-glow">السَّمَاءِ</span> وَرَأَى نَجْمًا</span> <span class="lp-pill">👩 Hala · 👨 Zayd</span>',
+        '<span class="lp-pill">👆 Tippen</span> <span class="lp-ar lp-glow" dir="rtl">نَجْمٌ</span> <span class="lp-pill">🔊 „najmun“</span>',
+        '<span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>→</span> <span class="lp-pill">DE: Stern</span> <span class="lp-pill">EN: Star</span> <span class="lp-pill">FR: Étoile</span> <span class="lp-pill">ES: Estrella</span>',
+        '<span class="lp-pill">🧩 Spiel</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>↔</span> <span class="lp-pill" style="background:#dcfce7;border-color:#16a34a;color:#166534">✅ ⭐ Stern (+1 ⭐)</span>',
+        '<span class="lp-pill">🔁 Wiederholung</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>taucht in der nächsten Geschichte wieder auf!</span>',
+      ],
+      es: [
+        '<span class="lp-pill">👦 Sami</span> <span class="lp-pill">🚀 Espacio</span> <span class="lp-pill">🌍 Bilingüe</span> <span>→</span> <strong>✨ ¡Cuento creado en segundos!</strong>',
+        '<span class="lp-ar" dir="rtl">نَظَرَ سَامِي إِلَى <span class="lp-glow">السَّمَاءِ</span> وَرَأَى نَجْمًا</span> <span class="lp-pill">👩 Hala · 👨 Zayd</span>',
+        '<span class="lp-pill">👆 Tocar</span> <span class="lp-ar lp-glow" dir="rtl">نَجْمٌ</span> <span class="lp-pill">🔊 «najmun»</span>',
+        '<span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>→</span> <span class="lp-pill">ES: Estrella</span> <span class="lp-pill">EN: Star</span> <span class="lp-pill">FR: Étoile</span> <span class="lp-pill">DE: Stern</span>',
+        '<span class="lp-pill">🧩 Juego</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>↔</span> <span class="lp-pill" style="background:#dcfce7;border-color:#16a34a;color:#166534">✅ ⭐ Estrella (+1 ⭐)</span>',
+        '<span class="lp-pill">🔁 Repetición</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>¡vuelve a aparecer en el próximo cuento!</span>',
+      ],
+    };
+    let activeLoopStep = 0;
+
+    function renderLoopSample(idx) {
+      activeLoopStep = idx;
+      const lang = document.getElementById("topLang")?.value || "en";
+      const box = document.getElementById("loopPreview");
+      if (box) {
+        const list = LOOP_SAMPLES[lang] || LOOP_SAMPLES.en;
+        box.innerHTML = list[idx] || list[0];
+      }
+      document.querySelectorAll("#loopSteps .loop-step").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+    }
+
+    document.querySelectorAll("#loopSteps .loop-step").forEach((el, i) => {
+      el.addEventListener("mouseenter", () => renderLoopSample(i));
+      el.addEventListener("focus", () => renderLoopSample(i));
+      el.addEventListener("click", () => renderLoopSample(i));
+    });
+    renderLoopSample(0);
+
     document.querySelectorAll(".mini-alpha-tile").forEach((tile) => {
       tile.addEventListener("click", async () => {
         if (tile.dataset.letter) {
