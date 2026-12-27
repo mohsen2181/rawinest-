@@ -165,14 +165,16 @@ function updateWelcome() {
 
 function updateContinueCard() {
   const t = UI_TEXT[state.lang] || UI_TEXT.en;
-  if (!state.stories.length) return;
+  const hasChild = Array.isArray(state.progress.children) && state.progress.children.some((c) => (c.name || "").trim());
+  const visibleStories = hasChild ? state.stories : state.stories.filter((s) => s.source !== "bedrock");
+  if (!visibleStories.length) return;
 
   let story = null;
   let sceneIdx = 0;
   let hasStarted = false;
 
   if (state.progress.lastRead) {
-    const matched = state.stories.find((s) => s.story_id === state.progress.lastRead.storyId);
+    const matched = visibleStories.find((s) => s.story_id === state.progress.lastRead.storyId);
     if (matched) {
       story = matched;
       sceneIdx = state.progress.lastRead.sceneIndex || 0;
@@ -180,7 +182,7 @@ function updateContinueCard() {
     }
   }
   if (!story) {
-    story = state.stories.find((s) => !state.progress.completed.includes(s.story_id)) || state.stories[0];
+    story = visibleStories.find((s) => !state.progress.completed.includes(s.story_id)) || visibleStories[0];
     sceneIdx = 0;
     hasStarted = false;
   }
@@ -2103,9 +2105,11 @@ function renderLibrary() {
     return matchTier && matchTopic && matchQuery;
   });
 
-  const aiList = list.filter((s) => s.source === "bedrock");
+  const hasChild = Array.isArray(state.progress.children) && state.progress.children.some((c) => (c.name || "").trim());
+  const aiList = hasChild ? list.filter((s) => s.source === "bedrock") : [];
   const classicList = list.filter((s) => s.source !== "bedrock");
-  const doneCount = list.filter((s) => state.progress.completed.includes(s.story_id)).length;
+  const visibleList = [...aiList, ...classicList];
+  const doneCount = visibleList.filter((s) => state.progress.completed.includes(s.story_id)).length;
 
   const lbl = {
     en: { aiH: "✨ My Generated Stories", clH: "📚 Classic Arabic Library", aiEmpty: "No generated stories yet for this filter.", createBtn: "✨ Create Story" },
@@ -2121,7 +2125,7 @@ function renderLibrary() {
     $("classicStoriesHeading").innerHTML = `${lbl.clH} <span id="classicStoriesCount" class="badge" style="background:#e0f2fe;color:#0369a1">${classicList.length}</span>`;
   }
   if ($("libraryMeta")) {
-    const base = appT().libMeta(list.length, doneCount);
+    const base = appT().libMeta(visibleList.length, doneCount);
     $("libraryMeta").textContent = `${base} · ✨ ${aiList.length} AI · 📚 ${classicList.length} Classic`;
   }
 
