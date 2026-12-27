@@ -152,6 +152,7 @@
     .loop-step span { font-size: 1.5rem; }
     .loop-step small { font-size: 0.72rem; color: #0f766e; font-weight: 800; }
     @media (max-width: 640px) {
+      .loop-steps { grid-template-columns: repeat(2, 1fr) !important; }
       .preview-grid { grid-template-columns: 1fr !important; }
       .pv-word { padding: 4px 10px !important; line-height: 2.15 !important; display: inline-block; margin: 2px; }
       .pricing-grid { grid-template-columns: 1fr !important; }
@@ -196,19 +197,6 @@
     </section>
 
     <!-- INTERACTIVE FREE STORY PREVIEW (NO SIGNUP REQUIRED) -->
-    <section class="loop-section" id="learningLoop">
-      <h2 id="loopTitle">A story that becomes real learning</h2>
-      <p id="loopSub">Unlike passive videos, RawiNest turns your child's curiosity into lasting Arabic skills — listen, discover, understand, and remember.</p>
-      <div class="loop-steps" id="loopSteps">
-        <div class="loop-step"><span>🎧</span><small>1</small><strong>Listen to a story</strong></div>
-        <div class="loop-step"><span>👆</span><small>2</small><strong>Tap any word</strong></div>
-        <div class="loop-step"><span>🔊</span><small>3</small><strong>Hear it clearly</strong></div>
-        <div class="loop-step"><span>🌍</span><small>4</small><strong>See meaning</strong></div>
-        <div class="loop-step"><span>🗂️</span><small>5</small><strong>Play &amp; practice</strong></div>
-        <div class="loop-step"><span>✨</span><small>6</small><strong>Reuse in new tales</strong></div>
-      </div>
-    </section>
-
     <section id="preview" class="preview-section">
       <div class="preview-head">
         <h2 id="pvHeading">✨ Try a Free Story Preview</h2>
@@ -239,6 +227,19 @@
             <button id="pvListenBtn" type="button" class="btn btn-primary">🔊 Listen (Hala Neural)</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="loop-section" id="learningLoop">
+      <h2 id="loopTitle">A story that becomes real learning</h2>
+      <p id="loopSub">Unlike passive videos, RawiNest turns your child's curiosity into lasting Arabic skills — listen, discover, understand, and remember.</p>
+      <div class="loop-steps" id="loopSteps">
+        <div class="loop-step"><span>🎧</span><small>1</small><strong>Listen to the story</strong></div>
+        <div class="loop-step"><span>👆</span><small>2</small><strong>Tap a word</strong></div>
+        <div class="loop-step"><span>🔊</span><small>3</small><strong>Hear its pronunciation</strong></div>
+        <div class="loop-step"><span>🌍</span><small>4</small><strong>Discover its translation</strong></div>
+        <div class="loop-step"><span>🗂️</span><small>5</small><strong>Memorize through play</strong></div>
+        <div class="loop-step"><span>✨</span><small>6</small><strong>Meet words again in new stories</strong></div>
       </div>
     </section>
 
@@ -841,7 +842,7 @@
       fq1Q: "Is RawiNest safe and ad-free?", fq1A: "Yes. Zero ads, zero external links, strict child-safety content filters, and secure, parent-controlled accounts.",
       loopTitle: "A story that becomes real learning",
       loopSub: "Unlike passive videos, RawiNest turns your child's curiosity into lasting Arabic skills — listen, discover, understand, and remember.",
-      loopLabels: ["Listen to a story", "Tap any word", "Hear it clearly", "See meaning", "Play & practice", "Reuse in new tales"],
+      loopLabels: ["Listen to the story", "Tap a word", "Hear its pronunciation", "Discover its translation", "Memorize through play", "Meet words again in new stories"],
       fq2Q: "Can I manage multiple children with different ages?", fq2A: "Yes. One parent account holds separate child profiles for Sprout (2–5), Explorer (6–9), and Navigator (10–14) with synced progress.",
       fq3Q: "How do you handle privacy and GDPR?", fq3A: "We collect only the parent email and child first name/nickname you enter. No tracking ads and no selling of family data.",
     });
@@ -863,7 +864,7 @@
       fq1Q: "RawiNest est-il sûr et sans publicité ?", fq1A: "Oui. Zéro publicité, filtres de sécurité stricts et des comptes sécurisés, contrôlés par les parents.",
       loopTitle: "Une histoire qui devient un apprentissage",
       loopSub: "Écouter, découvrir, comprendre et mémoriser. Chaque histoire transforme naturellement la curiosité de votre enfant en nouvelles compétences en arabe.",
-      loopLabels: ["Écouter l'histoire", "Toucher un mot", "Écouter le son", "Voir la traduction", "Jouer & réviser", "Revoir dans les récits"],
+      loopLabels: ["Écouter l'histoire", "Toucher un mot", "Écouter sa prononciation", "Découvrir sa traduction", "Mémoriser en jouant", "Retrouver les mots dans d'autres histoires"],
       fq2Q: "Puis-je gérer plusieurs enfants d'âges différents ?", fq2A: "Oui. Un seul compte parent regroupe des profils séparés pour Sprout (2–5), Explorer (6–9) et Navigator (10–14).",
       fq3Q: "Comment gérez-vous la confidentialité (RGPD) ?", fq3A: "Nous collectons uniquement l'e-mail du parent et le prénom choisi. Aucune pub ciblée ni revente de données.",
     });
@@ -885,7 +886,7 @@
       fq1Q: "Ist RawiNest sicher und werbefrei?", fq1A: "Ja. Keine Werbung, strenge Sicherheitsfilter und sichere, von Eltern kontrollierte Konten.",
       loopTitle: "Eine Geschichte, die zu echtem Lernen wird",
       loopSub: "Zuhören, entdecken, verstehen und behalten. Jede Geschichte verwandelt Neugier spielerisch in Arabisch-Kenntnisse.",
-      loopLabels: ["Geschichte hören", "Wort antippen", "Aussprache hören", "Bedeutung sehen", "Spielen & üben", "Im nächsten Buch"],
+      loopLabels: ["Geschichte hören", "Wort antippen", "Aussprache hören", "Übersetzung entdecken", "Spielerisch merken", "Wörter in neuen Geschichten wiederfinden"],
       fq2Q: "Kann ich mehrere Kinder anlegen?", fq2A: "Ja. Ein Elternkonto verwaltet getrennte Profile für Sprout (2–5), Explorer (6–9) und Navigator (10–14).",
       fq3Q: "Wie steht es um Datenschutz & DSGVO?", fq3A: "Wir speichern nur die E-Mail der Eltern und den Vornamen des Kindes. Keine Werbetracker.",
     });
@@ -907,7 +908,7 @@
       fq1Q: "¿Es RawiNest seguro y sin anuncios?", fq1A: "Sí. Sin publicidad, filtros de seguridad estrictos y cuentas seguras controladas por los padres.",
       loopTitle: "Un cuento que se convierte en aprendizaje",
       loopSub: "Escuchar, descubrir, comprender y recordar. Cada cuento transforma la curiosidad de tu hijo en habilidades reales en árabe.",
-      loopLabels: ["Escuchar cuento", "Tocar palabra", "Oír pronunciación", "Ver significado", "Jugar y repasar", "Reutilizar palabras"],
+      loopLabels: ["Escuchar el cuento", "Tocar una palabra", "Escuchar su pronunciación", "Descubrir su traducción", "Memorizar jugando", "Reencontrar palabras en otros cuentos"],
       fq2Q: "¿Puedo gestionar varios niños de distintas edades?", fq2A: "Sí. Una cuenta familiar tiene perfiles separados para Sprout (2–5), Explorer (6–9) y Navigator (10–14).",
       fq3Q: "¿Cómo protegéis la privacidad (RGPD)?", fq3A: "Solo guardamos el correo del padre/madre y el nombre elegido. Sin anuncios ni venta de datos.",
     });
