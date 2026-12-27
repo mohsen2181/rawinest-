@@ -690,9 +690,16 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         engine, lang_code = allowed_voices[voice]
         rate = mode_rate
 
+    # Apply TTS-only pronunciation hints so Polly Neural stresses geminated consonants accurately.
+    tts_text = re.sub(
+        r"ج[\u064B-\u065F\u0670]*د[\u064B-\u065F\u0670]*ي(?![\u0621-\u064A])",
+        "جَدْدِي",
+        clean,
+    )
+
     # Escape XML special characters before wrapping in SSML for warmer storytelling pacing.
     ssml_body = (
-        clean.replace("&", "&amp;")
+        tts_text.replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
@@ -706,7 +713,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
     )
 
     digest = hashlib.sha256(
-        f"{voice}:{engine}:{mode_key}:{rate}:{lead_ms}:{trail_ms}:{clean}".encode("utf-8")
+        f"{voice}:{engine}:{mode_key}:{rate}:{lead_ms}:{trail_ms}:{tts_text}".encode("utf-8")
     ).hexdigest()[:20]
     s3_key = f"audio/{digest}.mp3"
     marks_key = f"audio/{digest}.marks.json"
