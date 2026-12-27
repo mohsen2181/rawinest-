@@ -695,9 +695,11 @@
   <!-- PARENT DASHBOARD MODAL -->
   <div id="parentModal" class="modal hidden">
     <div class="modal-card">
-      <button id="closeParentModal" class="modal-close" type="button">✕</button>
-      <h3 id="pdTitle">📊 Parent Dashboard</h3>
-      <div id="parentPanel">
+      <div class="pd-header">
+        <h3 id="pdTitle">📊 Parent Dashboard</h3>
+        <button id="closeParentModal" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="parentPanel" class="pd-body">
         <div class="p-section children-mgr-box">
           <div class="p-row" style="margin-bottom:8px">
             <strong id="pmTitle">👨‍👩‍👧‍👦 Family Profiles</strong>
@@ -719,7 +721,7 @@
               <option value="explorer" selected>🧭 6–9</option>
               <option value="navigator">🚀 10–14</option>
             </select>
-            <button id="pmAddBtn" class="primary-btn small" type="button">➕</button>
+            <button id="pmAddBtn" class="primary-btn small" type="button">+ Add</button>
           </div>
         </div>
 

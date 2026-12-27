@@ -699,6 +699,13 @@ function renderChildProfilesUI() {
       pmBadge.textContent = `${pName} · ${used}/${lim.ai_stories_per_month} AI`;
       pmBadge.classList.toggle("synced", pName !== "FREE");
     }
+    const delCopy = {
+      en: { remove: "Remove", ask: (n) => `Remove ${n}'s profile? Their stars, progress & words will be deleted.`, cancel: "Cancel", confirm: "Delete Profile" },
+      fr: { remove: "Supprimer", ask: (n) => `Supprimer le profil de ${n} ? Ses étoiles, progrès et mots seront effacés.`, cancel: "Annuler", confirm: "Supprimer" },
+      de: { remove: "Entfernen", ask: (n) => `Profil von ${n} entfernen? Sterne, Fortschritt & Wörter werden gelöscht.`, cancel: "Abbrechen", confirm: "Löschen" },
+      es: { remove: "Eliminar", ask: (n) => `¿Eliminar el perfil de ${n}? Se borrarán sus estrellas, progreso y palabras.`, cancel: "Cancelar", confirm: "Eliminar" },
+    }[state.lang] || { remove: "Remove", ask: (n) => `Remove ${n}'s profile? Their stars, progress & words will be deleted.`, cancel: "Cancel", confirm: "Delete Profile" };
+
     state.progress.children.forEach((c) => {
       const row = document.createElement("div");
       row.className = "pm-child-row" + (c.id === state.progress.activeChildId ? " active" : "");
@@ -706,24 +713,48 @@ function renderChildProfilesUI() {
       const letCnt = Array.isArray(c.letters) ? c.letters.length : 0;
       row.innerHTML = `
         <div class="pm-child-info">
-          <span style="font-size:1.3rem">${c.avatar || "👧"}</span>
+          <span style="font-size:1.4rem">${c.avatar || "👧"}</span>
           <div>
             <strong>${escapeHtml(nm)}</strong>
             <small>${TIER_SHORT_LABELS[c.ageTier] || "🧭 6–9"} · ⭐ ${c.stars || 0} · ${letCnt}/28</small>
           </div>
         </div>
-        <div style="display:flex;gap:4px">
+        <div style="display:flex;gap:6px;align-items:center">
           ${c.id === state.progress.activeChildId ? '<span class="cs-badge synced">Active</span>' : `<button type="button" class="ghost-btn small pm-use-btn">Use</button>`}
-          ${state.progress.children.length > 1 ? '<button type="button" class="ghost-btn small pm-del-btn" title="Remove">✕</button>' : ""}
+          <button type="button" class="pm-del-btn" title="${delCopy.remove}" aria-label="${delCopy.remove}">🗑️</button>
         </div>
       `;
       row.querySelector(".pm-use-btn")?.addEventListener("click", () => switchChildProfile(c.id));
       row.querySelector(".pm-del-btn")?.addEventListener("click", () => {
-        state.progress.children = state.progress.children.filter((x) => x.id !== c.id);
-        if (state.progress.activeChildId === c.id) {
-          state.progress.activeChildId = state.progress.children[0].id;
-        }
-        applyActiveChildProfile(true);
+        pmList.querySelectorAll(".pm-confirm-box").forEach((el) => el.remove());
+        const confirmBox = document.createElement("div");
+        confirmBox.className = "pm-confirm-box";
+        confirmBox.innerHTML = `
+          <span>⚠️ ${escapeHtml(delCopy.ask(nm))}</span>
+          <div class="pm-confirm-actions">
+            <button type="button" class="ghost-btn small pm-cancel-del">${delCopy.cancel}</button>
+            <button type="button" class="pm-confirm-del">${delCopy.confirm}</button>
+          </div>
+        `;
+        confirmBox.querySelector(".pm-cancel-del")?.addEventListener("click", () => confirmBox.remove());
+        confirmBox.querySelector(".pm-confirm-del")?.addEventListener("click", () => {
+          state.progress.children = state.progress.children.filter((x) => x.id !== c.id);
+          if (!state.progress.children.length) {
+            state.progress.activeChildId = "";
+            state.progress.childName = "";
+            saveProgress();
+            $("parentModal")?.classList.add("hidden");
+            if (typeof maybeShowOnboarding === "function") {
+              $("onboardModal")?.classList.remove("hidden");
+            }
+            return;
+          }
+          if (state.progress.activeChildId === c.id) {
+            state.progress.activeChildId = state.progress.children[0].id;
+          }
+          applyActiveChildProfile(true);
+        });
+        row.after(confirmBox);
       });
       pmList.appendChild(row);
     });
