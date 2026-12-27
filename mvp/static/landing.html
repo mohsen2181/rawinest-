@@ -163,7 +163,10 @@
       }
     }
     .pv-name-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 700; color: #0f4c4c; }
-    .pv-name-row input { border: 1.5px solid #b8deda; border-radius: 999px; padding: 5px 14px; font-family: inherit; font-size: 0.86rem; font-weight: 700; max-width: 170px; background: #fff; color: #163033; }
+    .pv-name-row input { border: 1.5px solid #b8deda; border-radius: 999px; padding: 5px 14px; font-family: inherit; font-size: 0.86rem; font-weight: 700; max-width: 150px; background: #fff; color: #163033; }
+    .pv-gender { display: inline-flex; gap: 4px; }
+    .pv-gbtn { border: 1.5px solid #b8deda; background: #fff; color: #334155; border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pv-gbtn.active { background: #0f7e78; border-color: #0f7e78; color: #fff; }
     .loop-step span { font-size: 1.5rem; }
     .loop-step small { font-size: 0.72rem; color: #0f766e; font-weight: 800; }
     @media (max-width: 640px) {
@@ -236,6 +239,10 @@
           <div class="pv-name-row">
             <label for="pvHeroName" id="pvHeroLbl">✨ Child's name:</label>
             <input id="pvHeroName" type="text" maxlength="20" value="Sami" placeholder="e.g. Emina" />
+            <div class="pv-gender" role="group" aria-label="Gender">
+              <button type="button" class="pv-gbtn active" data-g="m" id="pvBoyBtn">👦 Boy</button>
+              <button type="button" class="pv-gbtn" data-g="f" id="pvGirlBtn">👧 Girl</button>
+            </div>
           </div>
           <h3 id="pvTitle" style="margin:0 0 2px;font-size:1.3rem">Little Star Sami</h3>
           <div id="pvText" class="preview-ar" dir="rtl"></div>
@@ -509,6 +516,44 @@
 
     function stripT(s) { return (s || "").replace(/[\u064B-\u065F\u0670]/g, ""); }
 
+    const COMMON_AR_NAMES = {
+      sami: ["سَامِي", "m"], samy: ["سَامِي", "m"],
+      adam: ["آدَمُ", "m"], yassin: ["يَاسِينُ", "m"], yassine: ["يَاسِينُ", "m"],
+      omar: ["عُمَرُ", "m"], amir: ["أَمِيرُ", "m"], karim: ["كَرِيمُ", "m"],
+      rayyan: ["رَيَّانُ", "m"], ryan: ["رَيَّانُ", "m"], zayd: ["زَيْدُ", "m"],
+      zaid: ["زَيْدُ", "m"], ali: ["عَلِيٌّ", "m"], youssef: ["يُوسُفُ", "m"],
+      yusuf: ["يُوسُفُ", "m"], mehdi: ["مَهْدِيٌّ", "m"], anas: ["أَنَسُ", "m"],
+      emina: ["أَمِينَةُ", "f"], amina: ["أَمِينَةُ", "f"], yomna: ["يُمْنَى", "f"],
+      lina: ["لِينَا", "f"], sara: ["سَارَةُ", "f"], sarah: ["سَارَةُ", "f"],
+      salma: ["سَلْمَى", "f"], nour: ["نُورُ", "f"], noor: ["نُورُ", "f"],
+      malak: ["مَلَكُ", "f"], hana: ["هَنَاءُ", "f"], maryam: ["مَرْيَمُ", "f"],
+      mariam: ["مَرْيَمُ", "f"], layla: ["لَيْلَى", "f"], leila: ["لَيْلَى", "f"],
+      inaya: ["عِنَايَةُ", "f"], aya: ["آيَةُ", "f"], sofia: ["صُوفِيَا", "f"],
+      ines: ["إِينَاسُ", "f"], rania: ["رَانِيَا", "f"], yasmin: ["يَاسَمِينُ", "f"],
+      yasmine: ["يَاسَمِينُ", "f"],
+    };
+    let pvGender = "m";
+
+    function toArabicName(raw) {
+      const clean = (raw || "Sami").trim() || "Sami";
+      if (/[\u0600-\u06FF]/.test(clean)) return clean;
+      const lower = clean.toLowerCase();
+      if (COMMON_AR_NAMES[lower]) return COMMON_AR_NAMES[lower][0];
+      const map = { a:"ا", b:"ب", c:"ك", d:"د", e:"ي", f:"ف", g:"غ", h:"ه", i:"ي", j:"ج", k:"ك", l:"ل", m:"م", n:"ن", o:"و", p:"ب", q:"ق", r:"ر", s:"س", t:"ت", u:"و", v:"ف", w:"و", x:"كس", y:"ي", z:"ز" };
+      return lower.replace(/sh/g,"ش").replace(/ch/g,"ش").replace(/th/g,"ث").replace(/kh/g,"خ").replace(/gh/g,"غ").replace(/[a-z]/g,(ch)=>map[ch]||"");
+    }
+
+    function buildPreviewArabic(withT) {
+      const raw = (document.getElementById("pvHeroName")?.value || "Sami").trim() || "Sami";
+      const arName = toArabicName(raw);
+      const v1 = pvGender === "f" ? (withT ? "نَظَرَتْ" : "نظرت") : (withT ? "نَظَرَ" : "نظر");
+      const v2 = pvGender === "f" ? (withT ? "وَرَأَتْ" : "ورأت") : (withT ? "وَرَأَى" : "ورأى");
+      if (withT) {
+        return `فِي مَسَاءٍ هَادِئٍ، ${v1} ${arName} إِلَى السَّمَاءِ ${v2} نَجْمًا يَلْمَعُ قُرْبَ القَمَرِ.`;
+      }
+      return `في مساء هادئ، ${v1} ${stripT(arName)} إلى السماء ${v2} نجما يلمع قرب القمر.`;
+    }
+
     function renderPreview() {
       const lang = document.getElementById("pvLang").value;
       const withT = document.getElementById("pvTashkeel").checked;
@@ -519,9 +564,19 @@
       if (heroLbl) {
         heroLbl.textContent = { en: "✨ Child's name:", fr: "✨ Prénom :", de: "✨ Name:", es: "✨ Nombre:" }[lang] || "✨ Child's name:";
       }
+      const gLabels = {
+        en: ["👦 Boy", "👧 Girl"],
+        fr: ["👦 Garçon", "👧 Fille"],
+        de: ["👦 Junge", "👧 Mädchen"],
+        es: ["👦 Niño", "👧 Niña"],
+      }[lang] || ["👦 Boy", "👧 Girl"];
+      const bb = document.getElementById("pvBoyBtn");
+      const gb = document.getElementById("pvGirlBtn");
+      if (bb) bb.textContent = gLabels[0];
+      if (gb) gb.textContent = gLabels[1];
       const box = document.getElementById("pvText");
       box.innerHTML = "";
-      (withT ? PV_TASHKEEL : PV_PLAIN).replace(/سَامِي|سامي/g, hero).split(/(\s+)/).forEach((tok) => {
+      buildPreviewArabic(withT).split(/(\s+)/).forEach((tok) => {
         if (/^\s+$/.test(tok)) { box.appendChild(document.createTextNode(tok)); return; }
         const clean = stripT(tok).replace(/[.,،!؟]/g, "");
         const g = PV_GLOSSARY[clean];
@@ -744,12 +799,24 @@
 
     document.getElementById("topLang").addEventListener("change", (e) => applyLandingLang(e.target.value));
     document.getElementById("pvTashkeel").addEventListener("change", renderPreview);
-    document.getElementById("pvHeroName")?.addEventListener("input", renderPreview);
+    document.getElementById("pvHeroName")?.addEventListener("input", () => {
+      const lower = (document.getElementById("pvHeroName").value || "").trim().toLowerCase();
+      if (COMMON_AR_NAMES[lower]) {
+        pvGender = COMMON_AR_NAMES[lower][1];
+        document.querySelectorAll(".pv-gbtn").forEach((b) => b.classList.toggle("active", b.dataset.g === pvGender));
+      }
+      renderPreview();
+    });
+    document.querySelectorAll(".pv-gbtn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pvGender = btn.dataset.g || "m";
+        document.querySelectorAll(".pv-gbtn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderPreview();
+      });
+    });
     document.getElementById("pvLang").addEventListener("change", (e) => applyLandingLang(e.target.value));
     document.getElementById("pvListenBtn").addEventListener("click", () => {
-      const hero = (document.getElementById("pvHeroName")?.value || "Sami").trim() || "Sami";
-      const txt = hero.toLowerCase() === "sami" ? PV_TASHKEEL : PV_TASHKEEL.replace(/سَامِي/g, hero);
-      playPreviewAudio(txt);
+      playPreviewAudio(buildPreviewArabic(true));
     });
     const savedLang = localStorage.getItem("rawinest_ui_lang") || "en";
     applyLandingLang(I18N[savedLang] ? savedLang : "en");
