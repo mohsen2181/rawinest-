@@ -2958,23 +2958,84 @@ function getReviewWordsForStory() {
     .map((w) => w.word_ar);
 }
 
-function openParentModal() {
-  const a = 3 + Math.floor(Math.random() * 6);
-  const b = 2 + Math.floor(Math.random() * 6);
-  const promptMap = {
-    en: `Parent check: What is ${a} + ${b}?`,
-    fr: `Vérification parent : combien font ${a} + ${b} ?`,
-    de: `Eltern-Prüfung: Was ist ${a} + ${b}?`,
-    es: `Verificación para padres: ¿cuánto es ${a} + ${b}?`,
-  };
-  const ans = window.prompt(promptMap[state.lang] || promptMap.en, "");
-  if (ans === null || Number(String(ans).trim()) !== a + b) {
-    return;
-  }
+let pgAnswer = 0;
+let pgBound = false;
+
+function openActualParentDashboard() {
   updateParentDashboard();
   $("childNameInput").value = state.progress.childName || "";
   $("parentPanel").classList.remove("hidden");
   $("parentModal").classList.remove("hidden");
+}
+
+function renderParentGateRound() {
+  const a = 3 + Math.floor(Math.random() * 6);
+  const b = 2 + Math.floor(Math.random() * 6);
+  pgAnswer = a + b;
+
+  const copy = {
+    en: { title: "Parent Zone Check", sub: "Ask a grown-up to solve this quick sum:", wrong: "Not quite — try this new one!" },
+    fr: { title: "Vérification Espace Parents", sub: "Demandez à un parent de résoudre ce petit calcul :", wrong: "Presque ! Essayez ce nouveau calcul." },
+    de: { title: "Elternbereich-Prüfung", sub: "Bitte einen Erwachsenen, diese kurze Aufgabe zu lösen:", wrong: "Fast! Versuche diese neue Aufgabe." },
+    es: { title: "Verificación Zona Padres", sub: "Pide a un adulto que resuelva esta suma rápida:", wrong: "¡Casi! Prueba con esta nueva suma." },
+  }[state.lang] || { title: "Parent Zone Check", sub: "Ask a grown-up to solve this quick sum:", wrong: "Not quite — try this new one!" };
+
+  if ($("pgTitle")) $("pgTitle").textContent = copy.title;
+  if ($("pgSub")) $("pgSub").textContent = copy.sub;
+  if ($("pgQuestion")) $("pgQuestion").textContent = `${a} + ${b} = ?`;
+
+  const opts = new Set([pgAnswer]);
+  while (opts.size < 4) {
+    const delta = [-3, -2, -1, 1, 2, 3, 4][Math.floor(Math.random() * 7)];
+    const cand = pgAnswer + delta;
+    if (cand > 1 && cand <= 25) opts.add(cand);
+  }
+  const list = shuffleArray([...opts]);
+  const box = $("pgChoices");
+  if (!box) return;
+  box.innerHTML = "";
+  list.forEach((n) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = String(n);
+    btn.style.cssText = "padding:14px 8px;border-radius:14px;border:2px solid #e2e8f0;background:#ffffff;color:#0f172a;font-size:1.25rem;font-weight:800;cursor:pointer;transition:transform 0.12s,border-color 0.12s,background 0.12s";
+    btn.onmouseenter = () => { btn.style.borderColor = "#6366f1"; btn.style.background = "#eef2ff"; btn.style.transform = "translateY(-1px)"; };
+    btn.onmouseleave = () => { btn.style.borderColor = "#e2e8f0"; btn.style.background = "#ffffff"; btn.style.transform = ""; };
+    btn.addEventListener("click", () => {
+      if (n === pgAnswer) {
+        $("parentGateModal")?.classList.add("hidden");
+        if ($("pgErr")) $("pgErr").textContent = "";
+        openActualParentDashboard();
+      } else {
+        if ($("pgErr")) $("pgErr").textContent = copy.wrong;
+        renderParentGateRound();
+      }
+    });
+    box.appendChild(btn);
+  });
+}
+
+function openParentModal() {
+  const modal = $("parentGateModal");
+  if (!modal) {
+    openActualParentDashboard();
+    return;
+  }
+  if (!pgBound) {
+    pgBound = true;
+    $("pgCloseBtn")?.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.add("hidden");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+        modal.classList.add("hidden");
+      }
+    });
+  }
+  if ($("pgErr")) $("pgErr").textContent = "";
+  renderParentGateRound();
+  modal.classList.remove("hidden");
 }
 
 async function init() {
