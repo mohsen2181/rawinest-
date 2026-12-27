@@ -3168,6 +3168,17 @@ function openCreateModal() {
     const nBtn = document.querySelector(`.opt-pill[data-cast="${activeChild.narration}"], .seg-btn[data-cast="${activeChild.narration}"]`);
     if (nBtn) nBtn.click();
   }
+  const reviewBox = $("createReviewBox");
+  if (reviewBox) {
+    const rw = typeof getReviewWordsForStory === "function" ? getReviewWordsForStory() : [];
+    if (rw.length) {
+      const lbl = { en: "🔁 Will practice:", fr: "🔁 À réviser :", de: "🔁 Wird geübt:", es: "🔁 Practicará:" }[state.lang] || "🔁 Will practice:";
+      reviewBox.innerHTML = `<span>${lbl}</span>` + rw.map((w) => `<span class="cr-word" dir="rtl">${escapeHtml(w)}</span>`).join("");
+      reviewBox.classList.remove("hidden");
+    } else {
+      reviewBox.classList.add("hidden");
+    }
+  }
   resetCreateModalView();
   $("createModal").classList.remove("hidden");
 }
@@ -3989,6 +4000,9 @@ function renderSubtopics() {
           characters: state.createCharacters,
           owner_id: getOwnerId(),
           child_id: getActiveChild()?.id || "",
+          companion: document.querySelector("#createCompanionPills .cu-pill.active")?.dataset.comp || "",
+          moral_value: document.querySelector("#createMoralPills .cu-pill.active")?.dataset.moral || "",
+          parent_note: ($("parentNoteInput")?.value || "").trim().slice(0, 140),
         }),
       });
       if (resp.ok) {
@@ -4005,19 +4019,66 @@ function renderSubtopics() {
         state.stories.unshift(story);
         setTimeout(() => {
           $("createModal").classList.add("hidden");
-          resetCreateModalView();
+          const reviewBox = $("createReviewBox");
+  if (reviewBox) {
+    const rw = typeof getReviewWordsForStory === "function" ? getReviewWordsForStory() : [];
+    if (rw.length) {
+      const lbl = { en: "🔁 Will practice:", fr: "🔁 À réviser :", de: "🔁 Wird geübt:", es: "🔁 Practicará:" }[state.lang] || "🔁 Will practice:";
+      reviewBox.innerHTML = `<span>${lbl}</span>` + rw.map((w) => `<span class="cr-word" dir="rtl">${escapeHtml(w)}</span>`).join("");
+      reviewBox.classList.remove("hidden");
+    } else {
+      reviewBox.classList.add("hidden");
+    }
+  }
+  resetCreateModalView();
           openStory(story);
         }, 450);
       } else {
-        resetCreateModalView();
+        const reviewBox = $("createReviewBox");
+  if (reviewBox) {
+    const rw = typeof getReviewWordsForStory === "function" ? getReviewWordsForStory() : [];
+    if (rw.length) {
+      const lbl = { en: "🔁 Will practice:", fr: "🔁 À réviser :", de: "🔁 Wird geübt:", es: "🔁 Practicará:" }[state.lang] || "🔁 Will practice:";
+      reviewBox.innerHTML = `<span>${lbl}</span>` + rw.map((w) => `<span class="cr-word" dir="rtl">${escapeHtml(w)}</span>`).join("");
+      reviewBox.classList.remove("hidden");
+    } else {
+      reviewBox.classList.add("hidden");
+    }
+  }
+  resetCreateModalView();
       }
     } catch {
-      resetCreateModalView();
+      const reviewBox = $("createReviewBox");
+  if (reviewBox) {
+    const rw = typeof getReviewWordsForStory === "function" ? getReviewWordsForStory() : [];
+    if (rw.length) {
+      const lbl = { en: "🔁 Will practice:", fr: "🔁 À réviser :", de: "🔁 Wird geübt:", es: "🔁 Practicará:" }[state.lang] || "🔁 Will practice:";
+      reviewBox.innerHTML = `<span>${lbl}</span>` + rw.map((w) => `<span class="cr-word" dir="rtl">${escapeHtml(w)}</span>`).join("");
+      reviewBox.classList.remove("hidden");
+    } else {
+      reviewBox.classList.add("hidden");
+    }
+  }
+  resetCreateModalView();
     } finally {
       clearInterval(stepTimer);
       btn.textContent = "✨ Generate My Story";
       btn.disabled = false;
     }
+  });
+
+  // Story Universe pill toggles
+  document.querySelectorAll("#createCompanionPills .cu-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#createCompanionPills .cu-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+    });
+  });
+  document.querySelectorAll("#createMoralPills .cu-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#createMoralPills .cu-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+    });
   });
 
   // Parent Dashboard

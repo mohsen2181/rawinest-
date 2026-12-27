@@ -1456,6 +1456,53 @@ body {
 .pm-menu-item:hover { background: #eefaf8; }
 .pm-menu-item.active { background: #e3f6f4; font-weight: 800; color: #0f4c4c; }
 .pm-menu-item small { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+.create-universe-box {
+  background: #f8fcfc;
+  border: 1.5px solid #dceceb;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cu-row { display: flex; flex-direction: column; gap: 6px; }
+.cu-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.cu-pill {
+  border: 1.5px solid #d5ece9;
+  background: #fff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.cu-pill:hover { border-color: #7c5df7; background: #f5f3ff; }
+.cu-pill.active { border-color: #7c5df7; background: #7c5df7; color: #fff; }
+.create-review-box {
+  background: linear-gradient(135deg, #f5f3ff 0%, #eefaf8 100%);
+  border: 1.5px solid #ddd6fe;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #4c1d95;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.create-review-box .cr-word {
+  font-family: "Amiri", serif;
+  font-size: 1.2rem;
+  background: #fff;
+  border: 1px solid #c4b5fd;
+  border-radius: 999px;
+  padding: 1px 10px;
+  color: #1e1b4b;
+}
 .pd-prefs-card {
   background: #ffffff;
   border: 1.5px solid #e2e8f0;

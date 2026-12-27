@@ -464,6 +464,10 @@ def _generate_story(
     story_length: str = "short",
     subtopic: str = "",
     review_words: list | None = None,
+    companion: str = "",
+    moral_value: str = "",
+    parent_note: str = "",
+    child_id: str = "",
 ) -> dict:
     name = (child_name or "سَامِي").strip()[:40]
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
@@ -512,6 +516,33 @@ def _generate_story(
         '"options_ar":["...","...","..."],"correct_index":0}]}'
     )
 
+    comp_map = {
+        "cat": "a friendly, curious cat",
+        "owl": "a wise little owl",
+        "robot": "a cheerful helper robot",
+        "grandma": "a loving grandmother",
+        "grandpa": "a warm, wise grandfather",
+    }
+    comp_key = (companion or "").strip().lower()
+    comp_clause = f" Include {comp_map[comp_key]} as the hero's companion." if comp_key in comp_map else ""
+
+    moral_map = {
+        "curiosity": "curiosity and love of learning",
+        "kindness": "kindness and empathy",
+        "courage": "gentle courage and confidence",
+        "sharing": "sharing and teamwork",
+        "honesty": "honesty and trustworthiness",
+    }
+    moral_key = (moral_value or "").strip().lower()
+    moral_clause = f" Weave in a warm lesson about {moral_map[moral_key]}." if moral_key in moral_map else ""
+
+    pnote = (parent_note or "").strip().replace("\n", " ")[:140]
+    pnote_clause = (
+        f" If safe and appropriate for children, gently include this special moment from the parent: {pnote}."
+        if pnote
+        else ""
+    )
+
     system = [
         {
             "text": (
@@ -523,6 +554,9 @@ def _generate_story(
                 "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
                 "Translate title, each glossary word (2-3 per scene), choices, and quiz question into en, fr, de, and es."
                 + cast_rule
+                + comp_clause
+                + moral_clause
+                + pnote_clause
                 + f"\n{len_rule} {lang_rule}"
                 + kb_block
                 + "\n"
@@ -583,6 +617,13 @@ def _generate_story(
     story["story_length"] = len_key
     if sub:
         story["subtopic"] = sub
+    if child_id:
+        story["child_id"] = str(child_id).strip()[:64]
+    story["child_name"] = name
+    if comp_key in comp_map:
+        story["companion"] = comp_key
+    if moral_key in moral_map:
+        story["moral_value"] = moral_key
     story.setdefault("age_tier", age_tier)
     story.setdefault("topic", topic)
     story.setdefault("emoji", "📖")
@@ -815,6 +856,10 @@ def lambda_handler(event, _context):
                 body.get("story_length", "short"),
                 body.get("subtopic", ""),
                 body.get("review_words"),
+                body.get("companion", ""),
+                body.get("moral_value", ""),
+                body.get("parent_note", ""),
+                body.get("child_id", ""),
             )
             if owner_id:
                 _increment_ai_usage(owner_id, ent["ai_month"])
