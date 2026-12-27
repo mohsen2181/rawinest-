@@ -1088,14 +1088,126 @@
       }, 850);
     }
 
+    var listenSimVoice = "Hala";
+    var listenSimRaf = null;
+    var listenSimWords = ["نَظَرَ", "سَامِي", "إِلَى", "السَّمَاءِ", "وَرَأَى", "نَجْمًا"];
+    var LISTEN_SIM_UI = {
+      en: { play: "🔊 Play", playing: "⏹ Stop", hala: "👩 Hala", zayd: "👨 Zayd" },
+      fr: { play: "🔊 Écouter", playing: "⏹ Arrêter", hala: "👩 Hala", zayd: "👨 Zayd" },
+      de: { play: "🔊 Anhören", playing: "⏹ Stopp", hala: "👩 Hala", zayd: "👨 Zayd" },
+      es: { play: "🔊 Escuchar", playing: "⏹ Parar", hala: "👩 Hala", zayd: "👨 Zayd" },
+    };
+
+    function stopListenSim() {
+      if (listenSimRaf) { cancelAnimationFrame(listenSimRaf); listenSimRaf = null; }
+      if (pvAudio) { pvAudio.pause(); pvAudio = null; }
+      const pBtn = document.getElementById("lpListenPlayBtn");
+      if (pBtn) {
+        const lang = document.getElementById("topLang")?.value || "en";
+        pBtn.textContent = (LISTEN_SIM_UI[lang] || LISTEN_SIM_UI.en).play;
+      }
+      document.querySelectorAll("#lpListenWords .lp-kw").forEach((el, i) => {
+        el.classList.toggle("lp-glow", i === 3);
+      });
+    }
+
+    async function playListenSim() {
+      const box = document.getElementById("lpListenWords");
+      const pBtn = document.getElementById("lpListenPlayBtn");
+      if (!box || !pBtn) return;
+      const lang = document.getElementById("topLang")?.value || "en";
+      const ui = LISTEN_SIM_UI[lang] || LISTEN_SIM_UI.en;
+      if (pvAudio && !pvAudio.paused) {
+        stopListenSim();
+        return;
+      }
+      const spans = [...box.querySelectorAll(".lp-kw")];
+      const text = listenSimWords.join(" ");
+      pBtn.textContent = ui.playing;
+      spans.forEach((el) => el.classList.remove("lp-glow"));
+      try {
+        const r = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, voice: listenSimVoice, mode: "story" }),
+        });
+        if (!r.ok) throw new Error("tts failed");
+        const d = await r.json();
+        if (!d.audio_url) throw new Error("no audio");
+        const audio = new Audio(d.audio_url);
+        pvAudio = audio;
+
+        let wordTimes = null;
+        if (d.marks_url) {
+          try {
+            const mr = await fetch(d.marks_url);
+            if (mr.ok) {
+              const raw = await mr.json();
+              const clean = (raw || []).filter((m) => m && typeof m.value === "string" && !m.value.trim().startsWith("<"));
+              if (clean.length) wordTimes = clean.map((m) => m.time / 1000);
+            }
+          } catch {}
+        }
+
+        const tick = () => {
+          if (!pvAudio || pvAudio !== audio || audio.paused) return;
+          const t = audio.currentTime;
+          let active = 0;
+          if (wordTimes && wordTimes.length) {
+            for (let i = 0; i < wordTimes.length; i++) {
+              if (t >= wordTimes[i]) active = i;
+            }
+            active = Math.min(active, spans.length - 1);
+          } else {
+            const dur = audio.duration || 3.2;
+            active = Math.min(spans.length - 1, Math.floor((t / dur) * spans.length));
+          }
+          spans.forEach((el, i) => el.classList.toggle("lp-glow", i === active));
+          listenSimRaf = requestAnimationFrame(tick);
+        };
+
+        audio.onplay = () => { listenSimRaf = requestAnimationFrame(tick); };
+        audio.onended = stopListenSim;
+        audio.onerror = stopListenSim;
+        await audio.play();
+      } catch {
+        stopListenSim();
+      }
+    }
+
+    function renderLoopListenSim(box, lang) {
+      const ui = LISTEN_SIM_UI[lang] || LISTEN_SIM_UI.en;
+      const wordsHtml = listenSimWords
+        .map((w, i) => '<span class="lp-kw' + (i === 3 ? " lp-glow" : "") + '" style="display:inline-block;margin:0 3px;transition:background 0.12s ease">' + w + '</span>')
+        .join(" ");
+      box.innerHTML =
+        '<div class="lp-sim-controls" style="gap:10px">' +
+          '<span id="lpListenWords" class="lp-ar" dir="rtl" style="font-size:1.45rem">' + wordsHtml + '</span>' +
+          '<button type="button" class="lp-sim-btn' + (listenSimVoice === "Hala" ? " active" : "") + '" data-lvoice="Hala">' + ui.hala + '</button>' +
+          '<button type="button" class="lp-sim-btn' + (listenSimVoice === "Zayd" ? " active" : "") + '" data-lvoice="Zayd">' + ui.zayd + '</button>' +
+          '<button type="button" class="lp-sim-listen" id="lpListenPlayBtn" style="margin-top:0;padding:6px 15px;font-size:0.84rem">' + ui.play + '</button>' +
+        '</div>';
+      box.querySelectorAll("[data-lvoice]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          listenSimVoice = btn.dataset.lvoice;
+          stopListenSim();
+          renderLoopListenSim(box, lang);
+        });
+      });
+      box.querySelector("#lpListenPlayBtn")?.addEventListener("click", playListenSim);
+    }
+
     function renderLoopSample(idx) {
       idx = (typeof idx === "number" ? idx : 0);
+      if (activeLoopStep === 1 && idx !== 1) stopListenSim();
       activeLoopStep = idx;
       const lang = document.getElementById("topLang")?.value || "en";
       const box = document.getElementById("loopPreview");
       if (box && typeof LOOP_SAMPLES !== "undefined" && LOOP_SAMPLES) {
         if (idx === 0 && typeof renderLoopSim === "function" && typeof simState !== "undefined") {
           renderLoopSim(box, lang);
+        } else if (idx === 1 && typeof renderLoopListenSim === "function") {
+          renderLoopListenSim(box, lang);
         } else {
           const list = LOOP_SAMPLES[lang] || LOOP_SAMPLES.en;
           box.innerHTML = list[idx] || list[0];
