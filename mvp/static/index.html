@@ -148,7 +148,22 @@
     .loop-section h2 { margin: 0 0 6px; font-size: 1.55rem; color: #0f4c4c; }
     .loop-section > p { margin: 0 auto 18px; max-width: 660px; color: #546e72; font-size: 0.96rem; line-height: 1.5; }
     .loop-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
-    .loop-step { background: #f3faf9; border: 1px solid #d5ece9; border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.84rem; font-weight: 700; color: #163033; }
+    .loop-step { position: relative; background: #f3faf9; border: 1px solid #d5ece9; border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.84rem; font-weight: 700; color: #163033; }
+    @media (min-width: 960px) {
+      .loop-step:not(:last-child)::after {
+        content: "›";
+        position: absolute;
+        right: -9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 1.15rem;
+        font-weight: 800;
+        z-index: 2;
+      }
+    }
+    .pv-name-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 700; color: #0f4c4c; }
+    .pv-name-row input { border: 1.5px solid #b8deda; border-radius: 999px; padding: 5px 14px; font-family: inherit; font-size: 0.86rem; font-weight: 700; max-width: 170px; background: #fff; color: #163033; }
     .loop-step span { font-size: 1.5rem; }
     .loop-step small { font-size: 0.72rem; color: #0f766e; font-weight: 800; }
     @media (max-width: 640px) {
@@ -218,6 +233,10 @@
         <img src="/images/explorer-star-sami.svg" alt="Little Star Sami" class="preview-img" />
         <div>
           <span class="badge" style="margin-bottom:6px">Explorer (6–9) · Space</span>
+          <div class="pv-name-row">
+            <label for="pvHeroName" id="pvHeroLbl">✨ Child's name:</label>
+            <input id="pvHeroName" type="text" maxlength="20" value="Sami" placeholder="e.g. Emina" />
+          </div>
           <h3 id="pvTitle" style="margin:0 0 2px;font-size:1.3rem">Little Star Sami</h3>
           <div id="pvText" class="preview-ar" dir="rtl"></div>
           <div id="pvTrBox" class="preview-tr-box">
@@ -493,10 +512,16 @@
     function renderPreview() {
       const lang = document.getElementById("pvLang").value;
       const withT = document.getElementById("pvTashkeel").checked;
-      document.getElementById("pvTitle").textContent = PV_TITLES[lang] || PV_TITLES.en;
+      const hero = (document.getElementById("pvHeroName")?.value || "Sami").trim() || "Sami";
+      const baseTitle = PV_TITLES[lang] || PV_TITLES.en;
+      document.getElementById("pvTitle").textContent = baseTitle.replace(/Sami/g, hero);
+      const heroLbl = document.getElementById("pvHeroLbl");
+      if (heroLbl) {
+        heroLbl.textContent = { en: "✨ Child's name:", fr: "✨ Prénom :", de: "✨ Name:", es: "✨ Nombre:" }[lang] || "✨ Child's name:";
+      }
       const box = document.getElementById("pvText");
       box.innerHTML = "";
-      (withT ? PV_TASHKEEL : PV_PLAIN).split(/(\s+)/).forEach((tok) => {
+      (withT ? PV_TASHKEEL : PV_PLAIN).replace(/سَامِي|سامي/g, hero).split(/(\s+)/).forEach((tok) => {
         if (/^\s+$/.test(tok)) { box.appendChild(document.createTextNode(tok)); return; }
         const clean = stripT(tok).replace(/[.,،!؟]/g, "");
         const g = PV_GLOSSARY[clean];
@@ -719,8 +744,13 @@
 
     document.getElementById("topLang").addEventListener("change", (e) => applyLandingLang(e.target.value));
     document.getElementById("pvTashkeel").addEventListener("change", renderPreview);
+    document.getElementById("pvHeroName")?.addEventListener("input", renderPreview);
     document.getElementById("pvLang").addEventListener("change", (e) => applyLandingLang(e.target.value));
-    document.getElementById("pvListenBtn").addEventListener("click", () => playPreviewAudio(PV_TASHKEEL));
+    document.getElementById("pvListenBtn").addEventListener("click", () => {
+      const hero = (document.getElementById("pvHeroName")?.value || "Sami").trim() || "Sami";
+      const txt = hero.toLowerCase() === "sami" ? PV_TASHKEEL : PV_TASHKEEL.replace(/سَامِي/g, hero);
+      playPreviewAudio(txt);
+    });
     const savedLang = localStorage.getItem("rawinest_ui_lang") || "en";
     applyLandingLang(I18N[savedLang] ? savedLang : "en");
 
@@ -841,8 +871,8 @@
       prFreeCta: "Start Free", prPlusCta: "Create Free Account",
       fq1Q: "Is RawiNest safe and ad-free?", fq1A: "Yes. Zero ads, zero external links, strict child-safety content filters, and secure, parent-controlled accounts.",
       loopTitle: "A story that becomes real learning",
-      loopSub: "Unlike passive videos, RawiNest turns your child's curiosity into lasting Arabic skills — listen, discover, understand, and remember.",
-      loopLabels: ["Create their story", "Listen in Arabic", "Tap & hear pronunciation", "Discover translation", "Memorize through play", "Meet words in new stories"],
+      loopSub: "Unlike passive videos, RawiNest turns your child's curiosity into lasting Arabic skills through personalized stories, interactive vocabulary, and playful practice.",
+      loopLabels: ["Create a personalized story", "Listen to the story in Arabic", "Tap a word to hear it", "Discover its meaning", "Learn through play", "Rediscover words in new stories"],
       fq2Q: "Can I manage multiple children with different ages?", fq2A: "Yes. One parent account holds separate child profiles for Sprout (2–5), Explorer (6–9), and Navigator (10–14) with synced progress.",
       fq3Q: "How do you handle privacy and GDPR?", fq3A: "We collect only the parent email and child first name/nickname you enter. No tracking ads and no selling of family data.",
     });
