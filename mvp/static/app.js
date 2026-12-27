@@ -555,27 +555,14 @@ function bindCloudSyncHandlers() {
 }
 
 function ensureChildProfiles(p) {
-  if (Array.isArray(p.children) && !p.children.length && p.onboarded === false) {
+  if (!Array.isArray(p.children)) {
+    p.children = [];
+  }
+  // Strip any legacy/phantom unnamed child profiles
+  p.children = p.children.filter((c) => c && String(c.name || "").trim().length > 0);
+  if (!p.children.length) {
     p.activeChildId = "";
     return p;
-  }
-  if (!Array.isArray(p.children) || !p.children.length) {
-    let letters = [];
-    try { letters = JSON.parse(localStorage.getItem("rawinest_letters") || "[]"); } catch {}
-    p.children = [{
-      id: "child-1",
-      name: p.childName || "",
-      avatar: "👧",
-      ageTier: "explorer",
-      stars: p.stars || 0,
-      streak: p.streak || 1,
-      completed: Array.isArray(p.completed) ? p.completed : [],
-      words: Array.isArray(p.words) ? p.words : [],
-      letters: Array.isArray(letters) ? letters : [],
-      puzzleDone: Array.isArray(p.puzzleDone) ? p.puzzleDone : [],
-      lastRead: p.lastRead || null,
-    }];
-    p.activeChildId = "child-1";
   }
   if (!p.children.some((c) => c.id === p.activeChildId)) {
     p.activeChildId = p.children[0].id;
@@ -3175,6 +3162,18 @@ function renderParentGateRound() {
 }
 
 function openParentModal() {
+  ensureChildProfiles(state.progress);
+  const hasChild = Array.isArray(state.progress.children) && state.progress.children.some((c) => (c.name || "").trim());
+  if (!hasChild) {
+    $("parentGateModal")?.classList.add("hidden");
+    $("parentModal")?.classList.add("hidden");
+    if (typeof maybeShowFirstLoginOnboarding === "function") {
+      maybeShowFirstLoginOnboarding();
+    } else {
+      $("onboardModal")?.classList.remove("hidden");
+    }
+    return;
+  }
   const modal = $("parentGateModal");
   if (!modal) {
     openActualParentDashboard();
