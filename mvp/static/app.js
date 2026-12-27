@@ -908,6 +908,9 @@ function bindOnboardingHandlers() {
       obSelectedTier = btn.dataset.tier || "explorer";
     });
   });
+  $("obNameInput")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); $("obSubmitBtn")?.click(); }
+  });
   $("obSubmitBtn")?.addEventListener("click", () => {
     const nm = ($("obNameInput")?.value || "").trim().slice(0, 24);
     const t = ONBOARD_I18N[state.lang] || ONBOARD_I18N.en;
@@ -917,14 +920,36 @@ function bindOnboardingHandlers() {
       return;
     }
     if ($("obErr")) $("obErr").textContent = "";
-    ensureChildProfiles(state.progress);
-    const c = getActiveChild();
-    c.name = nm;
-    c.avatar = obSelectedAvatar;
-    c.ageTier = obSelectedTier;
+    if (!Array.isArray(state.progress.children)) state.progress.children = [];
+    let c = getActiveChild();
+    if (!c) {
+      c = {
+        id: `child-${Date.now()}`,
+        name: nm,
+        avatar: obSelectedAvatar,
+        ageTier: obSelectedTier,
+        stars: 0,
+        streak: 1,
+        completed: [],
+        words: [],
+        letters: [],
+        puzzleDone: [],
+        lastRead: null,
+      };
+      state.progress.children = [c];
+      state.progress.activeChildId = c.id;
+    } else {
+      c.name = nm;
+      c.avatar = obSelectedAvatar;
+      c.ageTier = obSelectedTier;
+    }
+    state.progress.onboarded = true;
     state.progress.childName = nm;
     $("onboardModal")?.classList.add("hidden");
     applyActiveChildProfile(true);
+    updateContinueCard();
+    renderLibrary();
+    if (typeof renderMagicHome === "function") renderMagicHome();
     if (obSelectedTier === "sprout") {
       $("navAlphabet")?.click();
     }
