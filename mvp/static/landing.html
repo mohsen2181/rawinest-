@@ -819,7 +819,7 @@
           if (t.loopLabels[i]) el.textContent = t.loopLabels[i];
         });
       }
-      if (typeof renderLoopSample === "function") renderLoopSample(activeLoopStep);
+      if (typeof renderLoopSample === "function") renderLoopSample(typeof activeLoopStep === "number" ? activeLoopStep : 0);
       renderPreview();
       if (typeof renderMiniFlash === "function") renderMiniFlash();
     }
@@ -886,7 +886,7 @@
     renderMiniFlash();
 
     // 3. Arabic Letters taste
-    const LOOP_SAMPLES = {
+    var LOOP_SAMPLES = {
       en: [
         '<span class="lp-pill">👦 Sami</span> <span class="lp-pill">🚀 Space</span> <span class="lp-pill">🌍 Bilingual</span> <span>→</span> <strong>✨ Story generated in seconds!</strong>',
         '<span class="lp-ar" dir="rtl">نَظَرَ سَامِي إِلَى <span class="lp-glow">السَّمَاءِ</span> وَرَأَى نَجْمًا</span> <span class="lp-pill">👩 Hala · 👨 Zayd</span>',
@@ -920,13 +920,14 @@
         '<span class="lp-pill">🔁 Repetición</span> <span class="lp-ar" dir="rtl">نَجْمٌ</span> <span>¡vuelve a aparecer en el próximo cuento!</span>',
       ],
     };
-    let activeLoopStep = 0;
+    var activeLoopStep = 0;
 
     function renderLoopSample(idx) {
+      idx = (typeof idx === "number" ? idx : 0);
       activeLoopStep = idx;
       const lang = document.getElementById("topLang")?.value || "en";
       const box = document.getElementById("loopPreview");
-      if (box) {
+      if (box && typeof LOOP_SAMPLES !== "undefined" && LOOP_SAMPLES) {
         const list = LOOP_SAMPLES[lang] || LOOP_SAMPLES.en;
         box.innerHTML = list[idx] || list[0];
       }
