@@ -219,6 +219,11 @@
       .pricing-grid { grid-template-columns: 1fr !important; }
       .wl-form { flex-direction: column !important; }
       .wl-form input, .wl-form select, .wl-form button { width: 100% !important; }
+      .lp-sim-group { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+      .lp-sim-btn { padding: 7px 12px; font-size: 0.84rem; }
+      .lp-sim-gen { width: 100%; max-width: 280px; }
+      .lp-sim-out { padding: 14px 12px; }
+      .preview-word { padding: 3px 8px; line-height: 2.1; display: inline-block; margin: 2px; }
     }
     .hidden { display: none !important; }
   </style>
@@ -368,19 +373,19 @@
 
     <section class="grid-3">
       <div class="card">
-        <div style="font-size:2rem">🎙️</div>
-        <h3 id="b1Title">Expressive voices bring every story to life</h3>
-        <p id="b1Sub">Natural narration with tashkeel — plus Grandpa, Grandma, Dad, Mom &amp; Child character voices.</p>
+        <div style="font-size:2rem">✨</div>
+        <h3 id="b1Title">Personalized Arabic stories</h3>
+        <p id="b1Sub">Stories tailored to your child's name, age, and favorite themes.</p>
       </div>
       <div class="card">
-        <div style="font-size:2rem">🗂️</div>
-        <h3 id="b2Title">Every story grows their Arabic vocabulary</h3>
-        <p id="b2Sub">Tap any highlighted Arabic word to hear it, see its meaning in EN, FR, DE &amp; ES, and save flashcards.</p>
+        <div style="font-size:2rem">🧠</div>
+        <h3 id="b2Title">Learning through interaction</h3>
+        <p id="b2Sub">Every Arabic word invites pronunciation, translation, and playful practice.</p>
       </div>
       <div class="card">
         <div style="font-size:2rem">🛡️</div>
-        <h3 id="b3Title">A calm, ad-free space built for kids</h3>
-        <p id="b3Sub">No interruptions or rabbit holes. Strict child-safety filters and a dedicated Parent Dashboard.</p>
+        <h3 id="b3Title">A safe learning environment</h3>
+        <p id="b3Sub">An ad-free, parent-controlled alternative to passive videos.</p>
       </div>
     </section>
 
@@ -651,9 +656,9 @@
         demoFlashTitle: "🗂️ Interactive Flashcards", demoFlashSub: "Tap the card to flip and reveal translations in EN, FR, DE & ES:",
         mfFlip: "Tap to flip", mfListen: "🔊 Listen", mfNext: "Next Card →",
         demoAlphaTitle: "🎨 Arabic Letters (2–5)", demoAlphaSub: "Tap a colorful tile to hear the letter & starter word aloud:",
-        b1Title: "Expressive voices bring every story to life", b1Sub: "Natural narration with tashkeel — plus Grandpa, Grandma, Dad, Mom & Child character voices.",
-        b2Title: "Every story grows their Arabic vocabulary", b2Sub: "Tap any highlighted Arabic word to hear it, see its meaning in EN, FR, DE & ES, and save flashcards.",
-        b3Title: "A calm, ad-free space built for kids", b3Sub: "No interruptions or rabbit holes. Strict child-safety filters and a dedicated Parent Dashboard.",
+        b1Title: "Personalized Arabic stories", b1Sub: "Stories tailored to your child's name, age, and favorite themes.",
+        b2Title: "Learning through interaction", b2Sub: "Every Arabic word invites pronunciation, translation, and playful practice.",
+        b3Title: "A safe learning environment", b3Sub: "An ad-free, parent-controlled alternative to passive videos.",
         t1Title: "🌱 Sprout (2–5)", t1Sub: "Short, cozy tales with big tap targets, full tashkeel, colorful Arabic letters, and gentle narration.",
         t2Title: "🧭 Explorer (6–9)", t2Sub: "Interactive choices, quizzes, inline Arabic vocabulary, and adventures across 8 themes.",
         t3Title: "🚀 Navigator (10–14)", t3Sub: "Richer science, heritage, and mystery stories with a sleek theme and tashkeel toggle.",
@@ -678,9 +683,9 @@
         demoFlashTitle: "🗂️ Cartes mémoire interactives", demoFlashSub: "Touchez la carte pour découvrir la traduction (EN, FR, DE, ES) :",
         mfFlip: "Toucher pour retourner", mfListen: "🔊 Écouter", mfNext: "Carte suivante →",
         demoAlphaTitle: "🎨 Lettres arabes (2–5)", demoAlphaSub: "Touchez une tuile colorée pour écouter la lettre et le mot :",
-        b1Title: "Des voix expressives qui donnent vie aux histoires", b1Sub: "Narration naturelle avec tachkil — plus les voix de Papi, Mamie, Papa, Maman et Enfant.",
-        b2Title: "Chaque histoire enrichit son vocabulaire arabe", b2Sub: "Touchez un mot surligné pour l'écouter, voir son sens en FR, EN, DE, ES et l'enregistrer.",
-        b3Title: "Un espace sans publicité, pensé pour les enfants", b3Sub: "Aucune interruption publicitaire. Filtres de sécurité stricts et espace dédié aux parents.",
+        b1Title: "Histoires en arabe personnalisées", b1Sub: "Des aventures adaptées au prénom, à l'âge et aux passions de votre enfant.",
+        b2Title: "Apprendre par l'interaction", b2Sub: "Chaque mot arabe invite à écouter, comprendre et mémoriser en jouant.",
+        b3Title: "Un univers sûr et serein", b3Sub: "Une alternative sans publicité et contrôlée par les parents face aux vidéos passives.",
         t1Title: "🌱 Sprout (2–5 ans)", t1Sub: "Histoires courtes, gros boutons, tachkil complet, lettres arabes colorées et lecture douce.",
         t2Title: "🧭 Explorer (6–9 ans)", t2Sub: "Choix interactifs, quiz, vocabulaire intégré et aventures sur 8 thèmes.",
         t3Title: "🚀 Navigator (10–14 ans)", t3Sub: "Histoires de science, patrimoine et mystère avec tachkil réglable.",
@@ -705,9 +710,9 @@
         demoFlashTitle: "🗂️ Interaktive Lernkarten", demoFlashSub: "Tippe auf die Karte für Übersetzungen in EN, FR, DE & ES:",
         mfFlip: "Zum Umdrehen tippen", mfListen: "🔊 Anhören", mfNext: "Nächste Karte →",
         demoAlphaTitle: "🎨 Arabische Buchstaben (2–5)", demoAlphaSub: "Tippe auf eine bunte Kachel für Buchstabe & Beispielwort:",
-        b1Title: "Ausdrucksstarke Stimmen erwecken jede Geschichte zum Leben", b1Sub: "Natürliches Vorlesen mit Taschkil — plus Stimmen für Opa, Oma, Papa, Mama & Kind.",
-        b2Title: "Jede Geschichte erweitert den arabischen Wortschatz", b2Sub: "Markierte Wörter antippen, hören, übersetzen und als Lernkarte speichern.",
-        b3Title: "Ein ruhiger, werbefreier Raum für Kinder", b3Sub: "Keine Werbeunterbrechungen. Strenge Sicherheitsfilter und Eltern-Dashboard.",
+        b1Title: "Personalisierte arabische Geschichten", b1Sub: "Abenteuer passend zu Namen, Alter und Lieblings­themen Ihres Kindes.",
+        b2Title: "Lernen durch Interaktion", b2Sub: "Jedes arabische Wort lädt zum Hören, Verstehen und spielerischen Üben ein.",
+        b3Title: "Eine sichere Lernumgebung", b3Sub: "Eine werbefreie, von Eltern kontrollierte Alternative zu passiven Videos.",
         t1Title: "🌱 Sprout (2–5)", t1Sub: "Kurze Geschichten, große Tasten, volles Taschkil, bunte Buchstaben und sanftes Vorlesen.",
         t2Title: "🧭 Explorer (6–9)", t2Sub: "Interaktive Entscheidungen, Quiz, integrierter Wortschatz und 8 Themen.",
         t3Title: "🚀 Navigator (10–14)", t3Sub: "Spannende Wissenschafts-, Kultur- und Rätselgeschichten mit Taschkil-Schalter.",
@@ -732,9 +737,9 @@
         demoFlashTitle: "🗂️ Tarjetas interactivas", demoFlashSub: "Toca la tarjeta para ver traducciones en EN, FR, DE y ES:",
         mfFlip: "Toca para girar", mfListen: "🔊 Escuchar", mfNext: "Siguiente →",
         demoAlphaTitle: "🎨 Letras árabes (2–5)", demoAlphaSub: "Toca una ficha de color para escuchar la letra y la palabra:",
-        b1Title: "Voces expresivas que dan vida a cada cuento", b1Sub: "Narración natural con tashkil — más voces de Abuelo, Abuela, Papá, Mamá y Niño.",
-        b2Title: "Cada cuento enriquece su vocabulario árabe", b2Sub: "Toca palabras resaltadas para escucharlas, traducirlas y guardar tarjetas.",
-        b3Title: "Un espacio tranquilo y sin anuncios para niños", b3Sub: "Sin interrupciones. Filtros de seguridad estrictos y panel para padres.",
+        b1Title: "Cuentos árabes personalizados", b1Sub: "Aventuras adaptadas al nombre, la edad y los intereses de tu hijo.",
+        b2Title: "Aprender mediante la interacción", b2Sub: "Cada palabra árabe invita a escuchar, comprender y practicar jugando.",
+        b3Title: "Un entorno de aprendizaje seguro", b3Sub: "Una alternativa sin anuncios y controlada por padres frente a los videos pasivos.",
         t1Title: "🌱 Sprout (2–5)", t1Sub: "Cuentos cortos, botones grandes, tashkil completo, letras de colores y voz suave.",
         t2Title: "🧭 Explorer (6–9)", t2Sub: "Opciones interactivas, quiz, vocabulario integrado y 8 temas.",
         t3Title: "🚀 Navigator (10–14)", t3Sub: "Historias de ciencia, herencia y misterio con tashkil ajustable.",
