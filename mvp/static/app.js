@@ -2024,9 +2024,41 @@ function selectTier(tier, scrollToLibrary = false) {
   }
 }
 
+function buildStoryCard(story) {
+  const card = document.createElement("div");
+  card.className = "story-card";
+  const arTitle = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
+  const trTitle = story.title_translations?.[state.lang] || story.title_translations?.en || "";
+  const done = state.progress.completed.includes(story.story_id) ? " • ✅" : "";
+  const aiBadge = story.source === "bedrock"
+    ? `<span class="badge ai-badge">✨ AI</span>`
+    : `<span class="badge" style="background:#eef2ff;color:#4f46e5">📚 Classic</span>`;
+  card.innerHTML = `
+    <img class="cover-thumb" src="${storyCoverUrl(story)}" alt="${trTitle}" />
+    <div>
+      <div class="ar-title" dir="rtl">${arTitle}</div>
+      <div class="tr-title">${trTitle}</div>
+      <div class="story-card-foot">
+        <span class="badge">${story.age_tier} • ${story.topic}${done}</span>${aiBadge}
+        <button type="button" class="card-pdf-btn" title="Download / Print PDF">⬇️ PDF</button>
+      </div>
+    </div>
+  `;
+  card.querySelector(".card-pdf-btn")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    openPrintableBooklet(story);
+  });
+  card.addEventListener("click", () => openStory(story));
+  return card;
+}
+
 function renderLibrary() {
-  const grid = $("storyGrid");
-  grid.innerHTML = "";
+  const aiGrid = $("aiStoryGrid");
+  const classicGrid = $("classicStoryGrid");
+  if (!aiGrid || !classicGrid) return;
+  aiGrid.innerHTML = "";
+  classicGrid.innerHTML = "";
+
   const q = state.searchQuery.trim().toLowerCase();
   const list = state.stories.filter((s) => {
     const matchTier = state.tier === "all" || s.age_tier === state.tier;
@@ -2036,46 +2068,45 @@ function renderLibrary() {
     return matchTier && matchTopic && matchQuery;
   });
 
+  const aiList = list.filter((s) => s.source === "bedrock");
+  const classicList = list.filter((s) => s.source !== "bedrock");
   const doneCount = list.filter((s) => state.progress.completed.includes(s.story_id)).length;
-  const classicCount = list.filter((s) => s.source !== "bedrock").length;
-  const aiCount = list.length - classicCount;
+
+  const lbl = {
+    en: { aiH: "✨ My Generated Stories", clH: "📚 Classic Arabic Library", aiEmpty: "No generated stories yet for this filter.", createBtn: "✨ Create Story" },
+    fr: { aiH: "✨ Mes histoires générées", clH: "📚 Bibliothèque arabe classique", aiEmpty: "Aucune histoire générée pour ce filtre.", createBtn: "✨ Créer une histoire" },
+    de: { aiH: "✨ Meine erstellten Geschichten", clH: "📚 Klassische arabische Bibliothek", aiEmpty: "Noch keine erstellten Geschichten für diesen Filter.", createBtn: "✨ Geschichte erstellen" },
+    es: { aiH: "✨ Mis cuentos generados", clH: "📚 Biblioteca árabe clásica", aiEmpty: "Aún no hay cuentos generados para este filtro.", createBtn: "✨ Crear cuento" },
+  }[state.lang] || { aiH: "✨ My Generated Stories", clH: "📚 Classic Arabic Library", aiEmpty: "No generated stories yet for this filter.", createBtn: "✨ Create Story" };
+
+  if ($("aiStoriesHeading")) {
+    $("aiStoriesHeading").innerHTML = `${lbl.aiH} <span id="aiStoriesCount" class="badge" style="background:#f3e8ff;color:#6d28d9">${aiList.length}</span>`;
+  }
+  if ($("classicStoriesHeading")) {
+    $("classicStoriesHeading").innerHTML = `${lbl.clH} <span id="classicStoriesCount" class="badge" style="background:#e0f2fe;color:#0369a1">${classicList.length}</span>`;
+  }
   if ($("libraryMeta")) {
     const base = appT().libMeta(list.length, doneCount);
-    $("libraryMeta").textContent = `${base} · 📚 ${classicCount} Classic${aiCount ? ` · ✨ ${aiCount} AI` : ""}`;
+    $("libraryMeta").textContent = `${base} · ✨ ${aiList.length} AI · 📚 ${classicList.length} Classic`;
   }
 
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>${appT().libEmpty}</p></div>`;
-    return;
+  if (!aiList.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.style.gridColumn = "1/-1";
+    empty.style.padding = "18px";
+    empty.innerHTML = `<p style="margin:0 0 10px">${lbl.aiEmpty}</p><button type="button" class="primary-btn small">${lbl.createBtn}</button>`;
+    empty.querySelector("button")?.addEventListener("click", () => $("openCreateBtn")?.click());
+    aiGrid.appendChild(empty);
+  } else {
+    aiList.forEach((story) => aiGrid.appendChild(buildStoryCard(story)));
   }
 
-  list.forEach((story) => {
-    const card = document.createElement("div");
-    card.className = "story-card";
-    const arTitle = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
-    const trTitle = story.title_translations?.[state.lang] || story.title_translations?.en || "";
-    const done = state.progress.completed.includes(story.story_id) ? " • ✅" : "";
-    const aiBadge = story.source === "bedrock"
-      ? `<span class="badge ai-badge">✨ AI</span>`
-      : `<span class="badge" style="background:#eef2ff;color:#4f46e5">📚 Classic</span>`;
-    card.innerHTML = `
-      <img class="cover-thumb" src="${storyCoverUrl(story)}" alt="${trTitle}" />
-      <div>
-        <div class="ar-title" dir="rtl">${arTitle}</div>
-        <div class="tr-title">${trTitle}</div>
-        <div class="story-card-foot">
-          <span class="badge">${story.age_tier} • ${story.topic}${done}</span>${aiBadge}
-          <button type="button" class="card-pdf-btn" title="Download / Print PDF">⬇️ PDF</button>
-        </div>
-      </div>
-    `;
-    card.querySelector(".card-pdf-btn")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      openPrintableBooklet(story);
-    });
-    card.addEventListener("click", () => openStory(story));
-    grid.appendChild(card);
-  });
+  if (!classicList.length) {
+    classicGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>${appT().libEmpty}</p></div>`;
+  } else {
+    classicList.forEach((story) => classicGrid.appendChild(buildStoryCard(story)));
+  }
 }
 
 function renderFlashcards() {
