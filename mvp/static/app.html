@@ -774,6 +774,52 @@
           <input id="childNameInput" type="text" placeholder="e.g. Yomna" />
         </label>
 
+        <!-- PERSONALIZATION PREFERENCES CARD -->
+        <div id="pdPrefsCard" class="pd-prefs-card">
+          <div class="pd-prefs-head">
+            <span id="pdPrefsAv" style="font-size:1.45rem">👧</span>
+            <div>
+              <strong id="pdPrefsTitle">Story preferences</strong>
+              <small id="pdPrefsSub">Shapes generated stories automatically</small>
+            </div>
+          </div>
+          <div class="pd-prefs-label" id="pdPrefsFavLbl">Favorite adventures</div>
+          <div id="pdPrefsThemes" class="pd-prefs-themes">
+            <button type="button" class="pd-theme-pill" data-ptheme="space">🚀 Space</button>
+            <button type="button" class="pd-theme-pill" data-ptheme="animals">🦁 Animals</button>
+            <button type="button" class="pd-theme-pill" data-ptheme="ocean">🌊 Ocean</button>
+            <button type="button" class="pd-theme-pill" data-ptheme="football">⚽ Football</button>
+            <button type="button" class="pd-theme-pill" data-ptheme="science">🔬 Science</button>
+            <button type="button" class="pd-theme-pill" data-ptheme="heritage">🏰 Heritage</button>
+            <button type="button" class="pd-theme-pill" data-ptheme="cooking">🍳 Cooking</button>
+            <button type="button" class="pd-theme-pill" data-ptheme="nature">🌲 Nature</button>
+          </div>
+          <div class="pd-prefs-rows">
+            <div class="pd-prefs-row">
+              <span id="pdPrefsLangLbl">Story language</span>
+              <select id="pdPrefLang">
+                <option value="bilingual">🌍 Bilingual</option>
+                <option value="arabic">📖 Arabic only</option>
+              </select>
+            </div>
+            <div class="pd-prefs-row">
+              <span id="pdPrefsTierLbl">Story difficulty</span>
+              <select id="pdPrefTier">
+                <option value="sprout">🌱 Sprout (2–5)</option>
+                <option value="explorer">🧭 Explorer (6–9)</option>
+                <option value="navigator">🚀 Navigator (10–14)</option>
+              </select>
+            </div>
+            <div class="pd-prefs-row">
+              <span id="pdPrefsNarrLbl">Narration</span>
+              <select id="pdPrefNarr">
+                <option value="family">🎭 Family Cast</option>
+                <option value="single">🎙️ Single Narrator</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="parent-stats-grid parent-stats-4">
           <div class="p-stat">
             <strong id="pCompleted">0</strong>

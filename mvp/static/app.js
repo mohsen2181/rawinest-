@@ -3138,13 +3138,18 @@ function openCreateModal() {
     $("heroNameInput").value = state.progress.childName;
   }
   const activeChild = typeof getActiveChild === "function" ? getActiveChild() : null;
-  if (activeChild?.favTheme) {
-    const tBtn = document.querySelector(`.theme-card[data-topic="${activeChild.favTheme}"]`);
+  const primaryTheme = activeChild?.favThemes?.[0] || activeChild?.favTheme;
+  if (primaryTheme) {
+    const tBtn = document.querySelector(`.theme-card[data-topic="${primaryTheme}"]`);
     if (tBtn) tBtn.click();
   }
   if (activeChild?.learningLang) {
     const lBtn = document.querySelector(`.opt-pill[data-slang="${activeChild.learningLang}"], .seg-btn[data-slang="${activeChild.learningLang}"]`);
     if (lBtn) lBtn.click();
+  }
+  if (activeChild?.narration) {
+    const nBtn = document.querySelector(`.opt-pill[data-cast="${activeChild.narration}"], .seg-btn[data-cast="${activeChild.narration}"]`);
+    if (nBtn) nBtn.click();
   }
   resetCreateModalView();
   $("createModal").classList.remove("hidden");
@@ -3177,8 +3182,77 @@ function getReviewWordsForStory() {
 let pgAnswer = 0;
 let pgBound = false;
 
+let pdPrefsBound = false;
+function renderParentPrefsCard() {
+  const card = $("pdPrefsCard");
+  const c = typeof getActiveChild === "function" ? getActiveChild() : null;
+  if (!card || !c) { if (card) card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const copy = {
+    en: { title: (n) => `${n}'s story preferences`, sub: "Used automatically when generating stories", fav: "Favorite adventures", lang: "Story language", tier: "Story difficulty", narr: "Narration" },
+    fr: { title: (n) => `Préférences de ${n}`, sub: "Utilisées automatiquement pour les histoires", fav: "Aventures préférées", lang: "Langue", tier: "Difficulté", narr: "Narration" },
+    de: { title: (n) => `Vorlieben von ${n}`, sub: "Automatisch für neue Geschichten genutzt", fav: "Lieblingsabenteuer", lang: "Sprache", tier: "Schwierigkeit", narr: "Erzählung" },
+    es: { title: (n) => `Preferencias de ${n}`, sub: "Se usan automáticamente al crear cuentos", fav: "Aventuras favoritas", lang: "Idioma", tier: "Dificultad", narr: "Narración" },
+  }[state.lang] || { title: (n) => `${n}'s story preferences`, sub: "Used automatically when generating stories", fav: "Favorite adventures", lang: "Story language", tier: "Story difficulty", narr: "Narration" };
+
+  if ($("pdPrefsAv")) $("pdPrefsAv").textContent = c.avatar || "👧";
+  if ($("pdPrefsTitle")) $("pdPrefsTitle").textContent = copy.title(c.name || "Child");
+  if ($("pdPrefsSub")) $("pdPrefsSub").textContent = copy.sub;
+  if ($("pdPrefsFavLbl")) $("pdPrefsFavLbl").textContent = copy.fav;
+  if ($("pdPrefsLangLbl")) $("pdPrefsLangLbl").textContent = copy.lang;
+  if ($("pdPrefsTierLbl")) $("pdPrefsTierLbl").textContent = copy.tier;
+  if ($("pdPrefsNarrLbl")) $("pdPrefsNarrLbl").textContent = copy.narr;
+
+  const favs = Array.isArray(c.favThemes) ? c.favThemes : (c.favTheme ? [c.favTheme] : ["space"]);
+  document.querySelectorAll("#pdPrefsThemes .pd-theme-pill").forEach((btn) => {
+    btn.classList.toggle("active", favs.includes(btn.dataset.ptheme));
+  });
+  if ($("pdPrefLang")) $("pdPrefLang").value = c.learningLang || "bilingual";
+  if ($("pdPrefTier")) $("pdPrefTier").value = c.ageTier || "explorer";
+  if ($("pdPrefNarr")) $("pdPrefNarr").value = c.narration || "family";
+
+  if (!pdPrefsBound) {
+    pdPrefsBound = true;
+    document.querySelectorAll("#pdPrefsThemes .pd-theme-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ch = getActiveChild();
+        if (!ch) return;
+        const set = new Set(Array.isArray(ch.favThemes) ? ch.favThemes : (ch.favTheme ? [ch.favTheme] : []));
+        const key = btn.dataset.ptheme;
+        if (set.has(key) && set.size > 1) set.delete(key);
+        else set.add(key);
+        ch.favThemes = [...set];
+        ch.favTheme = ch.favThemes[0] || "space";
+        btn.classList.toggle("active", set.has(key));
+        saveProgress();
+        renderChildProfilesUI();
+      });
+    });
+    $("pdPrefLang")?.addEventListener("change", (e) => {
+      const ch = getActiveChild();
+      if (!ch) return;
+      ch.learningLang = e.target.value;
+      saveProgress();
+      renderChildProfilesUI();
+    });
+    $("pdPrefTier")?.addEventListener("change", (e) => {
+      const ch = getActiveChild();
+      if (!ch) return;
+      ch.ageTier = e.target.value;
+      applyActiveChildProfile(true);
+    });
+    $("pdPrefNarr")?.addEventListener("change", (e) => {
+      const ch = getActiveChild();
+      if (!ch) return;
+      ch.narration = e.target.value;
+      saveProgress();
+    });
+  }
+}
+
 function openActualParentDashboard() {
   updateParentDashboard();
+  renderParentPrefsCard();
   $("childNameInput").value = state.progress.childName || "";
   $("parentPanel").classList.remove("hidden");
   $("parentModal").classList.remove("hidden");
