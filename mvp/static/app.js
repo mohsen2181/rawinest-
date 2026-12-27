@@ -774,12 +774,16 @@ function renderChildProfilesUI() {
       row.className = "pm-child-row" + (c.id === state.progress.activeChildId ? " active" : "");
       const nm = c.name || "Child";
       const letCnt = Array.isArray(c.letters) ? c.letters.length : 0;
+      const prefBits = [];
+      if (c.learningLang) prefBits.push(c.learningLang === "arabic" ? "📖 Arabic" : "🌍 Bilingual");
+      const themeEmo = { space: "🚀", animals: "🦁", football: "⚽", science: "🔬", ocean: "🌊", heritage: "🏰", cooking: "🍳", nature: "🌲" };
+      if (c.favTheme && themeEmo[c.favTheme]) prefBits.push(`${themeEmo[c.favTheme]} ${c.favTheme}`);
       row.innerHTML = `
         <div class="pm-child-info">
           <span style="font-size:1.4rem">${c.avatar || "👧"}</span>
           <div>
             <strong>${escapeHtml(nm)}</strong>
-            <small>${TIER_SHORT_LABELS[c.ageTier] || "🧭 6–9"} · ⭐ ${c.stars || 0} · ${letCnt}/28</small>
+            <small>${TIER_SHORT_LABELS[c.ageTier] || "🧭 6–9"} · ⭐ ${c.stars || 0} · ${letCnt}/28${prefBits.length ? " · " + prefBits.join(" · ") : ""}</small>
           </div>
         </div>
         <div style="display:flex;gap:6px;align-items:center">
@@ -1017,10 +1021,12 @@ function bindChildProfilesHandlers() {
     }
     const avatar = $("pmAddAvatar")?.value || "👧";
     const ageTier = $("pmAddTier")?.value || "explorer";
+    const learningLang = $("pmAddLang")?.value || "bilingual";
+    const favTheme = $("pmAddTheme")?.value || "space";
     snapshotActiveChild();
     const id = `child-${Date.now().toString(36)}`;
     state.progress.children.push({
-      id, name, avatar, ageTier,
+      id, name, avatar, ageTier, learningLang, favTheme,
       stars: 0, streak: 1, completed: [], words: [], letters: [], puzzleDone: [], lastRead: null,
     });
     state.progress.activeChildId = id;
@@ -3130,6 +3136,15 @@ function openCreateModal() {
   }
   if (state.progress.childName && $("heroNameInput")) {
     $("heroNameInput").value = state.progress.childName;
+  }
+  const activeChild = typeof getActiveChild === "function" ? getActiveChild() : null;
+  if (activeChild?.favTheme) {
+    const tBtn = document.querySelector(`.theme-card[data-topic="${activeChild.favTheme}"]`);
+    if (tBtn) tBtn.click();
+  }
+  if (activeChild?.learningLang) {
+    const lBtn = document.querySelector(`.opt-pill[data-slang="${activeChild.learningLang}"], .seg-btn[data-slang="${activeChild.learningLang}"]`);
+    if (lBtn) lBtn.click();
   }
   resetCreateModalView();
   $("createModal").classList.remove("hidden");
