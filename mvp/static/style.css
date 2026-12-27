@@ -1456,6 +1456,43 @@ body {
 .pm-menu-item:hover { background: #eefaf8; }
 .pm-menu-item.active { background: #e3f6f4; font-weight: 800; color: #0f4c4c; }
 .pm-menu-item small { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+/* Bedtime Mode — calm warm-dark evening reading theme */
+body.bedtime-mode #readerView {
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+  border-radius: 24px;
+  padding: 18px;
+  color: #f8fafc;
+}
+body.bedtime-mode .story-card-reader,
+body.bedtime-mode .choice-box,
+body.bedtime-mode .quiz-box,
+body.bedtime-mode .puzzle-box {
+  background: rgba(30, 41, 59, 0.88) !important;
+  border-color: rgba(167, 139, 250, 0.28) !important;
+  color: #f1f5f9 !important;
+}
+body.bedtime-mode #sceneTextAr,
+body.bedtime-mode .ar-text { color: #fef3c7 !important; }
+body.bedtime-mode .subtitle,
+body.bedtime-mode .hint { color: #cbd5e1 !important; }
+body.bedtime-mode .audio-row { background: rgba(15, 23, 42, 0.65) !important; border-color: rgba(167, 139, 250, 0.3) !important; }
+body.bedtime-mode #bedtimeBtn { background: #fde68a !important; color: #1e1b4b !important; border-color: #fde68a !important; font-weight: 800; }
+
+/* Continue this Adventure (Episode 2 Sequel) banner */
+.sequel-box {
+  margin-top: 14px;
+  background: linear-gradient(135deg, #f5f3ff 0%, #eefaf8 100%);
+  border: 1.5px solid #c4b5fd;
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.sequel-box strong { font-size: 1rem; color: #4c1d95; display: block; }
+.sequel-box p { margin: 2px 0 0; font-size: 0.86rem; color: #475569; }
 .create-more-details {
   border: 1.5px dashed #cbd5e1;
   border-radius: 16px;

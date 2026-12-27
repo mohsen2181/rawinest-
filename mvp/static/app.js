@@ -3072,8 +3072,22 @@ function renderScene() {
 
   if (isLast) {
     renderWordPuzzle(story);
-  } else if ($("wordPuzzleBox")) {
-    $("wordPuzzleBox").classList.add("hidden");
+    const sq = $("sequelBox");
+    if (sq) {
+      const sqCopy = {
+        en: { t: "✨ Loved this adventure?", s: "Create Part 2 with the same hero, world, and learned words!", b: "✨ Continue Adventure (Part 2)" },
+        fr: { t: "✨ Vous avez aimé cette aventure ?", s: "Créez la partie 2 avec le même héros, univers et mots !", b: "✨ Continuer l'aventure (Partie 2)" },
+        de: { t: "✨ Hat dir das Abenteuer gefallen?", s: "Erstelle Teil 2 mit demselben Helden, derselben Welt & Wörtern!", b: "✨ Abenteuer fortsetzen (Teil 2)" },
+        es: { t: "✨ ¿Te gustó esta aventura?", s: "¡Crea la parte 2 con el mismo héroe, mundo y palabras!", b: "✨ Continuar aventura (Parte 2)" },
+      }[state.lang] || { t: "✨ Loved this adventure?", s: "Create Part 2 with the same hero, world, and learned words!", b: "✨ Continue Adventure (Part 2)" };
+      if ($("sequelTitle")) $("sequelTitle").textContent = sqCopy.t;
+      if ($("sequelSub")) $("sequelSub").textContent = sqCopy.s;
+      if ($("continueAdventureBtn")) $("continueAdventureBtn").textContent = sqCopy.b;
+      sq.classList.remove("hidden");
+    }
+  } else {
+    $("wordPuzzleBox")?.classList.add("hidden");
+    $("sequelBox")?.classList.add("hidden");
   }
 }
 
@@ -4051,6 +4065,39 @@ function renderSubtopics() {
       btn.textContent = "✨ Generate My Story";
       btn.disabled = false;
     }
+  });
+
+  // Bedtime Mode toggle (calm dark theme + gentle 0.85x narration)
+  $("bedtimeBtn")?.addEventListener("click", () => {
+    const on = document.body.classList.toggle("bedtime-mode");
+    $("bedtimeBtn").textContent = on ? "☀️ Day" : "🌙 Bedtime";
+    state.speed = on ? 0.85 : 1.0;
+    if ($("speedBtn")) $("speedBtn").textContent = `${state.speed.toFixed(2).replace(/\.00$/, ".0")}×`;
+    if (activeAudio) activeAudio.playbackRate = state.speed;
+  });
+
+  // Continue this Adventure (Episode 2 sequel generator)
+  $("continueAdventureBtn")?.addEventListener("click", () => {
+    const prev = state.activeStory;
+    if (!prev) return;
+    openCreateModal();
+    if (prev.topic) {
+      const tCard = document.querySelector(`.theme-card[data-topic="${prev.topic}"]`);
+      if (tCard) tCard.click();
+    }
+    if (prev.companion) {
+      const cPill = document.querySelector(`#createFriendPills .cu-pill[data-comp="${prev.companion}"]`);
+      if (cPill) cPill.click();
+    }
+    if (prev.moral_value) {
+      const mPill = document.querySelector(`#createMoralPills .cu-pill[data-moral="${prev.moral_value}"]`);
+      if (mPill) mPill.click();
+    }
+    const prevTitle = prev.title_translations?.en || prev.title_ar_plain || "the last adventure";
+    const noteEl = $("parentNoteInput");
+    if (noteEl) noteEl.value = `Part 2 sequel continuing directly after: ${prevTitle}`.slice(0, 140);
+    const detailsEl = $("createMoreOpts");
+    if (detailsEl) detailsEl.open = true;
   });
 
   // Story Universe pill toggles
