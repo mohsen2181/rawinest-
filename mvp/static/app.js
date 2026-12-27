@@ -4000,7 +4000,7 @@ function renderSubtopics() {
           characters: state.createCharacters,
           owner_id: getOwnerId(),
           child_id: getActiveChild()?.id || "",
-          companion: document.querySelector("#createCompanionPills .cu-pill.active")?.dataset.comp || "",
+          companion: document.querySelector("#createFriendPills .cu-pill.active")?.dataset.comp || "",
           moral_value: document.querySelector("#createMoralPills .cu-pill.active")?.dataset.moral || "",
           parent_note: ($("parentNoteInput")?.value || "").trim().slice(0, 140),
         }),
@@ -4054,9 +4054,9 @@ function renderSubtopics() {
   });
 
   // Story Universe pill toggles
-  document.querySelectorAll("#createCompanionPills .cu-pill").forEach((pill) => {
+  document.querySelectorAll("#createFriendPills .cu-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
-      document.querySelectorAll("#createCompanionPills .cu-pill").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll("#createFriendPills .cu-pill").forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
     });
   });
