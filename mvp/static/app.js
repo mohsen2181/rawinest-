@@ -860,7 +860,7 @@ function renderChildProfilesUI() {
             state.progress.onboarded = false;
             localStorage.removeItem("rawinest_letters");
             localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
-            if (typeof syncProgressToCloud === "function") syncProgressToCloud(false);
+            if (typeof syncProgressToCloud === "function") syncProgressToCloud(true);
             $("parentModal")?.classList.add("hidden");
             $("onboardModal")?.classList.remove("hidden");
             renderChildProfilesUI();
@@ -877,6 +877,7 @@ function renderChildProfilesUI() {
             state.progress.activeChildId = state.progress.children[0].id;
           }
           applyActiveChildProfile(true);
+          if (typeof syncProgressToCloud === "function") syncProgressToCloud(true);
           updateContinueCard();
           renderLibrary();
           if (typeof renderMagicHome === "function") renderMagicHome();
