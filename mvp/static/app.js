@@ -1983,9 +1983,16 @@ function renderLibrary() {
       <div>
         <div class="ar-title" dir="rtl">${arTitle}</div>
         <div class="tr-title">${trTitle}</div>
-        <span class="badge">${story.age_tier} • ${story.topic}${done}</span>${aiBadge}
+        <div class="story-card-foot">
+          <span class="badge">${story.age_tier} • ${story.topic}${done}</span>${aiBadge}
+          <button type="button" class="card-pdf-btn" title="Download / Print PDF">⬇️ PDF</button>
+        </div>
       </div>
     `;
+    card.querySelector(".card-pdf-btn")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      openPrintableBooklet(story);
+    });
     card.addEventListener("click", () => openStory(story));
     grid.appendChild(card);
   });

@@ -230,5 +230,373 @@
         "correct_index": 0
       }
     ]
+  },
+  {
+    "story_id": "sprout-lion-mouse",
+    "age_tier": "sprout",
+    "topic": "animals",
+    "emoji": "🦁",
+    "cover_url": "/images/topic-animals.svg",
+    "title_ar_tashkeel": "الأَسَدُ وَالفَأْرُ الصَّغِيرُ",
+    "title_ar_plain": "الأسد والفأر الصغير",
+    "title_translations": {
+      "en": "The Lion and the Little Mouse",
+      "fr": "Le lion et la petite souris",
+      "de": "Der Löwe und die kleine Maus",
+      "es": "El león y el ratoncito"
+    },
+    "scenes": [
+      {
+        "scene_number": 1,
+        "emoji": "🦁",
+        "text_ar_tashkeel": "كَانَ الأَسَدُ يَنَامُ تَحْتَ الشَّجَرَةِ، فَمَرَّ فَأْرٌ صَغِيرٌ وَقَالَ: آسِفٌ يَا صَدِيقِي!",
+        "text_ar_plain": "كان الأسد ينام تحت الشجرة، فمر فأر صغير وقال: آسف يا صديقي!",
+        "glossary": [
+          {"word_ar": "الأَسَدُ", "translations": {"en": "lion", "fr": "lion", "de": "Löwe", "es": "león"}},
+          {"word_ar": "فَأْرٌ", "translations": {"en": "mouse", "fr": "souris", "de": "Maus", "es": "ratón"}},
+          {"word_ar": "صَدِيقِي", "translations": {"en": "my friend", "fr": "mon ami", "de": "mein Freund", "es": "mi amigo"}}
+        ]
+      },
+      {
+        "scene_number": 2,
+        "emoji": "🕸️",
+        "text_ar_tashkeel": "تَرَكَ الأَسَدُ الفَأْرَ يَذْهَبُ بِلُطْفٍ. وَفِي يَوْمٍ آخَرَ وَقَعَ الأَسَدُ فِي شَبَكَةٍ كَبِيرَةٍ!",
+        "text_ar_plain": "ترك الأسد الفأر يذهب بلطف. وفي يوم آخر وقع الأسد في شبكة كبيرة!",
+        "glossary": [
+          {"word_ar": "لُطْفٍ", "translations": {"en": "kindness", "fr": "gentillesse", "de": "Freundlichkeit", "es": "amabilidad"}},
+          {"word_ar": "شَبَكَةٍ", "translations": {"en": "net", "fr": "filet", "de": "Netz", "es": "red"}}
+        ],
+        "choices": [
+          {
+            "label_ar": "الفَأْرُ يُسَاعِدُ الأَسَدَ",
+            "label_translations": {"en": "The mouse helps the lion", "fr": "La souris aide le lion", "de": "Die Maus hilft dem Löwen", "es": "El ratón ayuda al león"},
+            "outcome_ar": "قَطَعَ الفَأْرُ الحِبَالَ بِأَسْنَانِهِ الصَّغِيرَةِ، فَخَرَجَ الأَسَدُ فَرِحًا!",
+            "outcome_translations": {"en": "The mouse cut the ropes with its tiny teeth and freed the lion!", "fr": "La souris a coupé les cordes avec ses petites dents et libéré le lion !", "de": "Die Maus biss die Seile durch und befreite den Löwen!", "es": "¡El ratón cortó las cuerdas con sus dientecitos y liberó al león!"},
+            "outcome_emoji": "🎉"
+          },
+          {
+            "label_ar": "الأَسَدُ يَشْكُرُ صَدِيقَهُ",
+            "label_translations": {"en": "The lion thanks his friend", "fr": "Le lion remercie son ami", "de": "Der Löwe dankt seinem Freund", "es": "El león agradece a su amigo"},
+            "outcome_ar": "قَالَ الأَسَدُ: شُكْرًا! حَتَّى الصَّغِيرُ يَسْتَطِيعُ أَنْ يُسَاعِدَ الكَبِيرَ.",
+            "outcome_translations": {"en": "The lion said: Thank you! Even someone small can help someone big.", "fr": "Le lion a dit : Merci ! Même le plus petit peut aider le plus grand.", "de": "Der Löwe sagte: Danke! Auch ein Kleiner kann einem Großen helfen.", "es": "El león dijo: ¡Gracias! Hasta el más pequeño puede ayudar al más grande."},
+            "outcome_emoji": "💛"
+          }
+        ]
+      },
+      {
+        "scene_number": 3,
+        "emoji": "🤝",
+        "text_ar_tashkeel": "صَارَ الأَسَدُ وَالفَأْرُ أَصْدِقَاءَ لِلْأَبَدِ فِي الغَابَةِ الجَمِيلَةِ.",
+        "text_ar_plain": "صار الأسد والفأر أصدقاء للأبد في الغابة الجميلة.",
+        "glossary": [
+          {"word_ar": "أَصْدِقَاءَ", "translations": {"en": "friends", "fr": "amis", "de": "Freunde", "es": "amigos"}},
+          {"word_ar": "الغَابَةِ", "translations": {"en": "forest", "fr": "forêt", "de": "Wald", "es": "bosque"}}
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question_ar": "مَنْ سَاعَدَ الأَسَدَ؟",
+        "question_translations": {"en": "Who helped the lion?", "fr": "Qui a aidé le lion ?", "de": "Wer hat dem Löwen geholfen?", "es": "¿Quién ayudó al león?"},
+        "options_ar": ["الفَأْرُ الصَّغِيرُ", "السَّمَكَةُ", "الجَمَلُ"],
+        "correct_index": 0
+      }
+    ]
+  },
+  {
+    "story_id": "sprout-tortoise-hare",
+    "age_tier": "sprout",
+    "topic": "nature",
+    "emoji": "🐢",
+    "cover_url": "/images/sprout-little-cat.svg",
+    "title_ar_tashkeel": "السُّلَحْفَاةُ وَالأَرْنَبُ",
+    "title_ar_plain": "السلحفاة والأرنب",
+    "title_translations": {
+      "en": "The Tortoise and the Hare",
+      "fr": "La tortue et le lièvre",
+      "de": "Die Schildkröte und der Hase",
+      "es": "La tortuga y la liebre"
+    },
+    "scenes": [
+      {
+        "scene_number": 1,
+        "emoji": "🐇",
+        "text_ar_tashkeel": "قَالَ الأَرْنَبُ السَّرِيعُ: هَيَّا نَتَسَابَقُ! مَشَتِ السُّلَحْفَاةُ بِهُدُوءٍ وَثَبَاتٍ.",
+        "text_ar_plain": "قال الأرنب السريع: هيا نتسابق! مشت السلحفاة بهدوء وثبات.",
+        "glossary": [
+          {"word_ar": "الأَرْنَبُ", "translations": {"en": "hare / rabbit", "fr": "lièvre", "de": "Hase", "es": "liebre"}},
+          {"word_ar": "السُّلَحْفَاةُ", "translations": {"en": "tortoise", "fr": "tortue", "de": "Schildkröte", "es": "tortuga"}},
+          {"word_ar": "بِهُدُوءٍ", "translations": {"en": "calmly", "fr": "calmement", "de": "ruhig", "es": "con calma"}}
+        ]
+      },
+      {
+        "scene_number": 2,
+        "emoji": "😴",
+        "text_ar_tashkeel": "تَوَقَّفَ الأَرْنَبُ وَنَامَ تَحْتَ الشَّجَرَةِ، أَمَّا السُّلَحْفَاةُ فَلَمْ تَتَوَقَّفْ!",
+        "text_ar_plain": "توقف الأرنب ونام تحت الشجرة، أما السلحفاة فلم تتوقف!",
+        "glossary": [
+          {"word_ar": "تَوَقَّفَ", "translations": {"en": "stopped", "fr": "s'est arrêté", "de": "hielt an", "es": "se detuvo"}},
+          {"word_ar": "الشَّجَرَةِ", "translations": {"en": "tree", "fr": "arbre", "de": "Baum", "es": "árbol"}}
+        ]
+      },
+      {
+        "scene_number": 3,
+        "emoji": "🏆",
+        "text_ar_tashkeel": "وَصَلَتِ السُّلَحْفَاةُ إِلَى خَطِّ النِّهَايَةِ أَوَّلًا! الصَّبْرُ يَجْلِبُ النَّجَاحَ.",
+        "text_ar_plain": "وصلت السلحفاة إلى خط النهاية أولا! الصبر يجلب النجاح.",
+        "glossary": [
+          {"word_ar": "النِّهَايَةِ", "translations": {"en": "finish", "fr": "arrivée", "de": "Ziel", "es": "meta"}},
+          {"word_ar": "الصَّبْرُ", "translations": {"en": "patience", "fr": "patience", "de": "Geduld", "es": "paciencia"}},
+          {"word_ar": "النَّجَاحَ", "translations": {"en": "success", "fr": "réussite", "de": "Erfolg", "es": "éxito"}}
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question_ar": "مَنْ فَازَ فِي السِّبَاقِ؟",
+        "question_translations": {"en": "Who won the race?", "fr": "Qui a gagné la course ?", "de": "Wer hat das Rennen gewonnen?", "es": "¿Quién ganó la carrera?"},
+        "options_ar": ["السُّلَحْفَاةُ", "الأَرْنَبُ", "العُصْفُورُ"],
+        "correct_index": 0
+      }
+    ]
+  },
+  {
+    "story_id": "explorer-juha-nail",
+    "age_tier": "explorer",
+    "topic": "heritage",
+    "emoji": "📜",
+    "cover_url": "/images/navigator-library-secret.svg",
+    "title_ar_tashkeel": "جُحَا وَالمِسْمَارُ",
+    "title_ar_plain": "جحا والمسمار",
+    "title_translations": {
+      "en": "Juha's Famous Nail",
+      "fr": "Le clou de Djoha",
+      "de": "Dschuhas Nagel",
+      "es": "El clavo de Yoha"
+    },
+    "scenes": [
+      {
+        "scene_number": 1,
+        "emoji": "🏠",
+        "text_ar_tashkeel": "بَاعَ جُحَا بَيْتَهُ لِرَجُلٍ غَنِيٍّ، وَشَرَطَ شَرْطًا عَجِيبًا: يَبْقَى لَهُ مِسْمَارٌ وَاحِدٌ فِي الحَائِطِ!",
+        "text_ar_plain": "باع جحا بيته لرجل غني، وشرط شرطا عجيبا: يبقى له مسمار واحد في الحائط!",
+        "glossary": [
+          {"word_ar": "بَيْتَهُ", "translations": {"en": "his house", "fr": "sa maison", "de": "sein Haus", "es": "su casa"}},
+          {"word_ar": "مِسْمَارٌ", "translations": {"en": "nail", "fr": "clou", "de": "Nagel", "es": "clavo"}},
+          {"word_ar": "الحَائِطِ", "translations": {"en": "wall", "fr": "mur", "de": "Wand", "es": "pared"}}
+        ]
+      },
+      {
+        "scene_number": 2,
+        "emoji": "😄",
+        "text_ar_tashkeel": "كُلَّ يَوْمٍ كَانَ جُحَا يَزُورُ مِسْمَارَهُ وَيُعَلِّقُ عَلَيْهِ قُبَّعَتَهُ أَوْ مِعْطَفَهُ!",
+        "text_ar_plain": "كل يوم كان جحا يزور مسماره ويعلق عليه قبعته أو معطفه!",
+        "glossary": [
+          {"word_ar": "يَزُورُ", "translations": {"en": "visits", "fr": "rend visite", "de": "besucht", "es": "visita"}},
+          {"word_ar": "قُبَّعَتَهُ", "translations": {"en": "his hat", "fr": "son chapeau", "de": "seinen Hut", "es": "su sombrero"}}
+        ],
+        "choices": [
+          {
+            "label_ar": "يَتَعَلَّمُ الرَّجُلُ الحِكْمَةَ",
+            "label_translations": {"en": "The man learns the lesson", "fr": "L'homme comprend la leçon", "de": "Der Mann lernt die Lektion", "es": "El hombre aprende la lección"},
+            "outcome_ar": "فَهِمَ الرَّجُلُ أَنَّ الاتِّفَاقَ يَجِبُ أَنْ يَكُونَ وَاضِحًا وَعَادِلًا!",
+            "outcome_translations": {"en": "The man understood that agreements must be clear and fair!", "fr": "L'homme a compris qu'un accord doit être clair et juste !", "de": "Der Mann verstand, dass Abmachungen klar und fair sein müssen!", "es": "¡El hombre entendió que los acuerdos deben ser claros y justos!"},
+            "outcome_emoji": "💡"
+          },
+          {
+            "label_ar": "يَضْحَكُ الجَمِيعُ",
+            "label_translations": {"en": "Everyone laughs together", "fr": "Tout le monde rit", "de": "Alle lachen zusammen", "es": "Todos ríen juntos"},
+            "outcome_ar": "ضَحِكَ الجِيرَانُ مِنْ ذَكَاءِ جُحَا، وَصَارَتِ القِصَّةُ مَشْهُورَةً فِي كُلِّ مَكَانٍ.",
+            "outcome_translations": {"en": "The neighbors laughed at Juha's wit, and the tale became famous everywhere!", "fr": "Les voisins ont ri de la malice de Djoha, et l'histoire est devenue célèbre !", "de": "Die Nachbarn lachten über Dschuhas Klugheit!", "es": "¡Los vecinos rieron con el ingenio de Yoha!"},
+            "outcome_emoji": "✨"
+          }
+        ]
+      },
+      {
+        "scene_number": 3,
+        "emoji": "⚖️",
+        "text_ar_tashkeel": "أَرْجَعَ الرَّجُلُ البَيْتَ لِجُحَا وَهُوَ يَبْتَسِمُ. الحِكْمَةُ وَالذَّكَاءُ خَيْرٌ مِنَ الغَضَبِ.",
+        "text_ar_plain": "أرجع الرجل البيت لجحا وهو يبتسم. الحكمة والذكاء خير من الغضب.",
+        "glossary": [
+          {"word_ar": "الحِكْمَةُ", "translations": {"en": "wisdom", "fr": "sagesse", "de": "Weisheit", "es": "sabiduría"}},
+          {"word_ar": "الذَّكَاءُ", "translations": {"en": "cleverness", "fr": "intelligence", "de": "Klugheit", "es": "inteligencia"}}
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question_ar": "مَاذَا أَبْقَى جُحَا لِنَفْسِهِ فِي البَيْتِ؟",
+        "question_translations": {"en": "What did Juha keep inside the house?", "fr": "Qu'a gardé Djoha dans la maison ?", "de": "Was behielt Dschuha im Haus?", "es": "¿Qué se quedó Yoha en la casa?"},
+        "options_ar": ["مِسْمَارًا وَاحِدًا", "بَابًا ذَهَبِيًّا", "سَجَّادَةً طَائِرَةً"],
+        "correct_index": 0
+      }
+    ]
+  },
+  {
+    "story_id": "explorer-turtle-ducks",
+    "age_tier": "explorer",
+    "topic": "animals",
+    "emoji": "🦆",
+    "cover_url": "/images/topic-animals.svg",
+    "title_ar_tashkeel": "السُّلَحْفَاةُ وَالبَطَّتَانِ",
+    "title_ar_plain": "السلحفاة والبطتان",
+    "title_translations": {
+      "en": "The Turtle and the Two Ducks",
+      "fr": "La tortue et les deux canards",
+      "de": "Die Schildkröte und die zwei Enten",
+      "es": "La tortuga y los dos patos"
+    },
+    "scenes": [
+      {
+        "scene_number": 1,
+        "emoji": "🦆",
+        "text_ar_tashkeel": "فِي كِتَابِ كَلِيلَةَ وَدِمْنَةَ، قَرَّرَتْ بَطَّتَانِ أَنْ تَحْمِلَا صَدِيقَتَهُمَا السُّلَحْفَاةَ إِلَى بُحَيْرَةٍ جَمِيلَةٍ.",
+        "text_ar_plain": "في كتاب كليلة ودمنة، قررت بطتان أن تحملا صديقتهما السلحفاة إلى بحيرة جميلة.",
+        "glossary": [
+          {"word_ar": "بَطَّتَانِ", "translations": {"en": "two ducks", "fr": "deux canards", "de": "zwei Enten", "es": "dos patos"}},
+          {"word_ar": "بُحَيْرَةٍ", "translations": {"en": "lake", "fr": "lac", "de": "See", "es": "lago"}}
+        ]
+      },
+      {
+        "scene_number": 2,
+        "emoji": "☁️",
+        "text_ar_tashkeel": "طَارَتِ البَطَّتَانِ بِعَصَا خَشَبِيَّةٍ وَنَصَحَتَا السُّلَحْفَاةَ: أَمْسِكِي العَصَا وَلَا تَتَكَلَّمِي فِي السَّمَاءِ!",
+        "text_ar_plain": "طارت البطتان بعصا خشبية ونصحتا السلحفاة: أمسكي العصا ولا تتكلمي في السماء!",
+        "glossary": [
+          {"word_ar": "طَارَتِ", "translations": {"en": "flew", "fr": "ont volé", "de": "flogen", "es": "volaron"}},
+          {"word_ar": "عَصَا", "translations": {"en": "stick", "fr": "bâton", "de": "Stock", "es": "palo"}},
+          {"word_ar": "السَّمَاءِ", "translations": {"en": "sky", "fr": "ciel", "de": "Himmel", "es": "cielo"}}
+        ]
+      },
+      {
+        "scene_number": 3,
+        "emoji": "🌟",
+        "text_ar_tashkeel": "سَمِعَتِ السُّلَحْفَاةُ النَّصِيحَةَ وَوَصَلَتْ بِسَلَامٍ إِلَى البُحَيْرَةِ! الإِنْصَاتُ لِلْأَصْدِقَاءِ يَحْمِينَا.",
+        "text_ar_plain": "سمعت السلحفاة النصيحة ووصلت بسلام إلى البحيرة! الإنصات للأصدقاء يحمينا.",
+        "glossary": [
+          {"word_ar": "النَّصِيحَةَ", "translations": {"en": "advice", "fr": "conseil", "de": "Rat", "es": "consejo"}},
+          {"word_ar": "بِسَلَامٍ", "translations": {"en": "safely", "fr": "en sécurité", "de": "sicher", "es": "a salvo"}}
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question_ar": "مِنْ أَيِّ كِتَابٍ مَشْهُورٍ هَذِهِ القِصَّةُ؟",
+        "question_translations": {"en": "From which famous Arabic book is this tale?", "fr": "De quel célèbre livre arabe vient cette histoire ?", "de": "Aus welchem berühmten Buch stammt diese Geschichte?", "es": "¿De qué famoso libro árabe proviene este cuento?"},
+        "options_ar": ["كَلِيلَةُ وَدِمْنَةُ", "الأَطْلَسُ", "القَامُوسُ"],
+        "correct_index": 0
+      }
+    ]
+  },
+  {
+    "story_id": "navigator-sinbad-voyage",
+    "age_tier": "navigator",
+    "topic": "ocean",
+    "emoji": "⛵",
+    "cover_url": "/images/explorer-star-sami.svg",
+    "title_ar_tashkeel": "سِنْدِبَادُ البَحْرِيُّ: الرِّحْلَةُ الأُولَى",
+    "title_ar_plain": "سندباد البحري: الرحلة الأولى",
+    "title_translations": {
+      "en": "Sinbad the Sailor: First Voyage",
+      "fr": "Sinbad le marin : le premier voyage",
+      "de": "Sindbad der Seefahrer: Erste Reise",
+      "es": "Simbad el marino: primer viaje"
+    },
+    "scenes": [
+      {
+        "scene_number": 1,
+        "emoji": "⛵",
+        "text_ar_tashkeel": "أَبْحَرَ سِنْدِبَادُ مِنْ مَدِينَةِ البَصْرَةِ عَلَى سَفِينَةٍ كَبِيرَةٍ يَحْلُمُ بِاكْتِشَافِ الجُزُرِ البَعِيدَةِ.",
+        "text_ar_plain": "أبحر سندباد من مدينة البصرة على سفينة كبيرة يحلم باكتشاف الجزر البعيدة.",
+        "glossary": [
+          {"word_ar": "أَبْحَرَ", "translations": {"en": "sailed", "fr": "a navigué", "de": "segelte", "es": "zarpó"}},
+          {"word_ar": "سَفِينَةٍ", "translations": {"en": "ship", "fr": "navire", "de": "Schiff", "es": "barco"}},
+          {"word_ar": "الجُزُرِ", "translations": {"en": "islands", "fr": "îles", "de": "Inseln", "es": "islas"}}
+        ]
+      },
+      {
+        "scene_number": 2,
+        "emoji": "🐋",
+        "text_ar_tashkeel": "نَزَلَ البَحَّارَةُ عَلَى جَزِيرَةٍ خَضْرَاءَ، ثُمَّ اكْتَشَفُوا بِدَهْشَةٍ أَنَّهَا ظَهْرُ حُوتٍ عَظِيمٍ نَائِمٍ!",
+        "text_ar_plain": "نزل البحارة على جزيرة خضراء، ثم اكتشفوا بدهشة أنها ظهر حوت عظيم نائم!",
+        "glossary": [
+          {"word_ar": "البَحَّارَةُ", "translations": {"en": "sailors", "fr": "marins", "de": "Seeleute", "es": "marineros"}},
+          {"word_ar": "حُوتٍ", "translations": {"en": "whale", "fr": "baleine", "de": "Wal", "es": "ballena"}}
+        ]
+      },
+      {
+        "scene_number": 3,
+        "emoji": "🧭",
+        "text_ar_tashkeel": "بِالشَّجَاعَةِ وَالتَّفْكِيرِ الهَادِئِ نَجَا سِنْدِبَادُ وَعَادَ إِلَى وَطَنِهِ يَرْوِي مُغَامَرَتَهُ العَجِيبَةَ.",
+        "text_ar_plain": "بالشجاعة والتفكير الهادئ نجا سندباد وعاد إلى وطنه يروي مغامرته العجيبة.",
+        "glossary": [
+          {"word_ar": "الشَّجَاعَةِ", "translations": {"en": "courage", "fr": "courage", "de": "Mut", "es": "valentía"}},
+          {"word_ar": "مُغَامَرَتَهُ", "translations": {"en": "his adventure", "fr": "son aventure", "de": "sein Abenteuer", "es": "su aventura"}}
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question_ar": "مَاذَا كَانَتِ الجَزِيرَةُ فِي الحَقِيقَةِ؟",
+        "question_translations": {"en": "What was the island actually?", "fr": "Qu'était réellement l'île ?", "de": "Was war die Insel wirklich?", "es": "¿Qué era realmente la isla?"},
+        "options_ar": ["ظَهْرُ حُوتٍ عَظِيمٍ", "سَحَابَةٌ بَيْضَاءُ", "جَبَلٌ مِنْ رَمْلٍ"],
+        "correct_index": 0
+      }
+    ]
+  },
+  {
+    "story_id": "navigator-ibn-battuta",
+    "age_tier": "navigator",
+    "topic": "heritage",
+    "emoji": "🌍",
+    "cover_url": "/images/navigator-library-secret.svg",
+    "title_ar_tashkeel": "ابْنُ بَطُّوطَةَ الرَّحَّالَةُ الكَبِيرُ",
+    "title_ar_plain": "ابن بطوطة الرحالة الكبير",
+    "title_translations": {
+      "en": "Ibn Battuta the Great Traveler",
+      "fr": "Ibn Battûta le grand voyageur",
+      "de": "Ibn Battuta der große Reisende",
+      "es": "Ibn Battuta el gran viajero"
+    },
+    "scenes": [
+      {
+        "scene_number": 1,
+        "emoji": "🗺️",
+        "text_ar_tashkeel": "وُلِدَ ابْنُ بَطُّوطَةَ فِي مَدِينَةِ طَنْجَةَ بِالمَغْرِبِ، وَسَافَرَ قَرِيبًا مِنْ ثَلَاثِينَ عَامًا حَوْلَ العَالَمِ.",
+        "text_ar_plain": "ولد ابن بطوطة في مدينة طنجة بالمغرب، وسافر قريبا من ثلاثين عاما حول العالم.",
+        "glossary": [
+          {"word_ar": "طَنْجَةَ", "translations": {"en": "Tangier", "fr": "Tanger", "de": "Tanger", "es": "Tánger"}},
+          {"word_ar": "الرَّحَّالَةُ", "translations": {"en": "traveler / explorer", "fr": "voyageur", "de": "Reisender", "es": "viajero"}}
+        ]
+      },
+      {
+        "scene_number": 2,
+        "emoji": "✍️",
+        "text_ar_tashkeel": "زَارَ مُدُنًا كَثِيرَةً فِي إِفْرِيقِيَا وَآسْيَا، وَكَتَبَ كُلَّ مَا شَاهَدَهُ مِنْ ثَقَافَاتٍ وَعَجَائِبَ.",
+        "text_ar_plain": "زار مدنا كثيرة في إفريقيا وآسيا، وكتب كل ما شاهده من ثقافات وعجائب.",
+        "glossary": [
+          {"word_ar": "مُدُنًا", "translations": {"en": "cities", "fr": "villes", "de": "Städte", "es": "ciudades"}},
+          {"word_ar": "ثَقَافَاتٍ", "translations": {"en": "cultures", "fr": "cultures", "de": "Kulturen", "es": "culturas"}}
+        ]
+      },
+      {
+        "scene_number": 3,
+        "emoji": "📚",
+        "text_ar_tashkeel": "تَرَكَ لَنَا كِتَابَهُ المَشْهُورَ «الرِّحْلَةَ» لِيُلْهِمَ الأَجْيَالَ بِحُبِّ العِلْمِ وَالاِسْتِكْشَافِ.",
+        "text_ar_plain": "ترك لنا كتابه المشهور «الرحلة» ليلهم الأجيال بحب العلم والاستكشاف.",
+        "glossary": [
+          {"word_ar": "الأَجْيَالَ", "translations": {"en": "generations", "fr": "générations", "de": "Generationen", "es": "generaciones"}},
+          {"word_ar": "الاِسْتِكْشَافِ", "translations": {"en": "exploration", "fr": "exploration", "de": "Entdeckung", "es": "exploración"}}
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question_ar": "فِي أَيِّ مَدِينَةٍ وُلِدَ ابْنُ بَطُّوطَةَ؟",
+        "question_translations": {"en": "In which city was Ibn Battuta born?", "fr": "Dans quelle ville est né Ibn Battûta ?", "de": "In welcher Stadt wurde Ibn Battuta geboren?", "es": "¿En qué ciudad nació Ibn Battuta?"},
+        "options_ar": ["طَنْجَةَ", "بَارِيسَ", "بَكِّينَ"],
+        "correct_index": 0
+      }
+    ]
   }
 ]

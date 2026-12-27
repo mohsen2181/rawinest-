@@ -1396,6 +1396,21 @@ body {
 }
 
 .hidden { display: none !important; }
+.story-card-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.card-pdf-btn {
+  margin-left: auto;
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  color: #312e81;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.card-pdf-btn:hover { border-color: #5b4df5; background: #eef2ff; }
 .profile-switch-wrap { position: relative; }
 .avatar-switch-btn {
   display: inline-flex;
