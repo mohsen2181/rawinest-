@@ -169,24 +169,28 @@
     .loop-preview .lp-ar { font-family: "Amiri", serif; font-size: 1.4rem; color: #1e1b4b; }
     .loop-preview .lp-pill { background: #fff; border: 1px solid #b8deda; border-radius: 999px; padding: 4px 12px; font-size: 0.82rem; color: #163033; }
     .loop-preview .lp-glow { background: #fef08a; border-radius: 8px; padding: 1px 8px; }
-    .lp-sim-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .lp-sim-controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-    .lp-sim-btn { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; font-weight: 700; color: #1e293b; cursor: pointer; transition: all 0.14s ease; }
-    .lp-sim-btn:hover { border-color: #7c5df7; background: #f5f3ff; }
-    .lp-sim-btn.active { border-color: #7c5df7; background: #7c5df7; color: #fff; box-shadow: 0 4px 10px rgba(124,93,247,0.22); }
-    .lp-sim-gen { background: linear-gradient(135deg, #7c5df7, #0f7e78); border: none; border-radius: 999px; padding: 6px 16px; font-size: 0.84rem; font-weight: 800; color: #fff; cursor: pointer; box-shadow: 0 5px 14px rgba(124,93,247,0.25); transition: transform 0.12s ease, opacity 0.12s ease; }
-    .lp-sim-gen:hover { transform: translateY(-1px); opacity: 0.95; }
+    .lp-sim-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 6px; }
+    .lp-sim-head { text-align: center; max-width: 600px; }
+    .lp-sim-head h3 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 900; color: #1e1b4b; }
+    .lp-sim-head p { margin: 0; font-size: 0.9rem; font-weight: 500; color: #475569; }
+    .lp-sim-controls { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .lp-sim-group { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 999px; padding: 4px 6px; }
+    .lp-sim-btn { background: transparent; border: 1.5px solid transparent; border-radius: 999px; padding: 7px 14px; font-size: 0.88rem; font-weight: 700; color: #1e293b; cursor: pointer; transition: all 0.14s ease; }
+    .lp-sim-btn:hover { background: #f5f3ff; color: #5b21b6; }
+    .lp-sim-btn.active { border-color: #7c5df7; background: #7c5df7; color: #fff; box-shadow: 0 4px 12px rgba(124,93,247,0.24); }
+    .lp-sim-gen { background: linear-gradient(135deg, #7c5df7, #0f7e78); border: none; border-radius: 999px; padding: 10px 22px; font-size: 0.92rem; font-weight: 800; color: #fff; cursor: pointer; box-shadow: 0 6px 18px rgba(124,93,247,0.28); transition: transform 0.12s ease, opacity 0.12s ease; }
+    .lp-sim-gen:hover { transform: translateY(-1px); opacity: 0.96; }
     .lp-sim-gen:disabled { opacity: 0.65; cursor: wait; transform: none; }
-    .lp-sim-out { width: 100%; max-width: 720px; background: #ffffff; border: 1.5px solid #ddd6fe; border-radius: 14px; padding: 12px 16px; text-align: center; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05); }
-    .lp-sim-loading { display: inline-flex; align-items: center; gap: 8px; color: #6d28d9; font-weight: 800; font-size: 0.88rem; padding: 6px 4px; }
+    .lp-sim-out { width: 100%; max-width: 760px; background: #ffffff; border: 1.5px solid #ddd6fe; border-radius: 18px; padding: 18px 22px; text-align: center; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06); }
+    .lp-sim-loading { display: inline-flex; align-items: center; gap: 8px; color: #6d28d9; font-weight: 800; font-size: 0.95rem; padding: 12px 6px; }
     .lp-spin { display: inline-block; animation: lpSpin 0.9s linear infinite; }
     @keyframes lpSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .lp-sim-bar { width: 180px; height: 6px; border-radius: 999px; background: #ede9fe; overflow: hidden; margin: 6px auto 0; }
+    .lp-sim-bar { width: 220px; height: 7px; border-radius: 999px; background: #ede9fe; overflow: hidden; margin: 8px auto 4px; }
     .lp-sim-bar > i { display: block; height: 100%; width: 45%; background: linear-gradient(90deg, #7c5df7, #0f7e78); border-radius: 999px; animation: lpSlide 0.85s ease-in-out infinite; }
     @keyframes lpSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
-    .lp-sim-meta { font-size: 0.78rem; color: #6d28d9; font-weight: 800; margin-bottom: 4px; }
-    .lp-sim-tr { font-size: 0.86rem; color: #475569; font-weight: 600; margin-top: 4px; }
-    .lp-sim-listen { margin-top: 8px; background: #0f7e78; color: #fff; border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .lp-sim-meta { font-size: 0.8rem; color: #6d28d9; font-weight: 800; margin-bottom: 6px; }
+    .lp-sim-tr { font-size: 0.95rem; color: #475569; font-weight: 600; margin-top: 6px; }
+    .lp-sim-listen { margin-top: 12px; background: #0f7e78; color: #fff; border: none; border-radius: 999px; padding: 8px 18px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .lp-sim-listen:hover { background: #0c6560; }
     @media (min-width: 960px) {
       .loop-step:not(:last-child)::after {
@@ -973,24 +977,32 @@
       ],
     };
     var activeLoopStep = 0;
-    var simState = { hero: "sami", theme: "space", generated: false, loading: false };
+    var simState = { hero: "sami", theme: "space", generated: true, loading: false };
     var simTimer = null;
 
     var SIM_UI = {
       en: {
-        gen: "✨ Generate", writing: "Writing a personalized story...", badge: "⚡ Generated preview", listen: "🔊 Listen",
+        title: "✨ Create a story starring your child",
+        sub: "Choose a character and an adventure. Watch RawiNest bring a personalized Arabic story to life.",
+        gen: "✨ Generate Story", writing: "Writing a personalized story...", badge: "⚡ Personalized Story Preview", listen: "🔊 Listen in Arabic",
         themes: { space: "🚀 Space", animals: "🦁 Animals", ocean: "🌊 Ocean" },
       },
       fr: {
-        gen: "✨ Générer", writing: "Création de l'histoire personnalisée...", badge: "⚡ Aperçu généré", listen: "🔊 Écouter",
+        title: "✨ Créez une histoire avec votre enfant",
+        sub: "Choisissez un personnage et une aventure. Regardez RawiNest donner vie à une histoire en arabe.",
+        gen: "✨ Générer l'histoire", writing: "Création de l'histoire personnalisée...", badge: "⚡ Aperçu personnalisé", listen: "🔊 Écouter en arabe",
         themes: { space: "🚀 Espace", animals: "🦁 Animaux", ocean: "🌊 Océan" },
       },
       de: {
-        gen: "✨ Erstellen", writing: "Personalisierte Geschichte entsteht...", badge: "⚡ Erstellte Vorschau", listen: "🔊 Anhören",
+        title: "✨ Erstelle eine Geschichte mit deinem Kind",
+        sub: "Wähle eine Figur und ein Abenteuer. Sieh zu, wie RawiNest eine arabische Geschichte zum Leben erweckt.",
+        gen: "✨ Geschichte erstellen", writing: "Personalisierte Geschichte entsteht...", badge: "⚡ Personalisierte Vorschau", listen: "🔊 Auf Arabisch hören",
         themes: { space: "🚀 Weltraum", animals: "🦁 Tiere", ocean: "🌊 Ozean" },
       },
       es: {
-        gen: "✨ Generar", writing: "Creando el cuento personalizado...", badge: "⚡ Vista previa generada", listen: "🔊 Escuchar",
+        title: "✨ Crea un cuento protagonizado por tu hijo",
+        sub: "Elige un personaje y una aventura. Mira cómo RawiNest da vida a un cuento en árabe.",
+        gen: "✨ Generar cuento", writing: "Creando el cuento personalizado...", badge: "⚡ Vista previa personalizada", listen: "🔊 Escuchar en árabe",
         themes: { space: "🚀 Espacio", animals: "🦁 Animales", ocean: "🌊 Océano" },
       },
     };
@@ -1070,20 +1082,24 @@
         outHtml =
           '<div class="lp-sim-out">' +
             '<div class="lp-sim-meta">' + ui.badge + ' · ' + (simState.hero === "yomna" ? "👧 Yomna" : "👦 Sami") + ' · ' + ui.themes[simState.theme] + '</div>' +
-            '<div class="lp-ar" dir="rtl" style="font-size:1.55rem;line-height:1.9">' + story.ar + '</div>' +
+            '<div class="lp-ar" dir="rtl" style="font-size:1.78rem;line-height:2">' + story.ar + '</div>' +
             '<div class="lp-sim-tr">' + (story.tr[lang] || story.tr.en) + '</div>' +
             '<button type="button" class="lp-sim-listen" id="lpSimListenBtn">' + ui.listen + '</button>' +
           '</div>';
       }
       box.innerHTML =
         '<div class="lp-sim-wrap">' +
+          '<div class="lp-sim-head"><h3>' + ui.title + '</h3><p>' + ui.sub + '</p></div>' +
           '<div class="lp-sim-controls">' +
-            '<button type="button" class="lp-sim-btn' + (simState.hero === "sami" ? " active" : "") + '" data-shero="sami">👦 Sami</button>' +
-            '<button type="button" class="lp-sim-btn' + (simState.hero === "yomna" ? " active" : "") + '" data-shero="yomna">👧 Yomna</button>' +
-            '<span style="color:#cbd5e1">|</span>' +
-            '<button type="button" class="lp-sim-btn' + (simState.theme === "space" ? " active" : "") + '" data-stheme="space">' + ui.themes.space + '</button>' +
-            '<button type="button" class="lp-sim-btn' + (simState.theme === "animals" ? " active" : "") + '" data-stheme="animals">' + ui.themes.animals + '</button>' +
-            '<button type="button" class="lp-sim-btn' + (simState.theme === "ocean" ? " active" : "") + '" data-stheme="ocean">' + ui.themes.ocean + '</button>' +
+            '<div class="lp-sim-group">' +
+              '<button type="button" class="lp-sim-btn' + (simState.hero === "sami" ? " active" : "") + '" data-shero="sami">👦 Sami</button>' +
+              '<button type="button" class="lp-sim-btn' + (simState.hero === "yomna" ? " active" : "") + '" data-shero="yomna">👧 Yomna</button>' +
+            '</div>' +
+            '<div class="lp-sim-group">' +
+              '<button type="button" class="lp-sim-btn' + (simState.theme === "space" ? " active" : "") + '" data-stheme="space">' + ui.themes.space + '</button>' +
+              '<button type="button" class="lp-sim-btn' + (simState.theme === "animals" ? " active" : "") + '" data-stheme="animals">' + ui.themes.animals + '</button>' +
+              '<button type="button" class="lp-sim-btn' + (simState.theme === "ocean" ? " active" : "") + '" data-stheme="ocean">' + ui.themes.ocean + '</button>' +
+            '</div>' +
             '<button type="button" class="lp-sim-gen" id="lpSimGenBtn"' + (simState.loading ? " disabled" : "") + '>' + ui.gen + '</button>' +
           '</div>' +
           outHtml +
