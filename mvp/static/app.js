@@ -4067,6 +4067,105 @@ function renderSubtopics() {
     }
   });
 
+  // Voice Story Idea (Web Speech API — processed locally, zero audio stored)
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let viRec = null;
+  let viListening = false;
+  const viLangMap = { en: "en-US", fr: "fr-FR", de: "de-DE", es: "es-ES" };
+  if ($("voiceIdeaLang") && viLangMap[state.lang]) {
+    $("voiceIdeaLang").value = viLangMap[state.lang];
+  }
+
+  const autoSelectThemeFromSpeech = (txt) => {
+    const low = String(txt || "").toLowerCase();
+    const rules = [
+      ["space", /space|moon|star|rocket|planet|astronaut|espace|lune|étoile|fusée|weltraum|mond|stern|espacio|luna|estrella|قمر|نجم|فضاء|صاروخ/i],
+      ["ocean", /ocean|sea|fish|turtle|shark|whale|beach|océan|mer|poisson|tortue|meer|fisch|mar|pez|tortuga|بحر|سمك|سلحفاة|محيط/i],
+      ["animals", /animal|cat|dog|lion|rabbit|bird|dino|bear|animaux|chat|chien|lapin|oiseau|tiere|katze|hund|gato|conejo|قطة|أرنب|أسد|حيوان|طائر/i],
+      ["football", /football|soccer|goal|ball|match|foot|fútbol|كرة|قدم|ملعب|هدف/i],
+      ["science", /science|robot|lab|experiment|invent|wissenschaft|ciencia|روبوت|علوم|اختراع/i],
+      ["heritage", /castle|history|heritage|mosque|city|ancient|patrimoine|château|histoire|geschichte|castillo|قصر|تاريخ|تراث|مدينة/i],
+      ["cooking", /cook|bake|cake|kitchen|food|pizza|cuisine|gâteau|kochen|cocina|طبخ|مطبخ|كعك|طعام/i],
+      ["nature", /forest|tree|garden|flower|mountain|nature|forêt|jardin|fleur|wald|baum|bosque|flor|غابة|شجرة|حديقة|زهرة|جبل/i],
+    ];
+    for (const [topic, re] of rules) {
+      if (re.test(low)) {
+        const card = document.querySelector(`.theme-card[data-topic="${topic}"]`);
+        if (card) card.click();
+        return topic;
+      }
+    }
+    return "";
+  };
+
+  $("voiceIdeaClearBtn")?.addEventListener("click", () => {
+    if ($("voiceIdeaText")) $("voiceIdeaText").textContent = "";
+    $("voiceIdeaTranscript")?.classList.add("hidden");
+    if ($("parentNoteInput")) $("parentNoteInput").value = "";
+  });
+
+  $("voiceIdeaBtn")?.addEventListener("click", () => {
+    const btn = $("voiceIdeaBtn");
+    const hint = $("voiceIdeaHint");
+    if (!SpeechRec) {
+      if (hint) hint.textContent = "Voice input works best in Chrome, Edge, or Safari.";
+      return;
+    }
+    if (viListening && viRec) {
+      viRec.stop();
+      return;
+    }
+    const copy = {
+      en: { idle: "🎙️ Speak your idea", listening: "⏹ Listening...", ok: "Added to your story idea!", err: "Could not hear clearly — try again." },
+      fr: { idle: "🎙️ Dictez votre idée", listening: "⏹ J'écoute...", ok: "Ajouté à votre histoire !", err: "Je n'ai pas bien entendu — réessayez." },
+      de: { idle: "🎙️ Idee einsprechen", listening: "⏹ Höre zu...", ok: "Zur Geschichte hinzugefügt!", err: "Nicht klar verstanden — nochmal versuchen." },
+      es: { idle: "🎙️ Di tu idea", listening: "⏹ Escuchando...", ok: "¡Añadido a tu cuento!", err: "No se escuchó bien — inténtalo de nuevo." },
+    }[state.lang] || { idle: "🎙️ Speak your idea", listening: "⏹ Listening...", ok: "Added to your story idea!", err: "Could not hear clearly — try again." };
+
+    try {
+      viRec = new SpeechRec();
+      viRec.lang = $("voiceIdeaLang")?.value || viLangMap[state.lang] || "en-US";
+      viRec.interimResults = true;
+      viRec.maxAlternatives = 1;
+      viListening = true;
+      btn.classList.add("listening");
+      btn.textContent = copy.listening;
+      if (hint) hint.textContent = copy.listening;
+
+      let finalText = "";
+      viRec.onresult = (ev) => {
+        let interim = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const piece = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) finalText += piece + " ";
+          else interim += piece;
+        }
+        const combined = (finalText + interim).trim().slice(0, 140);
+        if (combined) {
+          if ($("voiceIdeaText")) $("voiceIdeaText").textContent = `“${combined}”`;
+          $("voiceIdeaTranscript")?.classList.remove("hidden");
+          if ($("parentNoteInput")) $("parentNoteInput").value = combined;
+          if (finalText.trim()) autoSelectThemeFromSpeech(combined);
+        }
+      };
+      viRec.onerror = () => {
+        if (hint) hint.textContent = copy.err;
+      };
+      viRec.onend = () => {
+        viListening = false;
+        btn.classList.remove("listening");
+        btn.textContent = copy.idle;
+        if (finalText.trim() && hint) hint.textContent = `✅ ${copy.ok}`;
+      };
+      viRec.start();
+    } catch {
+      viListening = false;
+      btn.classList.remove("listening");
+      btn.textContent = copy.idle;
+      if (hint) hint.textContent = copy.err;
+    }
+  });
+
   // Bedtime Mode toggle (calm dark theme + gentle 0.85x narration)
   $("bedtimeBtn")?.addEventListener("click", () => {
     const on = document.body.classList.toggle("bedtime-mode");

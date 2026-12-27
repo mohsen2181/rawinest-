@@ -603,6 +603,25 @@
           <input id="heroNameInput" class="hero-input" type="text" placeholder="e.g. Sami or لينا" value="سَامِي" />
         </div>
 
+        <!-- VOICE STORY IDEA (WEB SPEECH API — ZERO SERVER AUDIO STORAGE) -->
+        <div id="voiceIdeaBox" class="voice-idea-box">
+          <div class="vi-row">
+            <button type="button" id="voiceIdeaBtn" class="vi-btn">🎙️ Speak your idea</button>
+            <select id="voiceIdeaLang" aria-label="Voice language">
+              <option value="en-US">EN</option>
+              <option value="fr-FR">FR</option>
+              <option value="de-DE">DE</option>
+              <option value="es-ES">ES</option>
+              <option value="ar-SA">AR</option>
+            </select>
+            <span id="voiceIdeaHint" class="vi-hint">Tell us what your story should be about!</span>
+          </div>
+          <div id="voiceIdeaTranscript" class="vi-transcript hidden">
+            <span id="voiceIdeaText"></span>
+            <button type="button" id="voiceIdeaClearBtn" class="vi-clear" title="Clear">✕</button>
+          </div>
+        </div>
+
         <div class="create-step">
           <div class="step-label">2. Choose your adventure</div>
           <div class="topic-cards-grid" id="createTopicGrid">
