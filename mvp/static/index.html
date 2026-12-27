@@ -1147,7 +1147,7 @@
 
     var listenSimVoice = "Hala";
     var listenSimRaf = null;
-    var listenSimWords = ["نَظَرَ", "سَامِي", "إِلَى", "السَّمَاءِ", "وَرَأَى", "نَجْمًا"];
+    var listenSimWords = ["فِي", "مَسَاءٍ", "هَادِئٍ،", "نَظَرَ", "سَامِي", "إِلَى", "السَّمَاءِ", "وَرَأَى", "نَجْمًا", "يَلْمَعُ", "قُرْبَ", "القَمَرِ."];
     var LISTEN_SIM_UI = {
       en: { play: "🔊 Play", playing: "⏹ Stop", hala: "👩 Hala", zayd: "👨 Zayd" },
       fr: { play: "🔊 Écouter", playing: "⏹ Arrêter", hala: "👩 Hala", zayd: "👨 Zayd" },
@@ -1164,7 +1164,7 @@
         pBtn.textContent = (LISTEN_SIM_UI[lang] || LISTEN_SIM_UI.en).play;
       }
       document.querySelectorAll("#lpListenWords .lp-kw").forEach((el, i) => {
-        el.classList.toggle("lp-glow", i === 3);
+        el.classList.toggle("lp-glow", i === 6);
       });
     }
 
@@ -1235,7 +1235,7 @@
     function renderLoopListenSim(box, lang) {
       const ui = LISTEN_SIM_UI[lang] || LISTEN_SIM_UI.en;
       const wordsHtml = listenSimWords
-        .map((w, i) => '<span class="lp-kw' + (i === 3 ? " lp-glow" : "") + '" style="display:inline-block;margin:0 3px;transition:background 0.12s ease">' + w + '</span>')
+        .map((w, i) => '<span class="lp-kw' + (i === 6 ? " lp-glow" : "") + '" style="display:inline-block;margin:0 3px;transition:background 0.12s ease">' + w + '</span>')
         .join(" ");
       box.innerHTML =
         '<div class="lp-sim-controls" style="gap:10px">' +
