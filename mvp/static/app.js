@@ -742,11 +742,20 @@ function renderChildProfilesUI() {
           if (!state.progress.children.length) {
             state.progress.activeChildId = "";
             state.progress.childName = "";
-            saveProgress();
+            state.progress.stars = 0;
+            state.progress.streak = 0;
+            state.progress.words = [];
+            state.progress.completed = [];
+            state.progress.letters = [];
+            state.progress.lastStoryId = "";
+            state.progress.onboarded = false;
+            localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
+            if (typeof syncProgressToCloud === "function") syncProgressToCloud(false);
             $("parentModal")?.classList.add("hidden");
-            if (typeof maybeShowOnboarding === "function") {
-              $("onboardModal")?.classList.remove("hidden");
-            }
+            $("onboardModal")?.classList.remove("hidden");
+            if (typeof renderChildSwitcher === "function") renderChildSwitcher();
+            if ($("obNameInput")) $("obNameInput").value = "";
+            if ($("obErr")) $("obErr").textContent = "";
             return;
           }
           if (state.progress.activeChildId === c.id) {
