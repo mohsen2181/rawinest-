@@ -700,11 +700,11 @@ function renderChildProfilesUI() {
       pmBadge.classList.toggle("synced", pName !== "FREE");
     }
     const delCopy = {
-      en: { remove: "Remove", ask: (n) => `Remove ${n}'s profile? Their stars, progress & words will be deleted.`, cancel: "Cancel", confirm: "Delete Profile" },
-      fr: { remove: "Supprimer", ask: (n) => `Supprimer le profil de ${n} ? Ses étoiles, progrès et mots seront effacés.`, cancel: "Annuler", confirm: "Supprimer" },
-      de: { remove: "Entfernen", ask: (n) => `Profil von ${n} entfernen? Sterne, Fortschritt & Wörter werden gelöscht.`, cancel: "Abbrechen", confirm: "Löschen" },
-      es: { remove: "Eliminar", ask: (n) => `¿Eliminar el perfil de ${n}? Se borrarán sus estrellas, progreso y palabras.`, cancel: "Cancelar", confirm: "Eliminar" },
-    }[state.lang] || { remove: "Remove", ask: (n) => `Remove ${n}'s profile? Their stars, progress & words will be deleted.`, cancel: "Cancel", confirm: "Delete Profile" };
+      en: { remove: "Remove", ask: (n) => `Remove ${n}'s profile? Their stories, stars, progress & words will be deleted.`, cancel: "Cancel", confirm: "Delete Profile" },
+      fr: { remove: "Supprimer", ask: (n) => `Supprimer le profil de ${n} ? Ses histoires, étoiles, progrès et mots seront effacés.`, cancel: "Annuler", confirm: "Supprimer" },
+      de: { remove: "Entfernen", ask: (n) => `Profil von ${n} entfernen? Geschichten, Sterne, Fortschritt & Wörter werden gelöscht.`, cancel: "Abbrechen", confirm: "Löschen" },
+      es: { remove: "Eliminar", ask: (n) => `¿Eliminar el perfil de ${n}? Se borrarán sus cuentos, estrellas, progreso y palabras.`, cancel: "Cancelar", confirm: "Eliminar" },
+    }[state.lang] || { remove: "Remove", ask: (n) => `Remove ${n}'s profile? Their stories, stars, progress & words will be deleted.`, cancel: "Cancel", confirm: "Delete Profile" };
 
     state.progress.children.forEach((c) => {
       const row = document.createElement("div");
@@ -738,6 +738,31 @@ function renderChildProfilesUI() {
         `;
         confirmBox.querySelector(".pm-cancel-del")?.addEventListener("click", () => confirmBox.remove());
         confirmBox.querySelector(".pm-confirm-del")?.addEventListener("click", () => {
+          const targetName = String(c.name || "").trim().toLowerCase();
+          const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const nameRe = targetName.length >= 2 ? new RegExp(`\\b${escapeRe(targetName)}\\b`, "i") : null;
+          const deletedIds = new Set(Array.isArray(state.progress.deletedStoryIds) ? state.progress.deletedStoryIds : []);
+
+          // Purge AI-generated stories attached to this child (never touch shared Classic stories)
+          state.stories = (state.stories || []).filter((s) => {
+            if (s.source !== "bedrock") return true;
+            const byId = s.child_id && s.child_id === c.id;
+            const byChildName = targetName && String(s.child_name || "").trim().toLowerCase() === targetName;
+            const trAll = `${s.title_translations?.en || ""} ${s.title_translations?.fr || ""} ${s.title_translations?.de || ""} ${s.title_translations?.es || ""}`;
+            const byTitle = nameRe && nameRe.test(trAll);
+            const isLast = state.progress.children.length <= 1;
+            if (byId || byChildName || byTitle || isLast) {
+              if (s.story_id) deletedIds.add(s.story_id);
+              return false;
+            }
+            return true;
+          });
+          state.progress.deletedStoryIds = [...deletedIds];
+          state.progress.completed = (state.progress.completed || []).filter((id) => !deletedIds.has(id));
+          if (state.progress.lastRead?.storyId && deletedIds.has(state.progress.lastRead.storyId)) {
+            state.progress.lastRead = null;
+          }
+
           state.progress.children = state.progress.children.filter((x) => x.id !== c.id);
           if (!state.progress.children.length) {
             state.progress.activeChildId = "";
@@ -748,7 +773,9 @@ function renderChildProfilesUI() {
             state.progress.completed = [];
             state.progress.letters = [];
             state.progress.lastStoryId = "";
+            state.progress.lastRead = null;
             state.progress.onboarded = false;
+            localStorage.removeItem("rawinest_letters");
             localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
             if (typeof syncProgressToCloud === "function") syncProgressToCloud(false);
             $("parentModal")?.classList.add("hidden");
@@ -756,12 +783,20 @@ function renderChildProfilesUI() {
             if (typeof renderChildSwitcher === "function") renderChildSwitcher();
             if ($("obNameInput")) $("obNameInput").value = "";
             if ($("obErr")) $("obErr").textContent = "";
+            updateWelcome();
+            updateContinueCard();
+            renderWordsPreview();
+            renderLibrary();
+            if (typeof renderMagicHome === "function") renderMagicHome();
             return;
           }
           if (state.progress.activeChildId === c.id) {
             state.progress.activeChildId = state.progress.children[0].id;
           }
           applyActiveChildProfile(true);
+          updateContinueCard();
+          renderLibrary();
+          if (typeof renderMagicHome === "function") renderMagicHome();
         });
         row.after(confirmBox);
       });
@@ -2934,17 +2969,22 @@ function getOwnerId() {
 }
 
 async function loadStoriesWithFallback() {
+  const filterDeleted = (arr) => {
+    const del = new Set(Array.isArray(state.progress?.deletedStoryIds) ? state.progress.deletedStoryIds : []);
+    if (!del.size || !Array.isArray(arr)) return arr;
+    return arr.filter((s) => !del.has(s.story_id));
+  };
   try {
     const ownerId = encodeURIComponent(getOwnerId());
     const res = await fetch(`/api/stories?owner_id=${ownerId}`);
     if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
-      return await res.json();
+      return filterDeleted(await res.json());
     }
   } catch {
     // Static fallback
   }
   const res = await fetch("./stories.json");
-  return await res.json();
+  return filterDeleted(await res.json());
 }
 
 function resetCreateModalView() {
