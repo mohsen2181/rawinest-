@@ -1962,8 +1962,11 @@ function renderLibrary() {
   });
 
   const doneCount = list.filter((s) => state.progress.completed.includes(s.story_id)).length;
+  const classicCount = list.filter((s) => s.source !== "bedrock").length;
+  const aiCount = list.length - classicCount;
   if ($("libraryMeta")) {
-    $("libraryMeta").textContent = appT().libMeta(list.length, doneCount);
+    const base = appT().libMeta(list.length, doneCount);
+    $("libraryMeta").textContent = `${base} · 📚 ${classicCount} Classic${aiCount ? ` · ✨ ${aiCount} AI` : ""}`;
   }
 
   if (!list.length) {
@@ -1977,7 +1980,9 @@ function renderLibrary() {
     const arTitle = state.showTashkeel ? story.title_ar_tashkeel : story.title_ar_plain;
     const trTitle = story.title_translations?.[state.lang] || story.title_translations?.en || "";
     const done = state.progress.completed.includes(story.story_id) ? " • ✅" : "";
-    const aiBadge = story.source === "bedrock" ? `<span class="badge ai-badge">✨ AI</span>` : "";
+    const aiBadge = story.source === "bedrock"
+      ? `<span class="badge ai-badge">✨ AI</span>`
+      : `<span class="badge" style="background:#eef2ff;color:#4f46e5">📚 Classic</span>`;
     card.innerHTML = `
       <img class="cover-thumb" src="${storyCoverUrl(story)}" alt="${trTitle}" />
       <div>
@@ -3103,6 +3108,22 @@ async function init() {
   document.querySelectorAll(".tier-btn").forEach((btn) => {
     btn.addEventListener("click", () => selectTier(btn.dataset.tier, false));
   });
+
+  // Prevent browser email autofill from emptying the story library
+  const clearAutofilledEmail = () => {
+    const inp = $("storySearchInput");
+    if (!inp) return;
+    const val = (inp.value || "").trim().toLowerCase();
+    const userEmail = (window.__rawinestAuth?.email || "").trim().toLowerCase();
+    if (val && ((userEmail && val === userEmail) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))) {
+      inp.value = "";
+      state.searchQuery = "";
+      renderLibrary();
+    }
+  };
+  clearAutofilledEmail();
+  setTimeout(clearAutofilledEmail, 350);
+  setTimeout(clearAutofilledEmail, 1000);
 
   // Search and topic filters
   $("storySearchInput")?.addEventListener("input", (e) => {
