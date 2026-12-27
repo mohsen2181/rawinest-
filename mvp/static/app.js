@@ -691,6 +691,57 @@ function renderChildProfilesUI() {
     menu.appendChild(addBtn);
   }
 
+  // Populate "Who's learning today?" card switcher on Home
+  const whoCards = $("whoCards");
+  if (whoCards) {
+    const wcCopy = {
+      en: { title: "Who's learning today?", active: "Active", add: "Add child", addSub: "New profile", tiers: { sprout: "Sprout · 2–5", explorer: "Explorer · 6–9", navigator: "Navigator · 10–14" } },
+      fr: { title: "Qui apprend aujourd'hui ?", active: "Actif", add: "Ajouter un enfant", addSub: "Nouveau profil", tiers: { sprout: "Sprout · 2–5", explorer: "Explorer · 6–9", navigator: "Navigator · 10–14" } },
+      de: { title: "Wer lernt heute?", active: "Aktiv", add: "Kind hinzufügen", addSub: "Neues Profil", tiers: { sprout: "Sprout · 2–5", explorer: "Explorer · 6–9", navigator: "Navigator · 10–14" } },
+      es: { title: "¿Quién aprende hoy?", active: "Activo", add: "Añadir niño/a", addSub: "Nuevo perfil", tiers: { sprout: "Sprout · 2–5", explorer: "Explorer · 6–9", navigator: "Navigator · 10–14" } },
+    }[state.lang] || { title: "Who's learning today?", active: "Active", add: "Add child", addSub: "New profile", tiers: { sprout: "Sprout · 2–5", explorer: "Explorer · 6–9", navigator: "Navigator · 10–14" } };
+    if ($("whoTitle")) $("whoTitle").textContent = wcCopy.title;
+    whoCards.innerHTML = "";
+    state.progress.children.forEach((c) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      const isAct = c.id === state.progress.activeChildId;
+      card.className = "who-card" + (isAct ? " active" : "");
+      card.innerHTML = `
+        <span class="who-av">${c.avatar || "👧"}</span>
+        <span class="who-name">${escapeHtml(c.name || "Child")}</span>
+        ${isAct ? `<span class="who-active-pill">${wcCopy.active}</span>` : ""}
+        <span class="who-tier">${wcCopy.tiers[c.ageTier] || wcCopy.tiers.explorer}</span>
+      `;
+      card.addEventListener("click", () => {
+        if (!isAct) {
+          switchChildProfile(c.id);
+          updateContinueCard();
+          renderLibrary();
+          if (typeof renderMagicHome === "function") renderMagicHome();
+        }
+      });
+      whoCards.appendChild(card);
+    });
+    const addCard = document.createElement("button");
+    addCard.type = "button";
+    addCard.className = "who-card who-add";
+    addCard.innerHTML = `
+      <span class="who-av" style="font-weight:900;color:#64748b">+</span>
+      <span class="who-name">${wcCopy.add}</span>
+      <span class="who-tier">${wcCopy.addSub}</span>
+    `;
+    addCard.addEventListener("click", () => {
+      if (!state.progress.children.length) {
+        if (typeof maybeShowFirstLoginOnboarding === "function") maybeShowFirstLoginOnboarding();
+        else $("onboardModal")?.classList.remove("hidden");
+      } else {
+        openParentModal();
+      }
+    });
+    whoCards.appendChild(addCard);
+  }
+
   const pmList = $("pmChildrenList");
   if (pmList) {
     pmList.innerHTML = "";

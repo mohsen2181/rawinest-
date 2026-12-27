@@ -1456,6 +1456,49 @@ body {
 .pm-menu-item:hover { background: #eefaf8; }
 .pm-menu-item.active { background: #e3f6f4; font-weight: 800; color: #0f4c4c; }
 .pm-menu-item small { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+/* Who's learning today? horizontal profile switcher */
+.who-bar {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 14px rgba(15, 35, 40, 0.04);
+}
+.who-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+.who-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 10px;
+}
+.who-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.who-card:hover { border-color: #14a098; background: #f3faf9; transform: translateY(-1px); }
+.who-card.active { border: 2px solid #14a098; background: #eefaf8; box-shadow: 0 6px 16px rgba(20, 160, 152, 0.14); }
+.who-card .who-av { font-size: 1.55rem; line-height: 1; }
+.who-card .who-name { font-size: 0.95rem; font-weight: 800; color: #0f172a; }
+.who-card .who-active-pill { background: #dcfce7; color: #166534; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.who-card .who-tier { font-size: 0.74rem; color: #64748b; font-weight: 600; }
+.who-card.who-add { border-style: dashed; border-color: #cbd5e1; color: #475569; }
+.who-card.who-add:hover { border-color: #7c5df7; background: #f5f3ff; color: #5b21b6; }
 #parentModal .modal-card {
   max-width: 680px;
   max-height: calc(100vh - 36px);
