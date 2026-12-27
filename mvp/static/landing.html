@@ -249,7 +249,11 @@
             <span id="pvTrText">👆 Tap any highlighted Arabic word above to hear &amp; translate it!</span>
           </div>
           <div class="preview-actions">
-            <button id="pvListenBtn" type="button" class="btn btn-primary">🔊 Listen (Hala Neural)</button>
+            <button id="pvListenBtn" type="button" class="btn btn-primary">🔊 Listen</button>
+            <select id="pvVoiceSel" aria-label="Narrator voice" style="border:1.5px solid #b8deda;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:0.88rem;font-weight:700;background:#fff;color:#163033;cursor:pointer">
+              <option value="Hala">👩 Woman (Hala)</option>
+              <option value="Zayd">👨 Man (Zayd)</option>
+            </select>
           </div>
         </div>
       </div>
@@ -492,7 +496,12 @@
         const r = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, voice: "Hala", character, mode }),
+          body: JSON.stringify({
+            text,
+            voice: document.getElementById("pvVoiceSel")?.value || "Hala",
+            character,
+            mode,
+          }),
         });
         if (r.ok) {
           const d = await r.json();
@@ -590,7 +599,7 @@
         heroOffer: "Free family account · Zero ads · Synced across all devices",
         pvHeading: "✨ Try a Story",
         pvHint: "👆 Tap any highlighted Arabic word above to hear & translate it!",
-        pvListen: "🔊 Listen (Hala Neural)", pvCreate: "Get Early Access →",
+        pvListen: "🔊 Listen", pvCreate: "Get Early Access →",
         demoCastTitle: "🎭 Family Cast Voices", demoCastSub: "Tap any character to hear how the voice switches live in Arabic:",
         cast: { grandpa: "Grandpa", grandma: "Grandma", dad: "Dad", mom: "Mom", child: "Child" },
         demoFlashTitle: "🗂️ Interactive Flashcards", demoFlashSub: "Tap the card to flip and reveal translations in EN, FR, DE & ES:",
@@ -617,7 +626,7 @@
         heroOffer: "Compte famille gratuit · Sans publicité · Synchronisé partout",
         pvHeading: "✨ Essayez une histoire",
         pvHint: "👆 Touchez un mot arabe surligné pour l'écouter et le traduire !",
-        pvListen: "🔊 Écouter (Hala Neural)", pvCreate: "Accès anticipé →",
+        pvListen: "🔊 Écouter", pvCreate: "Accès anticipé →",
         demoCastTitle: "🎭 Voix familiales", demoCastSub: "Touchez un personnage pour écouter sa voix en arabe :",
         cast: { grandpa: "Papi", grandma: "Mamie", dad: "Papa", mom: "Maman", child: "Enfant" },
         demoFlashTitle: "🗂️ Cartes mémoire interactives", demoFlashSub: "Touchez la carte pour découvrir la traduction (EN, FR, DE, ES) :",
@@ -644,7 +653,7 @@
         heroOffer: "Kostenloses Familienkonto · Werbefrei · Überall synchronisiert",
         pvHeading: "✨ Geschichte testen",
         pvHint: "👆 Tippe auf ein markiertes arabisches Wort zum Hören & Übersetzen!",
-        pvListen: "🔊 Anhören (Hala Neural)", pvCreate: "Frühen Zugang sichern →",
+        pvListen: "🔊 Anhören", pvCreate: "Frühen Zugang sichern →",
         demoCastTitle: "🎭 Familien-Stimmen", demoCastSub: "Tippe auf eine Figur, um ihre arabische Stimme zu hören:",
         cast: { grandpa: "Opa", grandma: "Oma", dad: "Papa", mom: "Mama", child: "Kind" },
         demoFlashTitle: "🗂️ Interaktive Lernkarten", demoFlashSub: "Tippe auf die Karte für Übersetzungen in EN, FR, DE & ES:",
@@ -671,7 +680,7 @@
         heroOffer: "Cuenta familiar gratis · Sin anuncios · Sincronizado en todo",
         pvHeading: "✨ Prueba un cuento",
         pvHint: "👆 ¡Toca cualquier palabra árabe resaltada para escucharla y traducirla!",
-        pvListen: "🔊 Escuchar (Hala Neural)", pvCreate: "Acceso anticipado →",
+        pvListen: "🔊 Escuchar", pvCreate: "Acceso anticipado →",
         demoCastTitle: "🎭 Voces familiares", demoCastSub: "Toca un personaje para escuchar su voz en árabe:",
         cast: { grandpa: "Abuelo", grandma: "Abuela", dad: "Papá", mom: "Mamá", child: "Niño/a" },
         demoFlashTitle: "🗂️ Tarjetas interactivas", demoFlashSub: "Toca la tarjeta para ver traducciones en EN, FR, DE y ES:",
@@ -721,6 +730,17 @@
       document.getElementById("heroOfferNote").textContent = t.heroOffer;
       document.getElementById("pvHeading").textContent = t.pvHeading;
       document.getElementById("pvTrText").textContent = t.pvHint;
+      const vs = document.getElementById("pvVoiceSel");
+      if (vs) {
+        const vl = {
+          en: ["👩 Woman (Hala)", "👨 Man (Zayd)"],
+          fr: ["👩 Femme (Hala)", "👨 Homme (Zayd)"],
+          de: ["👩 Frau (Hala)", "👨 Mann (Zayd)"],
+          es: ["👩 Mujer (Hala)", "👨 Hombre (Zayd)"],
+        }[lang] || ["👩 Woman (Hala)", "👨 Man (Zayd)"];
+        vs.options[0].textContent = vl[0];
+        vs.options[1].textContent = vl[1];
+      }
       document.getElementById("pvListenBtn").textContent = t.pvListen;
       document.getElementById("demoCastTitle").textContent = t.demoCastTitle;
       document.getElementById("demoCastSub").textContent = t.demoCastSub;
