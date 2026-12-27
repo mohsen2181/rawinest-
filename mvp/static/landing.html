@@ -765,7 +765,11 @@
       }
       document.getElementById("heroTitle").textContent = t.heroTitle;
       document.getElementById("heroLead").innerHTML = t.heroLead;
-      document.getElementById("heroJoinBtn").textContent = t.heroJoin;
+      const hj = document.getElementById("heroJoinBtn");
+      if (hj) {
+        hj.textContent = isSignedIn ? (t.authOpen || "Open My Library →") : t.heroJoin;
+        hj.setAttribute("href", isSignedIn ? "/app.html" : "#waitlist");
+      }
       document.getElementById("heroTryBtn").textContent = t.heroTry;
       document.getElementById("heroOfferNote").textContent = t.heroOffer;
       document.getElementById("pvHeading").textContent = t.pvHeading;
@@ -804,8 +808,15 @@
       document.getElementById("t2Sub").textContent = t.t2Sub;
       document.getElementById("t3Title").textContent = t.t3Title;
       document.getElementById("t3Sub").textContent = t.t3Sub;
-      document.getElementById("wlHeading").textContent = t.authTitle || t.wlHeading;
-      document.getElementById("wlSub").innerHTML = t.authSub || t.wlSub;
+      const wlHeadingEl = document.getElementById("wlHeading");
+      const wlSubEl = document.getElementById("wlSub");
+      if (isSignedIn) {
+        if (wlHeadingEl) wlHeadingEl.textContent = t.wlInTitle || "Your Arabic Learning Adventure Continues";
+        if (wlSubEl) wlSubEl.textContent = t.wlInSub || "Your family's stories, vocabulary, and progress are ready.";
+      } else {
+        if (wlHeadingEl) wlHeadingEl.textContent = t.authTitle || t.wlHeading;
+        if (wlSubEl) wlSubEl.innerHTML = t.authSub || t.wlSub;
+      }
       const ae = document.getElementById("authEmail");
       if (ae && t.wlEmailPh) ae.placeholder = t.wlEmailPh;
       const ap = document.getElementById("authPass");
@@ -828,7 +839,29 @@
       setT("prPlusBadge", t.prPlusBadge); setT("prPlusUnit", t.prPlusUnit); setT("prPlusEq", t.prPlusEq); setList("prPlusList", t.prPlusList);
       setT("prPlusMo", t.prPlusMo); setT("prPlusMoSub", t.prPlusMoSub);
       setT("prFamBadge", t.prFamBadge); setT("prFamUnit", t.prFamUnit); setT("prFamCta", t.prFamCta); setList("prFamList", t.prFamList);
-      setT("prFreeCta", t.prFreeCta); setT("prPlusCta", t.prPlusCta);
+      const plan = (() => {
+        try {
+          const p = JSON.parse(localStorage.getItem("rawinest_progress") || "null");
+          return (p && p.plan) ? String(p.plan).toLowerCase() : "free";
+        } catch { return "free"; }
+      })();
+      const freeCta = document.getElementById("prFreeCta");
+      if (freeCta) {
+        freeCta.textContent = isSignedIn ? (t.authOpen || "Open My Library →") : (t.prFreeCta || "Start Free");
+        freeCta.setAttribute("href", isSignedIn ? "/app.html" : "#waitlist");
+      }
+      const plusCta = document.getElementById("prPlusCta");
+      if (plusCta) {
+        if (isSignedIn) {
+          plusCta.textContent = (plan === "plus" || plan === "family")
+            ? (t.authOpen || "Open My Library →")
+            : (t.prUpgradePlus || "Upgrade to Plus");
+          plusCta.setAttribute("href", "/app.html");
+        } else {
+          plusCta.textContent = t.prPlusCta || "Create Free Account";
+          plusCta.setAttribute("href", "#waitlist");
+        }
+      }
       setT("fq1Q", t.fq1Q); setT("fq1A", t.fq1A);
       setT("fq2Q", t.fq2Q); setT("fq2A", t.fq2A);
       setT("fq3Q", t.fq3Q); setT("fq3A", t.fq3A);
@@ -1277,6 +1310,8 @@
         lo.classList.remove("hidden");
         li.classList.add("hidden");
       }
+      const lang = document.getElementById("topLang")?.value || localStorage.getItem("rawinest_ui_lang") || "en";
+      if (typeof applyLandingLang === "function") applyLandingLang(I18N[lang] ? lang : "en");
     }
 
     Object.assign(I18N.en, {
@@ -1293,7 +1328,9 @@
       prPlusMo: "€5.99/month", prPlusMoSub: "Monthly subscription, cancel anytime.",
       prFamBadge: "Future option", prFamUnit: "/year", prFamCta: "Coming Soon",
       prFamList: ["Up to 5 child profiles.", "Personalized learning paths.", "Family storytelling.", "Additional parent insights.", "Premium story collections."],
-      prFreeCta: "Start Free", prPlusCta: "Create Free Account",
+      prFreeCta: "Start Free", prPlusCta: "Create Free Account", prUpgradePlus: "Upgrade to Plus",
+      wlInTitle: "Your Arabic Learning Adventure Continues",
+      wlInSub: "Your family's stories, vocabulary, and progress are ready.",
       fq1Q: "Is RawiNest safe and ad-free?", fq1A: "Yes. Zero ads, zero external links, strict child-safety content filters, and secure, parent-controlled accounts.",
       loopTitle: "A story that becomes real learning",
       loopSub: "Unlike passive videos, RawiNest turns your child's curiosity into lasting Arabic skills through personalized stories, interactive vocabulary, and playful practice.",
@@ -1315,7 +1352,9 @@
       prPlusMo: "5,99 €/mois", prPlusMoSub: "Abonnement mensuel, résiliable à tout moment.",
       prFamBadge: "Option future", prFamUnit: "/an", prFamCta: "Bientôt disponible",
       prFamList: ["Jusqu'à 5 profils enfants.", "Parcours d'apprentissage personnalisés.", "Histoires familiales.", "Analyses parentales avancées.", "Collections d'histoires premium."],
-      prFreeCta: "Commencer gratuitement", prPlusCta: "Créer un compte gratuit",
+      prFreeCta: "Commencer gratuitement", prPlusCta: "Créer un compte gratuit", prUpgradePlus: "Passer à Plus",
+      wlInTitle: "Votre aventure en arabe continue",
+      wlInSub: "Les histoires, le vocabulaire et les progrès de votre famille sont prêts.",
       fq1Q: "RawiNest est-il sûr et sans publicité ?", fq1A: "Oui. Zéro publicité, filtres de sécurité stricts et des comptes sécurisés, contrôlés par les parents.",
       loopTitle: "Une histoire qui devient un apprentissage",
       loopSub: "Écouter, découvrir, comprendre et mémoriser. Chaque histoire transforme naturellement la curiosité de votre enfant en nouvelles compétences en arabe.",
@@ -1337,7 +1376,9 @@
       prPlusMo: "5,99 €/Monat", prPlusMoSub: "Monatlich kündbar.",
       prFamBadge: "Zukünftige Option", prFamUnit: "/Jahr", prFamCta: "Bald verfügbar",
       prFamList: ["Bis zu 5 Kinderprofile.", "Personalisierte Lernpfade.", "Familiengeschichten.", "Erweiterte Eltern-Einblicke.", "Premium-Sammlungen."],
-      prFreeCta: "Kostenlos starten", prPlusCta: "Kostenloses Konto",
+      prFreeCta: "Kostenlos starten", prPlusCta: "Kostenloses Konto", prUpgradePlus: "Auf Plus upgraden",
+      wlInTitle: "Ihr Arabisch-Abenteuer geht weiter",
+      wlInSub: "Die Geschichten, der Wortschatz und die Fortschritte Ihrer Familie sind bereit.",
       fq1Q: "Ist RawiNest sicher und werbefrei?", fq1A: "Ja. Keine Werbung, strenge Sicherheitsfilter und sichere, von Eltern kontrollierte Konten.",
       loopTitle: "Eine Geschichte, die zu echtem Lernen wird",
       loopSub: "Zuhören, entdecken, verstehen und behalten. Jede Geschichte verwandelt Neugier spielerisch in Arabisch-Kenntnisse.",
@@ -1359,7 +1400,9 @@
       prPlusMo: "5,99 €/mes", prPlusMoSub: "Suscripción mensual, cancela cuando quieras.",
       prFamBadge: "Opción futura", prFamUnit: "/año", prFamCta: "Próximamente",
       prFamList: ["Hasta 5 perfiles infantiles.", "Rutas de aprendizaje personalizadas.", "Cuentos en familia.", "Información adicional para padres.", "Colecciones premium."],
-      prFreeCta: "Empezar gratis", prPlusCta: "Crear cuenta gratis",
+      prFreeCta: "Empezar gratis", prPlusCta: "Crear cuenta gratis", prUpgradePlus: "Mejorar a Plus",
+      wlInTitle: "Tu aventura en árabe continúa",
+      wlInSub: "Los cuentos, el vocabulario y el progreso de tu familia están listos.",
       fq1Q: "¿Es RawiNest seguro y sin anuncios?", fq1A: "Sí. Sin publicidad, filtros de seguridad estrictos y cuentas seguras controladas por los padres.",
       loopTitle: "Un cuento que se convierte en aprendizaje",
       loopSub: "Escuchar, descubrir, comprender y recordar. Cada cuento transforma la curiosidad de tu hijo en habilidades reales en árabe.",
