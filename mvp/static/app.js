@@ -4019,47 +4019,33 @@ function renderSubtopics() {
         state.stories.unshift(story);
         setTimeout(() => {
           $("createModal").classList.add("hidden");
-          const reviewBox = $("createReviewBox");
-  if (reviewBox) {
-    const rw = typeof getReviewWordsForStory === "function" ? getReviewWordsForStory() : [];
-    if (rw.length) {
-      const lbl = { en: "🔁 Will practice:", fr: "🔁 À réviser :", de: "🔁 Wird geübt:", es: "🔁 Practicará:" }[state.lang] || "🔁 Will practice:";
-      reviewBox.innerHTML = `<span>${lbl}</span>` + rw.map((w) => `<span class="cr-word" dir="rtl">${escapeHtml(w)}</span>`).join("");
-      reviewBox.classList.remove("hidden");
-    } else {
-      reviewBox.classList.add("hidden");
-    }
-  }
-  resetCreateModalView();
+          resetCreateModalView();
           openStory(story);
         }, 450);
+      } else if (resp.status === 503 || resp.status === 504) {
+        // Lambda may finish saving right after API Gateway's 30s timeout — poll once
+        const beforeIds = new Set((state.stories || []).map((x) => x.story_id));
+        await new Promise((r) => setTimeout(r, 4500));
+        const refreshed = await loadStoriesWithFallback();
+        const freshStory = (refreshed || []).find((x) => x.source === "bedrock" && !beforeIds.has(x.story_id));
+        if (freshStory) {
+          state.stories = refreshed;
+          renderLibrary();
+          $("createModal").classList.add("hidden");
+          resetCreateModalView();
+          openStory(freshStory);
+        } else {
+          resetCreateModalView();
+          alert("Story generation took longer than usual. Please check My Generated Stories in a moment or try Short (5m).");
+        }
       } else {
-        const reviewBox = $("createReviewBox");
-  if (reviewBox) {
-    const rw = typeof getReviewWordsForStory === "function" ? getReviewWordsForStory() : [];
-    if (rw.length) {
-      const lbl = { en: "🔁 Will practice:", fr: "🔁 À réviser :", de: "🔁 Wird geübt:", es: "🔁 Practicará:" }[state.lang] || "🔁 Will practice:";
-      reviewBox.innerHTML = `<span>${lbl}</span>` + rw.map((w) => `<span class="cr-word" dir="rtl">${escapeHtml(w)}</span>`).join("");
-      reviewBox.classList.remove("hidden");
-    } else {
-      reviewBox.classList.add("hidden");
-    }
-  }
-  resetCreateModalView();
+        const errData = await resp.json().catch(() => ({}));
+        resetCreateModalView();
+        alert(errData.error || `Could not generate story (HTTP ${resp.status}). Please try again.`);
       }
     } catch {
-      const reviewBox = $("createReviewBox");
-  if (reviewBox) {
-    const rw = typeof getReviewWordsForStory === "function" ? getReviewWordsForStory() : [];
-    if (rw.length) {
-      const lbl = { en: "🔁 Will practice:", fr: "🔁 À réviser :", de: "🔁 Wird geübt:", es: "🔁 Practicará:" }[state.lang] || "🔁 Will practice:";
-      reviewBox.innerHTML = `<span>${lbl}</span>` + rw.map((w) => `<span class="cr-word" dir="rtl">${escapeHtml(w)}</span>`).join("");
-      reviewBox.classList.remove("hidden");
-    } else {
-      reviewBox.classList.add("hidden");
-    }
-  }
-  resetCreateModalView();
+      resetCreateModalView();
+      alert("Network error while generating story. Please try again.");
     } finally {
       clearInterval(stepTimer);
       btn.textContent = "✨ Generate My Story";

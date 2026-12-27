@@ -487,7 +487,7 @@ def _generate_story(
 
     cast_rule = (
         f" Include this exact cast: {cast_names}. "
-        "For EACH scene, include a 'dialogue' array of 2-3 short spoken lines with keys "
+        "For EACH scene, include a 'dialogue' array of exactly 2 short spoken lines with keys "
         f"{{speaker (one of: {cast_names}), name_ar, text_ar_tashkeel, text_ar_plain}}. "
         if multi_character
         else ""
@@ -552,7 +552,7 @@ def _generate_story(
                 "Use accurate Arabic diacritics (tashkeel) in text_ar_tashkeel and title_ar_tashkeel, "
                 "double-checking Form II verbs and shadda placement (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُسَاعِدُ, يُعَلِّمُ), "
                 "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
-                "Translate title, each glossary word (2-3 per scene), choices, and quiz question into en, fr, de, and es."
+                "Translate title, each glossary word (2 per scene), choices, and quiz question into en, fr, de, and es."
                 + cast_rule
                 + comp_clause
                 + moral_clause
