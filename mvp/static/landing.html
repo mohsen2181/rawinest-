@@ -169,6 +169,25 @@
     .loop-preview .lp-ar { font-family: "Amiri", serif; font-size: 1.4rem; color: #1e1b4b; }
     .loop-preview .lp-pill { background: #fff; border: 1px solid #b8deda; border-radius: 999px; padding: 4px 12px; font-size: 0.82rem; color: #163033; }
     .loop-preview .lp-glow { background: #fef08a; border-radius: 8px; padding: 1px 8px; }
+    .lp-sim-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .lp-sim-controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .lp-sim-btn { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; font-weight: 700; color: #1e293b; cursor: pointer; transition: all 0.14s ease; }
+    .lp-sim-btn:hover { border-color: #7c5df7; background: #f5f3ff; }
+    .lp-sim-btn.active { border-color: #7c5df7; background: #7c5df7; color: #fff; box-shadow: 0 4px 10px rgba(124,93,247,0.22); }
+    .lp-sim-gen { background: linear-gradient(135deg, #7c5df7, #0f7e78); border: none; border-radius: 999px; padding: 6px 16px; font-size: 0.84rem; font-weight: 800; color: #fff; cursor: pointer; box-shadow: 0 5px 14px rgba(124,93,247,0.25); transition: transform 0.12s ease, opacity 0.12s ease; }
+    .lp-sim-gen:hover { transform: translateY(-1px); opacity: 0.95; }
+    .lp-sim-gen:disabled { opacity: 0.65; cursor: wait; transform: none; }
+    .lp-sim-out { width: 100%; max-width: 720px; background: #ffffff; border: 1.5px solid #ddd6fe; border-radius: 14px; padding: 12px 16px; text-align: center; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05); }
+    .lp-sim-loading { display: inline-flex; align-items: center; gap: 8px; color: #6d28d9; font-weight: 800; font-size: 0.88rem; padding: 6px 4px; }
+    .lp-spin { display: inline-block; animation: lpSpin 0.9s linear infinite; }
+    @keyframes lpSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .lp-sim-bar { width: 180px; height: 6px; border-radius: 999px; background: #ede9fe; overflow: hidden; margin: 6px auto 0; }
+    .lp-sim-bar > i { display: block; height: 100%; width: 45%; background: linear-gradient(90deg, #7c5df7, #0f7e78); border-radius: 999px; animation: lpSlide 0.85s ease-in-out infinite; }
+    @keyframes lpSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+    .lp-sim-meta { font-size: 0.78rem; color: #6d28d9; font-weight: 800; margin-bottom: 4px; }
+    .lp-sim-tr { font-size: 0.86rem; color: #475569; font-weight: 600; margin-top: 4px; }
+    .lp-sim-listen { margin-top: 8px; background: #0f7e78; color: #fff; border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .lp-sim-listen:hover { background: #0c6560; }
     @media (min-width: 960px) {
       .loop-step:not(:last-child)::after {
         content: "›";
@@ -921,6 +940,153 @@
       ],
     };
     var activeLoopStep = 0;
+    var simState = { hero: "sami", theme: "space", generated: false, loading: false };
+    var simTimer = null;
+
+    var SIM_UI = {
+      en: {
+        gen: "✨ Generate", writing: "Writing a personalized story...", badge: "⚡ Generated preview", listen: "🔊 Listen",
+        themes: { space: "🚀 Space", animals: "🦁 Animals", ocean: "🌊 Ocean" },
+      },
+      fr: {
+        gen: "✨ Générer", writing: "Création de l'histoire personnalisée...", badge: "⚡ Aperçu généré", listen: "🔊 Écouter",
+        themes: { space: "🚀 Espace", animals: "🦁 Animaux", ocean: "🌊 Océan" },
+      },
+      de: {
+        gen: "✨ Erstellen", writing: "Personalisierte Geschichte entsteht...", badge: "⚡ Erstellte Vorschau", listen: "🔊 Anhören",
+        themes: { space: "🚀 Weltraum", animals: "🦁 Tiere", ocean: "🌊 Ozean" },
+      },
+      es: {
+        gen: "✨ Generar", writing: "Creando el cuento personalizado...", badge: "⚡ Vista previa generada", listen: "🔊 Escuchar",
+        themes: { space: "🚀 Espacio", animals: "🦁 Animales", ocean: "🌊 Océano" },
+      },
+    };
+
+    var SIM_STORIES = {
+      sami: {
+        space: {
+          ar: "رَكِبَ سَامِي صَارُوخَهُ الصَّغِيرَ، فَطَارَ بَيْنَ النُّجُومِ وَلَوَّحَ لِلْقَمَرِ.",
+          tr: {
+            en: "Sami rode his little rocket, flew among the stars, and waved at the moon.",
+            fr: "Sami est monté dans sa petite fusée, a volé parmi les étoiles et a salué la lune.",
+            de: "Sami flog mit seiner kleinen Rakete zwischen den Sternen und winkte dem Mond zu.",
+            es: "Sami subió a su pequeño cohete, voló entre las estrellas y saludó a la luna.",
+          },
+        },
+        animals: {
+          ar: "الْتَقَى سَامِي بِأَسَدٍ لَطِيفٍ فِي الغَابَةِ، فَلَعِبَا مَعًا تَحْتَ الشَّجَرَةِ.",
+          tr: {
+            en: "Sami met a kind lion in the forest, and they played together under the tree.",
+            fr: "Sami a rencontré un lion gentil dans la forêt, et ils ont joué ensemble sous l'arbre.",
+            de: "Sami traf einen freundlichen Löwen im Wald, und sie spielten zusammen unter dem Baum.",
+            es: "Sami conoció a un león amable en el bosque, y jugaron juntos bajo el árbol.",
+          },
+        },
+        ocean: {
+          ar: "سَبَحَ سَامِي قُرْبَ الشَّاطِئِ، فَرَأَى سَمَكَةً زَرْقَاءَ تَقْفِزُ فَوْقَ المَوْجِ.",
+          tr: {
+            en: "Sami swam near the shore and saw a blue fish jumping above the waves.",
+            fr: "Sami a nagé près du rivage et a vu un poisson bleu sauter au-dessus des vagues.",
+            de: "Sami schwamm nahe am Ufer und sah einen blauen Fisch über die Wellen springen.",
+            es: "Sami nadó cerca de la orilla y vio un pez azul saltar sobre las olas.",
+          },
+        },
+      },
+      yomna: {
+        space: {
+          ar: "رَكِبَتْ يُمْنَى صَارُوخَهَا الصَّغِيرَ، فَطَارَتْ بَيْنَ النُّجُومِ وَلَوَّحَتْ لِلْقَمَرِ.",
+          tr: {
+            en: "Yomna rode her little rocket, flew among the stars, and waved at the moon.",
+            fr: "Yomna est montée dans sa petite fusée, a volé parmi les étoiles et a salué la lune.",
+            de: "Yomna flog mit ihrer kleinen Rakete zwischen den Sternen und winkte dem Mond zu.",
+            es: "Yomna subió a su pequeño cohete, voló entre las estrellas y saludó a la luna.",
+          },
+        },
+        animals: {
+          ar: "الْتَقَتْ يُمْنَى بِقِطَّةٍ لَطِيفَةٍ فِي الحَدِيقَةِ، فَقَدَّمَتْ لَهَا الحَلِيبَ بِفَرَحٍ.",
+          tr: {
+            en: "Yomna met a sweet cat in the garden and happily gave her some milk.",
+            fr: "Yomna a rencontré un chat gentil dans le jardin et lui a donné du lait avec joie.",
+            de: "Yomna traf eine süße Katze im Garten und gab ihr fröhlich etwas Milch.",
+            es: "Yomna encontró un gato dulce en el jardín y le dio leche con alegría.",
+          },
+        },
+        ocean: {
+          ar: "مَشَتْ يُمْنَى عَلَى الشَّاطِئِ، فَرَأَتْ سُلَحْفَاةً صَغِيرَةً تَسْبَحُ نَحْوَ البَحْرِ.",
+          tr: {
+            en: "Yomna walked along the shore and saw a little turtle swimming toward the sea.",
+            fr: "Yomna a marché sur le rivage et a vu une petite tortue nager vers la mer.",
+            de: "Yomna ging am Ufer entlang und sah eine kleine Schildkröte ins Meer schwimmen.",
+            es: "Yomna caminó por la orilla y vio a una pequeña tortuga nadar hacia el mar.",
+          },
+        },
+      },
+    };
+
+    function renderLoopSim(box, lang) {
+      var ui = SIM_UI[lang] || SIM_UI.en;
+      var story = (SIM_STORIES[simState.hero] && SIM_STORIES[simState.hero][simState.theme]) || SIM_STORIES.sami.space;
+      var outHtml = "";
+      if (simState.loading) {
+        outHtml =
+          '<div class="lp-sim-out">' +
+            '<div class="lp-sim-loading"><span class="lp-spin">✨</span> ' + ui.writing + '</div>' +
+            '<div class="lp-sim-bar"><i></i></div>' +
+          '</div>';
+      } else if (simState.generated) {
+        outHtml =
+          '<div class="lp-sim-out">' +
+            '<div class="lp-sim-meta">' + ui.badge + ' · ' + (simState.hero === "yomna" ? "👧 Yomna" : "👦 Sami") + ' · ' + ui.themes[simState.theme] + '</div>' +
+            '<div class="lp-ar" dir="rtl" style="font-size:1.55rem;line-height:1.9">' + story.ar + '</div>' +
+            '<div class="lp-sim-tr">' + (story.tr[lang] || story.tr.en) + '</div>' +
+            '<button type="button" class="lp-sim-listen" id="lpSimListenBtn">' + ui.listen + '</button>' +
+          '</div>';
+      }
+      box.innerHTML =
+        '<div class="lp-sim-wrap">' +
+          '<div class="lp-sim-controls">' +
+            '<button type="button" class="lp-sim-btn' + (simState.hero === "sami" ? " active" : "") + '" data-shero="sami">👦 Sami</button>' +
+            '<button type="button" class="lp-sim-btn' + (simState.hero === "yomna" ? " active" : "") + '" data-shero="yomna">👧 Yomna</button>' +
+            '<span style="color:#cbd5e1">|</span>' +
+            '<button type="button" class="lp-sim-btn' + (simState.theme === "space" ? " active" : "") + '" data-stheme="space">' + ui.themes.space + '</button>' +
+            '<button type="button" class="lp-sim-btn' + (simState.theme === "animals" ? " active" : "") + '" data-stheme="animals">' + ui.themes.animals + '</button>' +
+            '<button type="button" class="lp-sim-btn' + (simState.theme === "ocean" ? " active" : "") + '" data-stheme="ocean">' + ui.themes.ocean + '</button>' +
+            '<button type="button" class="lp-sim-gen" id="lpSimGenBtn"' + (simState.loading ? " disabled" : "") + '>' + ui.gen + '</button>' +
+          '</div>' +
+          outHtml +
+        '</div>';
+
+      box.querySelectorAll("[data-shero]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          simState.hero = btn.dataset.shero;
+          if (simState.generated) triggerSimGenerate();
+          else renderLoopSample(0);
+        });
+      });
+      box.querySelectorAll("[data-stheme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          simState.theme = btn.dataset.stheme;
+          if (simState.generated) triggerSimGenerate();
+          else renderLoopSample(0);
+        });
+      });
+      const genBtn = box.querySelector("#lpSimGenBtn");
+      if (genBtn) genBtn.addEventListener("click", triggerSimGenerate);
+      const listenBtn = box.querySelector("#lpSimListenBtn");
+      if (listenBtn) listenBtn.addEventListener("click", () => playPreviewAudio(story.ar, "", "story"));
+    }
+
+    function triggerSimGenerate() {
+      if (simTimer) { clearTimeout(simTimer); simTimer = null; }
+      simState.loading = true;
+      simState.generated = false;
+      renderLoopSample(0);
+      simTimer = setTimeout(() => {
+        simState.loading = false;
+        simState.generated = true;
+        if (activeLoopStep === 0) renderLoopSample(0);
+      }, 850);
+    }
 
     function renderLoopSample(idx) {
       idx = (typeof idx === "number" ? idx : 0);
@@ -928,8 +1094,12 @@
       const lang = document.getElementById("topLang")?.value || "en";
       const box = document.getElementById("loopPreview");
       if (box && typeof LOOP_SAMPLES !== "undefined" && LOOP_SAMPLES) {
-        const list = LOOP_SAMPLES[lang] || LOOP_SAMPLES.en;
-        box.innerHTML = list[idx] || list[0];
+        if (idx === 0 && typeof renderLoopSim === "function" && typeof simState !== "undefined") {
+          renderLoopSim(box, lang);
+        } else {
+          const list = LOOP_SAMPLES[lang] || LOOP_SAMPLES.en;
+          box.innerHTML = list[idx] || list[0];
+        }
       }
       document.querySelectorAll("#loopSteps .loop-step").forEach((el, i) => {
         el.classList.toggle("active", i === idx);
