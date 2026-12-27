@@ -1456,26 +1456,51 @@ body {
 .pm-menu-item:hover { background: #eefaf8; }
 .pm-menu-item.active { background: #e3f6f4; font-weight: 800; color: #0f4c4c; }
 .pm-menu-item small { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
-/* Bedtime Mode — calm warm-dark evening reading theme */
+/* Bedtime Mode — cozy warm-dark high-contrast evening reading theme */
 body.bedtime-mode #readerView {
   background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
   border-radius: 24px;
-  padding: 18px;
+  padding: 20px;
   color: #f8fafc;
 }
-body.bedtime-mode .story-card-reader,
+body.bedtime-mode .reader-card,
 body.bedtime-mode .choice-box,
 body.bedtime-mode .quiz-box,
 body.bedtime-mode .puzzle-box {
-  background: rgba(30, 41, 59, 0.88) !important;
-  border-color: rgba(167, 139, 250, 0.28) !important;
+  background: #1e293b !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
   color: #f1f5f9 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
 }
-body.bedtime-mode #sceneTextAr,
+body.bedtime-mode #storyTitleAr,
+body.bedtime-mode #sceneText,
 body.bedtime-mode .ar-text { color: #fef3c7 !important; }
+body.bedtime-mode .karaoke-active,
+body.bedtime-mode .word-active {
+  background: #fde047 !important;
+  color: #1e1b4b !important;
+}
+body.bedtime-mode .word-chip,
+body.bedtime-mode #sceneText .word-chip {
+  background: rgba(254, 243, 199, 0.12) !important;
+  border-color: rgba(254, 243, 199, 0.38) !important;
+  color: #fef3c7 !important;
+}
+body.bedtime-mode .dialogue-list > *,
+body.bedtime-mode .dialogue-bubble,
+body.bedtime-mode .dialogue-line {
+  background: #0f172a !important;
+  border: 1px solid rgba(167, 139, 250, 0.28) !important;
+  color: #f8fafc !important;
+}
+body.bedtime-mode .dialogue-list .speaker-name,
+body.bedtime-mode .dialogue-speaker { color: #c4b5fd !important; }
 body.bedtime-mode .subtitle,
 body.bedtime-mode .hint { color: #cbd5e1 !important; }
-body.bedtime-mode .audio-row { background: rgba(15, 23, 42, 0.65) !important; border-color: rgba(167, 139, 250, 0.3) !important; }
+body.bedtime-mode .audio-row { background: rgba(15, 23, 42, 0.85) !important; border-color: rgba(167, 139, 250, 0.35) !important; }
+body.bedtime-mode .sequel-box { background: rgba(49, 46, 129, 0.55) !important; border-color: rgba(167, 139, 250, 0.45) !important; }
+body.bedtime-mode .sequel-box strong { color: #fef3c7 !important; }
+body.bedtime-mode .sequel-box p { color: #e2e8f0 !important; }
 body.bedtime-mode #bedtimeBtn { background: #fde68a !important; color: #1e1b4b !important; border-color: #fde68a !important; font-weight: 800; }
 
 /* Continue this Adventure (Episode 2 Sequel) banner */

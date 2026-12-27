@@ -666,7 +666,7 @@ def _apply_story_pauses(ssml_body: str) -> str:
 
 
 def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "", mode: str = "story") -> dict:
-    clean = (text or "").strip()[:500]
+    clean = (text or "").strip()[:2400]
     if not clean:
         return {"error": "Empty text"}
 
