@@ -692,7 +692,11 @@ function renderChildProfilesUI() {
   }
 
   // Populate "Who's learning today?" card switcher on Home
+  const whoBar = $("whoLearningBar");
   const whoCards = $("whoCards");
+  if (whoBar) {
+    whoBar.classList.toggle("hidden", !state.progress.children.length);
+  }
   if (whoCards) {
     const wcCopy = {
       en: { title: "Who's learning today?", active: "Active", add: "Add child", addSub: "New profile", tiers: { sprout: "Sprout · 2–5", explorer: "Explorer · 6–9", navigator: "Navigator · 10–14" } },
@@ -847,7 +851,7 @@ function renderChildProfilesUI() {
             if (typeof syncProgressToCloud === "function") syncProgressToCloud(false);
             $("parentModal")?.classList.add("hidden");
             $("onboardModal")?.classList.remove("hidden");
-            if (typeof renderChildSwitcher === "function") renderChildSwitcher();
+            renderChildProfilesUI();
             if ($("obNameInput")) $("obNameInput").value = "";
             if ($("obErr")) $("obErr").textContent = "";
             updateWelcome();
