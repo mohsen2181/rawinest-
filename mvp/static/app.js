@@ -1188,6 +1188,147 @@ const HOME_MAGIC_I18N = {
   },
 };
 
+function renderQuestAndStickers(lettersCnt, wordsCnt, storiesCnt) {
+  const lang = state.lang || "en";
+  const streak = Math.max(1, Number(state.progress.streak || 1));
+  const puzzlesCnt = Array.isArray(state.progress.puzzleDone) ? state.progress.puzzleDone.length : 0;
+  const isNav = state.tier === "navigator";
+
+  const copy = {
+    en: {
+      qTitle: "🎯 Today’s Adventure",
+      qSub: "Finish 3 quick steps to earn stars and stickers!",
+      qDoneAll: "🎉 Quest Complete!",
+      s1: isNav ? "Review a Word" : "Learn a Letter",
+      s1s: isNav ? "1 min · My Words" : "1 min · Arabic Letters",
+      s2: "Read a Story",
+      s2s: "5 min · With audio",
+      s3: "Play Word Game",
+      s3s: "1 min · Fun practice",
+      stTitle: "🏆 My Sticker Album",
+      stSub: "Read, listen & learn letters to unlock every sticker!",
+      unlocked: "✅ Earned",
+      stickers: [
+        { ico: "🌱", name: "First Letter", goal: "1 letter", ok: lettersCnt >= 1 },
+        { ico: "📖", name: "First Story", goal: "1 story", ok: storiesCnt >= 1 },
+        { ico: "⭐", name: "Word Collector", goal: "5 words", ok: wordsCnt >= 5 },
+        { ico: "🔥", name: "3-Day Streak", goal: "3 days", ok: streak >= 3 },
+        { ico: "🚀", name: "Story Hero", goal: "3 stories", ok: storiesCnt >= 3 },
+        { ico: "👑", name: "Alphabet Master", goal: "28 letters", ok: lettersCnt >= 28 },
+      ],
+    },
+    fr: {
+      qTitle: "🎯 L’aventure du jour",
+      qSub: "Termine 3 étapes rapides pour gagner étoiles et stickers !",
+      qDoneAll: "🎉 Mission accomplie !",
+      s1: isNav ? "Réviser un mot" : "Découvrir une lettre",
+      s1s: isNav ? "1 min · Mes mots" : "1 min · Lettres arabes",
+      s2: "Lire une histoire",
+      s2s: "5 min · Avec audio",
+      s3: "Jeu de mots",
+      s3s: "1 min · Pratique ludique",
+      stTitle: "🏆 Mon album de stickers",
+      stSub: "Lis, écoute et apprends des lettres pour tout débloquer !",
+      unlocked: "✅ Gagné",
+      stickers: [
+        { ico: "🌱", name: "1re lettre", goal: "1 lettre", ok: lettersCnt >= 1 },
+        { ico: "📖", name: "1re histoire", goal: "1 histoire", ok: storiesCnt >= 1 },
+        { ico: "⭐", name: "Collectionneur", goal: "5 mots", ok: wordsCnt >= 5 },
+        { ico: "🔥", name: "Série 3 jours", goal: "3 jours", ok: streak >= 3 },
+        { ico: "🚀", name: "Héros du récit", goal: "3 histoires", ok: storiesCnt >= 3 },
+        { ico: "👑", name: "Maître ABC", goal: "28 lettres", ok: lettersCnt >= 28 },
+      ],
+    },
+    de: {
+      qTitle: "🎯 Heutiges Abenteuer",
+      qSub: "Schaffe 3 kurze Schritte für Sterne und Sticker!",
+      qDoneAll: "🎉 Quest geschafft!",
+      s1: isNav ? "Wort üben" : "Buchstabe lernen",
+      s1s: isNav ? "1 Min · Meine Wörter" : "1 Min · Arabisches ABC",
+      s2: "Geschichte lesen",
+      s2s: "5 Min · Mit Audio",
+      s3: "Wortspiel",
+      s3s: "1 Min · Spielerisch üben",
+      stTitle: "🏆 Mein Sticker-Album",
+      stSub: "Lies, höre und lerne, um alle Sticker freizuschalten!",
+      unlocked: "✅ Erhalten",
+      stickers: [
+        { ico: "🌱", name: "Erster Buchst.", goal: "1 Buchstabe", ok: lettersCnt >= 1 },
+        { ico: "📖", name: "Erste Geschichte", goal: "1 Geschichte", ok: storiesCnt >= 1 },
+        { ico: "⭐", name: "Wortsammler", goal: "5 Wörter", ok: wordsCnt >= 5 },
+        { ico: "🔥", name: "3-Tage-Serie", goal: "3 Tage", ok: streak >= 3 },
+        { ico: "🚀", name: "Lese-Held", goal: "3 Geschichten", ok: storiesCnt >= 3 },
+        { ico: "👑", name: "ABC-Meister", goal: "28 Buchstaben", ok: lettersCnt >= 28 },
+      ],
+    },
+    es: {
+      qTitle: "🎯 Aventura de hoy",
+      qSub: "¡Completa 3 pasos rápidos para ganar estrellas y pegatinas!",
+      qDoneAll: "🎉 ¡Misión completa!",
+      s1: isNav ? "Repasar palabra" : "Aprender letra",
+      s1s: isNav ? "1 min · Mis palabras" : "1 min · Letras árabes",
+      s2: "Leer un cuento",
+      s2s: "5 min · Con audio",
+      s3: "Juego de palabras",
+      s3s: "1 min · Práctica divertida",
+      stTitle: "🏆 Mi álbum de pegatinas",
+      stSub: "¡Lee, escucha y aprende letras para desbloquearlas todas!",
+      unlocked: "✅ Ganada",
+      stickers: [
+        { ico: "🌱", name: "1.ª letra", goal: "1 letra", ok: lettersCnt >= 1 },
+        { ico: "📖", name: "1.er cuento", goal: "1 cuento", ok: storiesCnt >= 1 },
+        { ico: "⭐", name: "Coleccionista", goal: "5 palabras", ok: wordsCnt >= 5 },
+        { ico: "🔥", name: "Racha 3 días", goal: "3 días", ok: streak >= 3 },
+        { ico: "🚀", name: "Héroe lector", goal: "3 cuentos", ok: storiesCnt >= 3 },
+        { ico: "👑", name: "Maestro ABC", goal: "28 letras", ok: lettersCnt >= 28 },
+      ],
+    },
+  }[lang] || null;
+  if (!copy) return;
+
+  const qTitleEl = $("questTitle"); if (qTitleEl) qTitleEl.textContent = copy.qTitle;
+  const qSubEl = $("questSub"); if (qSubEl) qSubEl.textContent = copy.qSub;
+  const qSteps = [
+    { label: copy.s1, sub: copy.s1s, ok: isNav ? wordsCnt >= 1 : lettersCnt >= 1, go: () => $(isNav ? "navWords" : "navAlphabet")?.click() },
+    { label: copy.s2, sub: copy.s2s, ok: storiesCnt >= 1, go: () => $("resumeStoryBtn")?.click() },
+    { label: copy.s3, sub: copy.s3s, ok: puzzlesCnt >= 1 || wordsCnt >= 3, go: () => $("navWords")?.click() },
+  ];
+  const doneCnt = qSteps.filter((x) => x.ok).length;
+  const qBadge = $("questBadge");
+  if (qBadge) {
+    qBadge.textContent = doneCnt === 3 ? copy.qDoneAll : `${doneCnt} / 3`;
+    qBadge.classList.toggle("done", doneCnt === 3);
+  }
+  const qWrap = $("questSteps");
+  if (qWrap) {
+    qWrap.innerHTML = "";
+    qSteps.forEach((st, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quest-step" + (st.ok ? " done" : "");
+      btn.innerHTML = `<span class="qs-num">${st.ok ? "✓" : i + 1}</span><span class="qs-body"><strong>${st.label}</strong><small>${st.sub}</small></span>`;
+      btn.addEventListener("click", st.go);
+      qWrap.appendChild(btn);
+    });
+  }
+
+  const stTitleEl = $("stickerTitle"); if (stTitleEl) stTitleEl.textContent = copy.stTitle;
+  const stSubEl = $("stickerSub"); if (stSubEl) stSubEl.textContent = copy.stSub;
+  const earnedCnt = copy.stickers.filter((s) => s.ok).length;
+  const stBadge = $("stickerBadge");
+  if (stBadge) stBadge.textContent = `${earnedCnt} / ${copy.stickers.length}`;
+  const stGrid = $("stickerGrid");
+  if (stGrid) {
+    stGrid.innerHTML = "";
+    copy.stickers.forEach((s) => {
+      const div = document.createElement("div");
+      div.className = "sticker-item" + (s.ok ? " earned" : "");
+      div.innerHTML = `<span class="st-ico">${s.ico}</span><span class="st-name">${s.name}</span><span class="st-goal">${s.ok ? copy.unlocked : s.goal}</span>`;
+      stGrid.appendChild(div);
+    });
+  }
+}
+
 function renderMagicHome() {
   const lang = state.lang || "en";
   const m = HOME_MAGIC_I18N[lang] || HOME_MAGIC_I18N.en;
@@ -1219,6 +1360,11 @@ function renderMagicHome() {
   setTxt("lrWords", String(wordsCnt));
   setTxt("lrStories", String(storiesCnt));
   setTxt("lrBravo", m.bravo((state.progress.childName || "").trim()));
+
+  // Daily 3-Step Quest & Collectible Sticker Album
+  if (typeof renderQuestAndStickers === "function") {
+    renderQuestAndStickers(lettersCnt, wordsCnt, storiesCnt);
+  }
   const circle = $("lrCircle");
   if (circle) {
     const circumference = 251.2;
