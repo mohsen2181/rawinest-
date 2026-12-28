@@ -699,7 +699,7 @@ select, input[type="text"], input[type="password"] {
   align-items: center;
   justify-content: center;
   padding: 18px;
-  z-index: 100;
+  z-index: 1050;
 }
 .modal-card {
   width: 100%;
@@ -2159,4 +2159,27 @@ body.bedtime-mode #bedtimeBtn { background: #fde68a !important; color: #1e1b4b !
   .mbn-create .mbn-lbl { color: #0f7e78; margin-top: 2px; }
   body.in-reader .mobile-bottom-nav { display: none; }
   body.in-reader .main-area { padding-bottom: 24px; }
+
+  /* Mobile modal layout polish */
+  .modal { padding: 12px; }
+  .create-modal-card { max-height: 92vh; }
+  .create-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .create-head h3 { font-size: 1.18rem; padding-right: 42px; margin: 0; }
+  .create-head .create-sub { font-size: 0.84rem; margin: 2px 0 0; }
+  .create-head-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .create-head .modal-close-inline {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+  .create-progress-view { padding: 18px 14px; overflow-y: auto; }
 }
