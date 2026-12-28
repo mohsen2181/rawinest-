@@ -1,6 +1,6 @@
 [
   {"ar": "آدَم", "gender": "boy", "aliases": ["adam", "adem", "aadamm"]},
-  {"ar": "يُوسُف", "gender": "boy", "aliases": ["youssef", "yusuf", "yusef", "yousef", "yousuf", "jusef"]},
+  {"ar": "يُوسُف", "gender": "boy", "aliases": ["youssef", "yusuf", "yusef", "yousef", "youseef", "yousuf", "jusef"]},
   {"ar": "مُحَمَّد", "gender": "boy", "aliases": ["mohamed", "mohammed", "muhammad", "muhamed", "mohammad", "mouhamed"]},
   {"ar": "أَحْمَد", "gender": "boy", "aliases": ["ahmed", "ahmad", "achmed"]},
   {"ar": "عَلِيّ", "gender": "boy", "aliases": ["ali", "aly", "aalii"]},

@@ -565,10 +565,15 @@ def _generate_story(
     raw_name = (child_name or "سَامِي").strip()[:40]
     name, hero_gender = _resolve_arabic_name(raw_name)
     gender_rule = (
-        " The hero is FEMALE — strictly use feminine Arabic verbs, adjectives, and pronouns."
+        " The hero is FEMALE — strictly use feminine Arabic verbs, adjectives, and pronouns with exact tashkeel "
+        "(e.g. ذَهَبَتْ، نَظَرَتْ، رَكِبَتْ، قَالَتْ، رَأَتْ، دَخَلَتْ، تَذْهَبُ، تَنْظُرُ، تُحِبُّ، تُفَكِّرُ، تُسَاعِدُ، "
+        "سَعِيدَةً، شُجَاعَةً، كِتَابُهَا، صَدِيقُهَا). "
+        "CRITICAL waṣl rule: before الـ write kasra on ta marbuta/ta (e.g. ذَهَبَتِ البِنْتُ، نَظَرَتِ الطِّفْلَةُ، قَالَتِ الأُمُّ)."
         if hero_gender == "girl"
         else (
-            " The hero is MALE — strictly use masculine Arabic verbs, adjectives, and pronouns."
+            " The hero is MALE — strictly use masculine Arabic verbs, adjectives, and pronouns with exact tashkeel "
+            "(e.g. ذَهَبَ، نَظَرَ، رَكِبَ، قَالَ، رَأَى، دَخَلَ، يَذْهَبُ، يَنْظُرُ، يُحِبُّ، يُفَكِّرُ، يُسَاعِدُ، "
+            "سَعِيدًا، شُجَاعًا، كِتَابُهُ، صَدِيقُهُ)."
             if hero_gender == "boy"
             else ""
         )
