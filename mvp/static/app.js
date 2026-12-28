@@ -660,6 +660,47 @@ const TIER_SHORT_LABELS = {
   navigator: "🚀 10–14",
 };
 
+let _feNamesIndex = null;
+function _feNameKey(s) {
+  let x = String(s || "").trim().toLowerCase()
+    .replace(/[èéêë]/g, "e").replace(/[àâä]/g, "a").replace(/[ïî]/g, "i")
+    .replace(/[ôö]/g, "o").replace(/[üû]/g, "u").replace(/ç/g, "s").replace(/[\s'-]/g, "");
+  return x.replace(/ou|oo/g, "u").replace(/ee|ei/g, "i").replace(/dj/g, "j")
+    .replace(/ai|ay|ey/g, "a").replace(/ph/g, "f").replace(/q/g, "k").replace(/[yj]/g, "i")
+    .replace(/(.)\1+/g, "$1").replace(/(?<=.{3})[eh]$/, "");
+}
+async function ensureNamesKbLoaded() {
+  if (_feNamesIndex) return;
+  _feNamesIndex = { exact: {}, ph: {} };
+  try {
+    const r = await fetch("/arabic_names_kb.json");
+    if (!r.ok) return;
+    const arr = await r.json();
+    (arr || []).forEach((e) => {
+      if (!e?.ar) return;
+      _feNamesIndex.exact[e.ar] = e.ar;
+      (e.aliases || []).forEach((a) => {
+        const k = String(a).trim().toLowerCase();
+        if (!k) return;
+        _feNamesIndex.exact[k] = e.ar;
+        const pk = _feNameKey(k);
+        if (pk && !_feNamesIndex.ph[pk]) _feNamesIndex.ph[pk] = e.ar;
+      });
+    });
+    if (typeof renderChildProfilesUI === "function") renderChildProfilesUI();
+  } catch {}
+}
+function lookupArabicName(name) {
+  if (!_feNamesIndex || !name) return "";
+  const raw = String(name).trim();
+  if (/[\u0600-\u06FF]/.test(raw)) return "";
+  const low = raw.toLowerCase();
+  if (_feNamesIndex.exact[low]) return _feNamesIndex.exact[low];
+  const pk = _feNameKey(low);
+  return _feNamesIndex.ph[pk] || "";
+}
+ensureNamesKbLoaded();
+
 function renderChildProfilesUI() {
   ensureChildProfiles(state.progress);
   const menu = $("childSwitcherMenu");
@@ -723,9 +764,11 @@ function renderChildProfilesUI() {
       card.type = "button";
       const isAct = c.id === state.progress.activeChildId;
       card.className = "who-card" + (isAct ? " active" : "");
+      const arName = lookupArabicName(c.name);
       card.innerHTML = `
         <span class="who-av">${c.avatar || "👧"}</span>
         <span class="who-name">${escapeHtml(c.name || "Child")}</span>
+        ${arName ? `<span class="who-ar-name" dir="rtl" style="font-family:'Amiri',serif;font-size:1.18rem;line-height:1.2;color:#0f766e;font-weight:700">${arName}</span>` : ""}
         ${isAct ? `<span class="who-active-pill">${wcCopy.active}</span>` : ""}
         <span class="who-tier">${wcCopy.tiers[c.ageTier] || wcCopy.tiers.explorer}</span>
       `;
@@ -794,11 +837,12 @@ function renderChildProfilesUI() {
       if (c.learningLang) prefBits.push(c.learningLang === "arabic" ? "📖 Arabic" : "🌍 Bilingual");
       const themeEmo = { space: "🚀", animals: "🦁", football: "⚽", science: "🔬", ocean: "🌊", heritage: "🏰", cooking: "🍳", nature: "🌲" };
       if (c.favTheme && themeEmo[c.favTheme]) prefBits.push(`${themeEmo[c.favTheme]} ${c.favTheme}`);
+      const rowAr = lookupArabicName(nm);
       row.innerHTML = `
         <div class="pm-child-info">
           <span style="font-size:1.4rem">${c.avatar || "👧"}</span>
           <div>
-            <strong>${escapeHtml(nm)}</strong>
+            <strong>${escapeHtml(nm)}${rowAr ? ` <span dir="rtl" style="font-family:'Amiri',serif;font-size:1.05rem;color:#0f766e;margin-left:4px">(${rowAr})</span>` : ""}</strong>
             <small>${TIER_SHORT_LABELS[c.ageTier] || "🧭 6–9"} · ⭐ ${c.stars || 0} · ${letCnt}/28${prefBits.length ? " · " + prefBits.join(" · ") : ""}</small>
           </div>
         </div>
