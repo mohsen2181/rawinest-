@@ -28,7 +28,7 @@ BEDROCK_MODEL_ID = os.environ.get(
     "BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 )
 PROOFREAD_MODEL_ID = os.environ.get(
-    "PROOFREAD_MODEL_ID", "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+    "PROOFREAD_MODEL_ID", "us.anthropic.claude-sonnet-4-6"
 )
 GUARDRAIL_ID = os.environ.get("GUARDRAIL_ID", "")
 GUARDRAIL_VERSION = os.environ.get("GUARDRAIL_VERSION", "DRAFT")
