@@ -4237,7 +4237,43 @@ function renderSubtopics() {
             .filter(Boolean),
         }),
       });
-      if (resp.ok) {
+      if (resp.status === 202) {
+        // Async job: poll GET /api/stories?id=<job_id> so Pass-2 Sonnet 4.6 proofreading ALWAYS completes
+        const job = await resp.json();
+        const jobId = job.story_id;
+        let readyStory = null;
+        for (let attempt = 0; attempt < 34; attempt++) {
+          await new Promise((r) => setTimeout(r, 2500));
+          const poll = await fetch(`/api/stories?id=${encodeURIComponent(jobId)}`);
+          if (!poll.ok) continue;
+          const data = await poll.json();
+          if (data.status === "error") {
+            throw new Error(data.error || "Story generation failed");
+          }
+          if (data.status !== "generating" && Array.isArray(data.scenes)) {
+            readyStory = data;
+            break;
+          }
+        }
+        if (!readyStory) {
+          throw new Error("Story generation is still finishing — please check My Generated Stories in a moment.");
+        }
+        const ac = getActiveChild();
+        if (ac) {
+          readyStory.child_id = readyStory.child_id || ac.id;
+          readyStory.child_name = readyStory.child_name || ac.name || "";
+        }
+        stepEls.forEach((el) => {
+          el.classList.remove("active");
+          el.classList.add("done");
+        });
+        state.stories.unshift(readyStory);
+        setTimeout(() => {
+          $("createModal").classList.add("hidden");
+          resetCreateModalView();
+          openStory(readyStory);
+        }, 450);
+      } else if (resp.ok) {
         const story = await resp.json();
         const ac = getActiveChild();
         if (ac) {

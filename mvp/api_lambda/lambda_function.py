@@ -301,7 +301,9 @@ def _list_stories(owner_id: str = "") -> list:
             items.sort(key=lambda x: x.get("created_at", 0), reverse=True)
             for item in items:
                 if "payload" in item:
-                    generated.append(json.loads(item["payload"]))
+                    parsed = json.loads(item["payload"])
+                    if parsed.get("status") not in ("generating", "error"):
+                        generated.append(parsed)
         except Exception:
             pass
     return generated + _load_seed_stories()
@@ -479,7 +481,7 @@ def _proofread_tashkeel_pass2(story: dict) -> dict:
             "modelId": PROOFREAD_MODEL_ID,
             "system": system,
             "messages": [{"role": "user", "content": [{"text": json.dumps(fields, ensure_ascii=False)}]}],
-            "inferenceConfig": {"maxTokens": 3000, "temperature": 0.0},
+            "inferenceConfig": {"maxTokens": 4096, "temperature": 0.0},
         }
         if GUARDRAIL_ID:
             kwargs["guardrailConfig"] = {
@@ -561,6 +563,8 @@ def _generate_story(
     parent_note: str = "",
     child_id: str = "",
     avoid_titles: list | None = None,
+    story_id_override: str = "",
+    always_proofread: bool = False,
 ) -> dict:
     raw_name = (child_name or "سَامِي").strip()[:40]
     name, hero_gender = _resolve_arabic_name(raw_name)
@@ -756,7 +760,8 @@ def _generate_story(
         print(f"Bedrock non-JSON (stopReason={stop_reason}): {raw_text[:400]!r}")
         raise ValueError(f"Invalid story JSON (stopReason={stop_reason}): {raw_text[:180]}") from exc
     elapsed = time.monotonic() - started
-    if elapsed < 12.0:
+    if always_proofread or elapsed < 12.0:
+        print(f"Running pass-2 proofread with {PROOFREAD_MODEL_ID} (pass1={elapsed:.1f}s, always={always_proofread})")
         story = _proofread_tashkeel_pass2(story)
     else:
         print(f"Skipping pass-2 proofread to stay under 30s gateway timeout (pass1={elapsed:.1f}s)")
@@ -774,8 +779,9 @@ def _generate_story(
                 if isinstance(ln.get(k), str):
                     ln[k] = re.sub(r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى", ln[k])
     story = _sanitize_story_tashkeel(story)
-    story_id = f"ai-{uuid.uuid4().hex[:8]}"
+    story_id = story_id_override or f"ai-{uuid.uuid4().hex[:8]}"
     story["story_id"] = story_id
+    story["status"] = "ready"
     story["source"] = "bedrock"
     story["model"] = BEDROCK_MODEL_ID
     story["story_language"] = lang_key
@@ -981,7 +987,63 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
     }
 
 
-def lambda_handler(event, _context):
+def lambda_handler(event, context):
+    # Background async worker for full 2-pass story generation (Haiku 4.5 + Sonnet 4.6 proofread)
+    if event.get("_async_generate"):
+        job_id = str(event.get("job_id") or "")
+        body = event.get("body") or {}
+        owner_id = str(event.get("owner_id") or "")
+        ent = event.get("ent") or {"plan": "free", "ai_stories_used": 0, "ai_month": _current_month(), "limits": PLAN_LIMITS["free"]}
+        limit = int(ent.get("limits", {}).get("ai_stories_per_month", 2))
+        try:
+            story = _generate_story(
+                body.get("child_name", "سَامِي"),
+                body.get("age_tier", "explorer"),
+                body.get("topic", "space"),
+                bool(body.get("multi_character", False)),
+                body.get("characters"),
+                owner_id,
+                body.get("story_language", "ar"),
+                body.get("story_length", "short"),
+                body.get("subtopic", ""),
+                body.get("review_words"),
+                body.get("companion", ""),
+                body.get("moral_value", ""),
+                body.get("parent_note", ""),
+                body.get("child_id", ""),
+                body.get("avoid_titles"),
+                story_id_override=job_id,
+                always_proofread=True,
+            )
+            if owner_id:
+                _increment_ai_usage(owner_id, ent["ai_month"])
+            story["plan"] = ent["plan"]
+            story["ai_stories_used"] = int(ent["ai_stories_used"]) + 1
+            story["ai_stories_limit"] = limit
+            dynamodb.put_item(
+                Item={
+                    "story_id": job_id,
+                    "owner_id": (owner_id or "anonymous")[:80],
+                    "created_at": int(time.time()),
+                    "age_tier": story.get("age_tier", "explorer"),
+                    "topic": story.get("topic", "space"),
+                    "payload": json.dumps(story, ensure_ascii=False),
+                }
+            )
+        except Exception as exc:
+            print(f"Async generate job {job_id} failed: {exc}")
+            dynamodb.put_item(
+                Item={
+                    "story_id": job_id,
+                    "owner_id": (owner_id or "anonymous")[:80],
+                    "created_at": int(time.time()),
+                    "age_tier": body.get("age_tier", "explorer"),
+                    "topic": body.get("topic", "space"),
+                    "payload": json.dumps({"story_id": job_id, "status": "error", "error": str(exc)}, ensure_ascii=False),
+                }
+            )
+        return {"ok": True, "job_id": job_id}
+
     method = event.get("requestContext", {}).get("http", {}).get("method", "GET")
     path = event.get("rawPath", "")
 
@@ -1026,29 +1088,39 @@ def lambda_handler(event, _context):
                         "ai_stories_limit": limit,
                     },
                 )
-            story = _generate_story(
-                body.get("child_name", "سَامِي"),
-                body.get("age_tier", "explorer"),
-                body.get("topic", "space"),
-                bool(body.get("multi_character", False)),
-                body.get("characters"),
-                owner_id,
-                body.get("story_language", "ar"),
-                body.get("story_length", "short"),
-                body.get("subtopic", ""),
-                body.get("review_words"),
-                body.get("companion", ""),
-                body.get("moral_value", ""),
-                body.get("parent_note", ""),
-                body.get("child_id", ""),
-                body.get("avoid_titles"),
+            job_id = f"ai-{uuid.uuid4().hex[:8]}"
+            dynamodb.put_item(
+                Item={
+                    "story_id": job_id,
+                    "owner_id": (owner_id or "anonymous")[:80],
+                    "created_at": int(time.time()),
+                    "age_tier": body.get("age_tier", "explorer"),
+                    "topic": body.get("topic", "space"),
+                    "payload": json.dumps({"story_id": job_id, "status": "generating"}, ensure_ascii=False),
+                }
             )
-            if owner_id:
-                _increment_ai_usage(owner_id, ent["ai_month"])
-            story["plan"] = ent["plan"]
-            story["ai_stories_used"] = ent["ai_stories_used"] + 1
-            story["ai_stories_limit"] = limit
-            return _response(201, story)
+            lambda_client = boto3.client("lambda")
+            lambda_client.invoke(
+                FunctionName=context.function_name,
+                InvocationType="Event",
+                Payload=json.dumps({
+                    "_async_generate": True,
+                    "job_id": job_id,
+                    "body": body,
+                    "owner_id": owner_id,
+                    "ent": ent,
+                }).encode("utf-8"),
+            )
+            return _response(
+                202,
+                {
+                    "story_id": job_id,
+                    "status": "generating",
+                    "plan": ent["plan"],
+                    "ai_stories_used": ent["ai_stories_used"],
+                    "ai_stories_limit": limit,
+                },
+            )
         except Exception as exc:
             return _response(500, {"error": str(exc)})
 
