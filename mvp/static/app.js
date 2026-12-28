@@ -1488,28 +1488,28 @@ function getLetterVowels(item) {
   if (item.id === "alif") {
     return {
       short: [
-        { text: "أَ", tts: "أَ" },
-        { text: "أُ", tts: "أُ" },
-        { text: "إِ", tts: "إِ" },
+        { text: "أَ", tts: "أَ", name: "فَتْحَة · a" },
+        { text: "أُ", tts: "أُ", name: "ضَمَّة · u" },
+        { text: "إِ", tts: "إِ", name: "كَسْرَة · i" },
       ],
       long: [
-        { text: "آ", tts: "آ" },
-        { text: "أُو", tts: "أُو" },
-        { text: "إِي", tts: "إِي" },
+        { text: "آ", tts: "آ", name: "مَدّ أ · ā" },
+        { text: "أُو", tts: "أُو", name: "مَدّ و · ū" },
+        { text: "إِي", tts: "إِي", name: "مَدّ ي · ī" },
       ],
     };
   }
   const base = (item.ch || "").replace(/\u0640/g, "");
   return {
     short: [
-      { text: `${base}\u064E`, tts: `${base}\u064E` },
-      { text: `${base}\u064F`, tts: `${base}\u064F` },
-      { text: `${base}\u0650`, tts: `${base}\u0650` },
+      { text: `${base}\u064E`, tts: `${base}\u064E`, name: "فَتْحَة · a" },
+      { text: `${base}\u064F`, tts: `${base}\u064F`, name: "ضَمَّة · u" },
+      { text: `${base}\u0650`, tts: `${base}\u0650`, name: "كَسْرَة · i" },
     ],
     long: [
-      { text: `${base}\u064Eا`, tts: `${base}\u064Eا` },
-      { text: `${base}\u064Fو`, tts: `${base}\u064Fو` },
-      { text: `${base}\u0650ي`, tts: `${base}\u0650ي` },
+      { text: `${base}\u064Eا`, tts: `${base}\u064Eا`, name: "مَدّ أ · ā" },
+      { text: `${base}\u064Fو`, tts: `${base}\u064Fو`, name: "مَدّ و · ū" },
+      { text: `${base}\u0650ي`, tts: `${base}\u0650ي`, name: "مَدّ ي · ī" },
     ],
   };
 }
@@ -1520,8 +1520,8 @@ function renderVowelPill(container, forms, accentColor) {
   forms.forEach((f) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "ad-vowel-btn ar-text";
-    btn.textContent = f.text;
+    btn.className = "ad-vowel-btn";
+    btn.innerHTML = `<span class="av-glyph" dir="rtl">${f.text}</span><span class="av-name">${f.name || ""}</span>`;
     btn.title = `Listen to ${f.text}`;
     btn.addEventListener("click", async () => {
       document.querySelectorAll(".ad-vowel-btn.active").forEach((el) => {
