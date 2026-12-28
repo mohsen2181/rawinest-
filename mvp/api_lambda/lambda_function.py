@@ -27,6 +27,9 @@ BUCKET_NAME = os.environ["BUCKET_NAME"]
 BEDROCK_MODEL_ID = os.environ.get(
     "BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 )
+PROOFREAD_MODEL_ID = os.environ.get(
+    "PROOFREAD_MODEL_ID", "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+)
 GUARDRAIL_ID = os.environ.get("GUARDRAIL_ID", "")
 GUARDRAIL_VERSION = os.environ.get("GUARDRAIL_VERSION", "DRAFT")
 
@@ -377,6 +380,9 @@ def _proofread_tashkeel_pass2(story: dict) -> dict:
                 "- Form II/III/IV present-tense verbs take damma on the prefix (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُعَلِّمُ, يُسَاعِدُ, يُشَارِكُ)\n"
                 "- Subjunctive after أَنْ / لِـ (e.g. أَنْ يَكْتُبَ, لِيُشَارِكَهَا)\n"
                 "- Genitive (kasra) after prepositions (فِي, إِلَى, عَلَى, مِنْ, عَنْ, مَعَ)\n"
+                "- Sun-letter shadda after الـ (e.g. الشَّمْسُ, السَّمَاءُ, النَّجْمُ, الصَّبَاحُ, الطَّرِيقُ)\n"
+                "- Geminated kinship/common words (e.g. جَدِّي, جَدَّتِي, أُمِّي, أَبِي, كُلُّ, هِيَ, هُوَ)\n"
+                "- Accurate hamza placement (أَسَدٌ, إِلَى, مَسَاءٍ, قِرَاءَةٌ, سُؤَالٌ)\n"
                 "- Do NOT change the story meaning, word count, or array lengths.\n"
                 "Return ONLY valid raw JSON matching the exact input structure, with no markdown or commentary."
             )
@@ -385,7 +391,7 @@ def _proofread_tashkeel_pass2(story: dict) -> dict:
 
     try:
         kwargs = {
-            "modelId": BEDROCK_MODEL_ID,
+            "modelId": PROOFREAD_MODEL_ID,
             "system": system,
             "messages": [{"role": "user", "content": [{"text": json.dumps(fields, ensure_ascii=False)}]}],
             "inferenceConfig": {"maxTokens": 3000, "temperature": 0.0},
@@ -732,12 +738,17 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
         engine, lang_code = allowed_voices[voice]
         rate = mode_rate
 
-    # Apply TTS-only pronunciation hints so Polly Neural stresses geminated consonants accurately.
-    tts_text = re.sub(
-        r"ج[\u064B-\u065F\u0670]*د[\u064B-\u065F\u0670]*ي(?![\u0621-\u064A])",
-        "جَدْدِي",
-        clean,
-    )
+    # Central TTS-only pronunciation overrides for words Polly Neural under-stresses or misreads.
+    tts_overrides = {
+        r"ج[\u064B-\u065F\u0670]*د[\u064B-\u065F\u0670]*ي(?![\u0621-\u064A])": "جَدْدِي",
+        r"^نَجْمٌ$": "نَجْمُنْ",
+        r"^شَمْسٌ$": "شَمْسُنْ",
+        r"^أَسَدٌ$": "أَسَدُنْ",
+        r"^قِصَصٌ$": "قِصَصُنْ",
+    }
+    tts_text = clean
+    for pattern, repl in tts_overrides.items():
+        tts_text = re.sub(pattern, repl, tts_text)
 
     # Escape XML special characters before wrapping in SSML for warmer storytelling pacing.
     ssml_body = (
