@@ -22,7 +22,7 @@
   {"ar": "يَحْيَى", "gender": "boy", "aliases": ["yahya", "yahia", "yahyaa"]},
   {"ar": "يُونُس", "gender": "boy", "aliases": ["younes", "yunus", "younis", "younss", "jonas"]},
   {"ar": "زَكَرِيَّا", "gender": "boy", "aliases": ["zakaria", "zakariya", "zakariyaa", "zackaria"]},
-  {"ar": "سُلَيْمَان", "gender": "boy", "aliases": ["souleymane", "sulaiman", "sulayman", "slimane", "soliman"]},
+  {"ar": "سُلَيْمَان", "gender": "boy", "aliases": ["souleymane", "souleyman", "soulayman", "soulaymane", "solayman", "sulaiman", "sulayman", "slimane", "soliman"]},
   {"ar": "سَفْوَان", "gender": "boy", "aliases": ["safwan", "safouane", "safwane"]},
   {"ar": "صُهَيْب", "gender": "boy", "aliases": ["sohaib", "suhaib", "souhaib"]},
   {"ar": "طَارِق", "gender": "boy", "aliases": ["tariq", "tarik", "tarek"]},
