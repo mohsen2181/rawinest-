@@ -1570,6 +1570,152 @@ const ARABIC_ALPHABET = [
   { id:"ya", ch: "ي", name: "يَاء", tts: "يَاءْ", ipa: "/j/", tip: "Like 'y' in 'yes' or long 'ee'.", latin: "Ya", word: "يَدٌ", wordTts: "يَدُنْ", emoji: "✋", color: "#2563EB", tr: { en: "Hand", fr: "Main", de: "Hand", es: "Mano" } },
 ];
 
+let vpRecorder = null;
+let vpChunks = [];
+let vpAudioUrl = null;
+let vpTimer = null;
+let vpSeconds = 0;
+
+function vpCopy() {
+  return {
+    en: {
+      rec: "🎤 Try Saying It",
+      stop: (s) => `⏹ Stop (${s}s)`,
+      play: "▶ Hear Me",
+      hint: "100% private · stays on this device",
+      recording: "Listening… say the letter aloud!",
+      done: "Great try! Tap ▶ Hear Me to compare!",
+      playing: "Playing your voice…",
+      noMic: "Microphone not available or permission denied.",
+    },
+    fr: {
+      rec: "🎤 À toi de le dire !",
+      stop: (s) => `⏹ Stop (${s}s)`,
+      play: "▶ M'écouter",
+      hint: "100 % privé · reste sur cet appareil",
+      recording: "Écoute… prononce la lettre à voix haute !",
+      done: "Bravo ! Touche ▶ M'écouter pour comparer !",
+      playing: "Lecture de ta voix…",
+      noMic: "Micro indisponible ou permission refusée.",
+    },
+    de: {
+      rec: "🎤 Sprich es nach!",
+      stop: (s) => `⏹ Stopp (${s}s)`,
+      play: "▶ Anhören",
+      hint: "100 % privat · bleibt auf diesem Gerät",
+      recording: "Aufnahme… sprich den Buchstaben laut!",
+      done: "Super! Tippe ▶ Anhören zum Vergleichen!",
+      playing: "Deine Stimme wird abgespielt…",
+      noMic: "Mikrofon nicht verfügbar oder nicht erlaubt.",
+    },
+    es: {
+      rec: "🎤 ¡Intenta decirlo!",
+      stop: (s) => `⏹ Parar (${s}s)`,
+      play: "▶ Escucharme",
+      hint: "100 % privado · se queda en este dispositivo",
+      recording: "Escuchando… ¡di la letra en voz alta!",
+      done: "¡Muy bien! Toca ▶ Escucharme para comparar.",
+      playing: "Reproduciendo tu voz…",
+      noMic: "Micrófono no disponible o permiso denegado.",
+    },
+  }[state.lang] || {
+    rec: "🎤 Try Saying It",
+    stop: (s) => `⏹ Stop (${s}s)`,
+    play: "▶ Hear Me",
+    hint: "100% private · stays on this device",
+    recording: "Listening… say the letter aloud!",
+    done: "Great try! Tap ▶ Hear Me to compare!",
+    playing: "Playing your voice…",
+    noMic: "Microphone not available or permission denied.",
+  };
+}
+
+function stopVpTimer() {
+  if (vpTimer) { clearInterval(vpTimer); vpTimer = null; }
+}
+
+function resetLocalVoicePractice() {
+  stopVpTimer();
+  if (vpRecorder && vpRecorder.state === "recording") {
+    try { vpRecorder.stop(); } catch {}
+  }
+  vpRecorder = null;
+  vpChunks = [];
+  if (vpAudioUrl) { URL.revokeObjectURL(vpAudioUrl); vpAudioUrl = null; }
+  const c = vpCopy();
+  const recBtn = $("adRecBtn");
+  const playBtn = $("adPlayMeBtn");
+  const statusEl = $("adRecStatus");
+  if (recBtn) { recBtn.classList.remove("recording"); recBtn.textContent = c.rec; }
+  if (playBtn) { playBtn.classList.add("hidden"); playBtn.textContent = c.play; }
+  if (statusEl) statusEl.textContent = c.hint;
+}
+
+$("adRecBtn")?.addEventListener("click", async () => {
+  const c = vpCopy();
+  const recBtn = $("adRecBtn");
+  const playBtn = $("adPlayMeBtn");
+  const statusEl = $("adRecStatus");
+  if (!recBtn) return;
+
+  if (vpRecorder && vpRecorder.state === "recording") {
+    vpRecorder.stop();
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    if (statusEl) statusEl.textContent = c.noMic;
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    vpChunks = [];
+    vpSeconds = 0;
+    const rec = new MediaRecorder(stream);
+    vpRecorder = rec;
+    rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) vpChunks.push(ev.data); };
+    rec.onstop = () => {
+      stopVpTimer();
+      stream.getTracks().forEach((t) => t.stop());
+      recBtn.classList.remove("recording");
+      recBtn.textContent = c.rec;
+      if (vpChunks.length) {
+        if (vpAudioUrl) URL.revokeObjectURL(vpAudioUrl);
+        vpAudioUrl = URL.createObjectURL(new Blob(vpChunks, { type: rec.mimeType || "audio/webm" }));
+        if (playBtn) { playBtn.classList.remove("hidden"); playBtn.textContent = c.play; }
+        if (statusEl) statusEl.textContent = c.done;
+      } else {
+        if (statusEl) statusEl.textContent = c.hint;
+      }
+    };
+    rec.start();
+    recBtn.classList.add("recording");
+    recBtn.textContent = c.stop(5);
+    if (statusEl) statusEl.textContent = c.recording;
+    vpTimer = setInterval(() => {
+      vpSeconds += 1;
+      const left = Math.max(0, 5 - vpSeconds);
+      recBtn.textContent = c.stop(left);
+      if (left <= 0 && rec.state === "recording") {
+        rec.stop();
+      }
+    }, 1000);
+  } catch {
+    if (statusEl) statusEl.textContent = c.noMic;
+  }
+});
+
+$("adPlayMeBtn")?.addEventListener("click", () => {
+  if (!vpAudioUrl) return;
+  const c = vpCopy();
+  const statusEl = $("adRecStatus");
+  if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+  const audio = new Audio(vpAudioUrl);
+  activeAudio = audio;
+  if (statusEl) statusEl.textContent = c.playing;
+  audio.onended = () => { if (statusEl) statusEl.textContent = c.done; };
+  audio.play().catch(() => { if (statusEl) statusEl.textContent = c.done; });
+});
+
 async function playLetterAudio(item) {
   if (!item) return;
   const staticUrl = `/audio/letters/${item.id}.mp3`;
@@ -1778,6 +1924,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
 
   $("adListenBtn").onclick = () => playLetterAudio(item);
   $("adListenWordBtn").onclick = () => speakArabic(item.wordTts || item.word, "", "word");
+  if (typeof resetLocalVoicePractice === "function") resetLocalVoicePractice();
   $("adTraceToggleBtn").onclick = () => {
     const wrap = $("adTraceWrap");
     wrap.classList.toggle("hidden");
@@ -2361,6 +2508,12 @@ function applyFullAppLocale() {
   setSpan(".ad-trace-head span", d.adTraceHint);
   setSpan("#adClearTraceBtn", d.adClear);
   setSpan(".alpha-achieve-bar strong", d.alphaAchTitle);
+  if (typeof vpCopy === "function") {
+    const vc = vpCopy();
+    if ($("adRecBtn") && !$("adRecBtn").classList.contains("recording")) $("adRecBtn").textContent = vc.rec;
+    if ($("adPlayMeBtn")) $("adPlayMeBtn").textContent = vc.play;
+    if ($("adRecStatus") && !vpAudioUrl) $("adRecStatus").textContent = vc.hint;
+  }
 
   // Story Reader & Puzzle
   setSpan("#backHomeBtn", d.backHome);
