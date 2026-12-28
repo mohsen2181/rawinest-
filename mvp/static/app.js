@@ -4171,6 +4171,11 @@ function renderSubtopics() {
           companion: document.querySelector("#createFriendPills .cu-pill.active")?.dataset.comp || "",
           moral_value: document.querySelector("#createMoralPills .cu-pill.active")?.dataset.moral || "",
           parent_note: ($("parentNoteInput")?.value || "").trim().slice(0, 140),
+          avoid_titles: (state.stories || [])
+            .filter((s) => s.source === "bedrock")
+            .slice(0, 8)
+            .map((s) => s.title_translations?.en || s.title_ar_plain || "")
+            .filter(Boolean),
         }),
       });
       if (resp.ok) {

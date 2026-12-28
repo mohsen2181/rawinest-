@@ -11,6 +11,7 @@ Routes (via API Gateway HTTP API + CloudFront /api/*):
 import hashlib
 import json
 import os
+import random
 import re
 import time
 import uuid
@@ -468,6 +469,7 @@ def _generate_story(
     moral_value: str = "",
     parent_note: str = "",
     child_id: str = "",
+    avoid_titles: list | None = None,
 ) -> dict:
     name = (child_name or "سَامِي").strip()[:40]
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
@@ -543,6 +545,43 @@ def _generate_story(
         else ""
     )
 
+    is_sequel = "sequel" in pnote.lower() or "part 2" in pnote.lower()
+    creative_seed_clause = ""
+    if not is_sequel:
+        setting_seeds = [
+            "a sunlit botanical garden", "a cozy rooftop observatory", "a lively harbor market",
+            "a snowy mountain cabin", "a bustling train station", "an old clockmaker's workshop",
+            "a peaceful desert oasis", "a colorful lantern street", "a quiet seaside lighthouse",
+            "a community treehouse library", "a sunny village bakery", "a glowing cave of crystals",
+        ]
+        twist_seeds = [
+            "a tiny mysterious seed that grows quickly", "a message discovered inside a glass bottle",
+            "a missing puzzle piece that leads on a hunt", "a surprise neighborhood festival",
+            "helping a shy newcomer feel welcome", "a funny harmless mix-up that solves a problem",
+            "a singing wind-up music box", "a friendly origami bird that guides the way",
+            "finding an old family recipe or map", "a sudden rain shower that brings an unexpected gift",
+        ]
+        mood_seeds = [
+            "a golden sunrise", "a gentle spring rain", "a crisp breezy afternoon",
+            "a bright joyful morning", "a warm autumn sunset", "a sparkling clear night",
+        ]
+        creative_seed_clause = (
+            f" Creative twist to keep this story fresh: set the adventure around {random.choice(setting_seeds)} "
+            f"during {random.choice(mood_seeds)}, featuring {random.choice(twist_seeds)} "
+            "(adapt naturally to the requested topic)."
+        )
+
+    avoid_list = [str(t).strip()[:60] for t in (avoid_titles or []) if str(t).strip()][:8]
+    avoid_clause = (
+        f" Do NOT repeat titles, main objects, settings, or plots similar to these recent stories: {', '.join(avoid_list)}."
+        if avoid_list
+        else ""
+    )
+    cliche_rule = (
+        " Avoid overused cliches like 'a glowing compass', 'ancient stars', or starting with "
+        "'in a quiet evening, [name] looked at the sky'."
+    )
+
     system = [
         {
             "text": (
@@ -557,6 +596,9 @@ def _generate_story(
                 + comp_clause
                 + moral_clause
                 + pnote_clause
+                + creative_seed_clause
+                + avoid_clause
+                + cliche_rule
                 + f"\n{len_rule} {lang_rule}"
                 + kb_block
                 + "\n"
@@ -583,7 +625,7 @@ def _generate_story(
         "modelId": BEDROCK_MODEL_ID,
         "system": system,
         "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
-        "inferenceConfig": {"maxTokens": 8192, "temperature": 0.7},
+        "inferenceConfig": {"maxTokens": 8192, "temperature": 0.9},
     }
     if GUARDRAIL_ID:
         converse_kwargs["guardrailConfig"] = {
@@ -867,6 +909,7 @@ def lambda_handler(event, _context):
                 body.get("moral_value", ""),
                 body.get("parent_note", ""),
                 body.get("child_id", ""),
+                body.get("avoid_titles"),
             )
             if owner_id:
                 _increment_ai_usage(owner_id, ent["ai_month"])
