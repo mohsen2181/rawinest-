@@ -1578,28 +1578,47 @@ body.bedtime-mode #bedtimeBtn { background: #fde68a !important; color: #1e1b4b !
 .sequel-box strong { font-size: 1rem; color: #4c1d95; display: block; }
 .sequel-box p { margin: 2px 0 0; font-size: 0.86rem; color: #475569; }
 .create-more-details {
-  border: 1.5px dashed #cbd5e1;
+  border: 1.5px solid #c4b5fd;
   border-radius: 16px;
-  background: #f8fafc;
+  background: linear-gradient(135deg, #f5f3ff 0%, #eefaf8 100%);
   overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.create-more-details:hover {
+  border-color: #7c5df7;
+  box-shadow: 0 6px 16px rgba(124, 93, 247, 0.12);
 }
 .create-more-details > summary {
   list-style: none;
   cursor: pointer;
-  padding: 12px 16px;
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: #334155;
+  padding: 13px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   user-select: none;
 }
 .create-more-details > summary::-webkit-details-marker { display: none; }
-.create-more-details > summary::after { content: "▾"; font-size: 1rem; color: #64748b; transition: transform 0.16s ease; }
-.create-more-details[open] > summary::after { transform: rotate(180deg); }
-.create-more-details[open] > summary { border-bottom: 1px solid #e2e8f0; background: #f1f5f9; }
-.create-more-inner { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.cm-sum-left { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.cm-sum-left strong { font-size: 0.94rem; color: #3b0764; font-weight: 800; }
+.cm-sum-left small { font-size: 0.78rem; color: #475569; font-weight: 600; }
+.cm-toggle-pill {
+  flex-shrink: 0;
+  background: #7c5df7;
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(124, 93, 247, 0.22);
+}
+.create-more-details > summary .cm-toggle-pill::after { content: "Show ▾"; }
+.create-more-details[open] > summary .cm-toggle-pill::after { content: "Hide ▴"; }
+.create-more-details[open] > summary {
+  border-bottom: 1.5px solid #ddd6fe;
+  background: rgba(255, 255, 255, 0.55);
+}
+.create-more-inner { padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
 .create-universe-box {
   background: #f8fcfc;
   border: 1.5px solid #dceceb;
