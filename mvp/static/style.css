@@ -2047,6 +2047,19 @@ body.tab-stories .wotd-grid {
 .lib-src-tab[data-lib-tab="classic"].active .lib-tab-badge { background: #e0f2fe; color: #0369a1; }
 #classicStoriesSection.tab-hidden, #aiStoriesSection.tab-hidden { display: none !important; }
 
+/* ---------- CREATE STORY TOP SIDEBAR CTA ---------- */
+.nav-create-cta {
+  background: linear-gradient(135deg, #14a098 0%, #0f7e78 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 16px rgba(20, 160, 152, 0.28);
+  margin-bottom: 6px;
+}
+.nav-create-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(20, 160, 152, 0.36);
+}
+
 @media (max-width: 900px) {
   .sticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
