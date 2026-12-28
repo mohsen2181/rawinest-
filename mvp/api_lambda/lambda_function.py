@@ -8,6 +8,7 @@ Routes (via API Gateway HTTP API + CloudFront /api/*):
   - POST /api/tts        (Amazon Polly Arabic TTS cached in S3 -> served via CloudFront /audio/*)
 """
 
+import difflib
 import hashlib
 import json
 import os
@@ -71,13 +72,39 @@ def _load_seed_stories() -> list:
 
 
 _NAMES_KB_INDEX = None
+_NAMES_KB_PHONETIC = None
+
+
+def _name_phonetic_key(s: str) -> str:
+    """Normalize FR/EN/DE/ES Latin spelling variants into one phonetic lookup key."""
+    x = (s or "").strip().lower()
+    for src, dst in (
+        ("è", "e"), ("é", "e"), ("ê", "e"), ("ë", "e"),
+        ("à", "a"), ("â", "a"), ("ä", "a"),
+        ("ï", "i"), ("î", "i"),
+        ("ô", "o"), ("ö", "o"),
+        ("ü", "u"), ("û", "u"),
+        ("ç", "s"), ("-", ""), (" ", ""), ("'", ""),
+    ):
+        x = x.replace(src, dst)
+    # Common European transliteration swaps
+    x = x.replace("ou", "u").replace("oo", "u").replace("ee", "i").replace("dj", "j")
+    x = x.replace("ai", "a").replace("ay", "a").replace("ey", "a").replace("ei", "i")
+    x = x.replace("ph", "f").replace("q", "k").replace("y", "i").replace("j", "i")
+    # Collapse repeated letters (e.g. ss->s, mm->m, nn->n, ll->l)
+    x = re.sub(r"(.)\1+", r"\1", x)
+    # Strip trailing silent e / h
+    if len(x) > 3 and x.endswith(("e", "h")):
+        x = x[:-1]
+    return x
 
 
 def _resolve_arabic_name(raw_name: str) -> tuple[str, str]:
-    """Return (canonical_arabic_name, gender) from deterministic arabic_names_kb.json."""
-    global _NAMES_KB_INDEX
+    """Return (canonical_arabic_name, gender) via exact -> phonetic -> fuzzy KB lookup."""
+    global _NAMES_KB_INDEX, _NAMES_KB_PHONETIC
     if _NAMES_KB_INDEX is None:
         idx = {}
+        ph_idx = {}
         kb_path = Path(__file__).resolve().parent / "arabic_names_kb.json"
         if kb_path.exists():
             try:
@@ -86,25 +113,29 @@ def _resolve_arabic_name(raw_name: str) -> tuple[str, str]:
                     gender = (entry.get("gender") or "").strip()
                     if not ar:
                         continue
-                    idx[ar] = (ar, gender)
-                    plain_ar = re.sub(r"[\u064B-\u065F\u0670]", "", ar)
-                    idx[plain_ar] = (ar, gender)
+                    val = (ar, gender)
+                    idx[ar] = val
+                    idx[re.sub(r"[\u064B-\u065F\u0670]", "", ar)] = val
                     for alias in entry.get("aliases", []):
                         key = str(alias).strip().lower()
                         if key:
-                            idx[key] = (ar, gender)
+                            idx[key] = val
+                            pk = _name_phonetic_key(key)
+                            if pk and pk not in ph_idx:
+                                ph_idx[pk] = val
             except Exception as exc:
                 print(f"Failed to load arabic_names_kb.json: {exc}")
         _NAMES_KB_INDEX = idx
+        _NAMES_KB_PHONETIC = ph_idx
 
     cleaned = (raw_name or "سَامِي").strip()[:40]
     lookup = cleaned.lower()
-    # Accent-insensitive check (e.g. inès -> ines)
     lookup_ascii = (
         lookup.replace("è", "e").replace("é", "e").replace("ê", "e")
         .replace("ë", "e").replace("ï", "i").replace("î", "i")
         .replace("à", "a").replace("â", "a").replace("ü", "u")
     )
+    # 1. Exact Arabic / Latin match
     if lookup in _NAMES_KB_INDEX:
         return _NAMES_KB_INDEX[lookup]
     if lookup_ascii in _NAMES_KB_INDEX:
@@ -112,6 +143,15 @@ def _resolve_arabic_name(raw_name: str) -> tuple[str, str]:
     plain = re.sub(r"[\u064B-\u065F\u0670]", "", cleaned)
     if plain in _NAMES_KB_INDEX:
         return _NAMES_KB_INDEX[plain]
+    # 2. Phonetic alias match (handles youssef/yusef/youseef, yasmin/jasmeen/yasmyn, soulayman/souleymann)
+    pk = _name_phonetic_key(lookup_ascii)
+    if pk in _NAMES_KB_PHONETIC:
+        return _NAMES_KB_PHONETIC[pk]
+    # 3. High-confidence fuzzy match against Latin aliases (never mangles short/unrelated names)
+    if len(lookup_ascii) >= 4 and lookup_ascii.isascii():
+        close = difflib.get_close_matches(pk, _NAMES_KB_PHONETIC.keys(), n=1, cutoff=0.86)
+        if close:
+            return _NAMES_KB_PHONETIC[close[0]]
     return cleaned, ""
 
 
