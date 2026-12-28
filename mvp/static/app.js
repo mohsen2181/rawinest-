@@ -782,7 +782,8 @@ function renderChildProfilesUI() {
   const whoBar = $("whoLearningBar");
   const whoCards = $("whoCards");
   if (whoBar) {
-    whoBar.classList.toggle("hidden", !state.progress.children.length);
+    // Show "Who's learning today?" bar only when a family has 2+ children (single child uses top-left avatar)
+    whoBar.classList.toggle("hidden", state.progress.children.length < 2);
   }
   if (whoCards) {
     const wcCopy = {
@@ -1314,6 +1315,8 @@ function renderQuestAndStickers(lettersCnt, wordsCnt, storiesCnt) {
 
   const stTitleEl = $("stickerTitle"); if (stTitleEl) stTitleEl.textContent = copy.stTitle;
   const stSubEl = $("stickerSub"); if (stSubEl) stSubEl.textContent = copy.stSub;
+  const browseLbl = { en: "📚 Browse All Stories →", fr: "📚 Voir toutes les histoires →", de: "📚 Alle Geschichten ansehen →", es: "📚 Ver todos los cuentos →" }[lang] || "📚 Browse All Stories →";
+  if ($("homeBrowseBtn")) $("homeBrowseBtn").textContent = browseLbl;
   const earnedCnt = copy.stickers.filter((s) => s.ok).length;
   const stBadge = $("stickerBadge");
   if (stBadge) stBadge.textContent = `${earnedCnt} / ${copy.stickers.length}`;
@@ -1537,6 +1540,8 @@ function setActiveNav(activeId) {
   document.querySelectorAll("#mobileBottomNav .mbn-item").forEach((b) => {
     b.classList.toggle("active", b.dataset.target === activeId);
   });
+  document.body.classList.toggle("tab-home", activeId === "navHome");
+  document.body.classList.toggle("tab-stories", activeId === "navStories");
 }
 
 const ARABIC_ALPHABET = [
@@ -3948,6 +3953,7 @@ async function init() {
     state.activeStory = null;
     showView("homeView");
     setActiveNav("navHome");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     updateContinueCard();
     renderWordsPreview();
     renderLibrary();
@@ -3957,8 +3963,9 @@ async function init() {
     state.activeStory = null;
     showView("homeView");
     setActiveNav("navStories");
-    $("librarySection")?.scrollIntoView({ behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
+  $("homeBrowseBtn")?.addEventListener("click", () => $("navStories")?.click());
   $("navWords").addEventListener("click", () => {
     window.speechSynthesis?.cancel();
     showView("wordsPanel");

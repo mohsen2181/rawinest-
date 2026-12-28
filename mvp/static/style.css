@@ -1846,6 +1846,28 @@ body.bedtime-mode #bedtimeBtn { background: #fde68a !important; color: #1e1b4b !
   color: #64748b;
 }
 
+/* ---------- CALM 1-SCREEN HOME vs FOCUSED MY STORIES TAB ---------- */
+.home-browse-bar {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 18px;
+}
+body.tab-home .activities-section,
+body.tab-home .wotd-grid,
+body.tab-home .explore-section,
+body.tab-home #librarySection {
+  display: none !important;
+}
+body.tab-stories #whoLearningBar,
+body.tab-stories #dailyQuestSection,
+body.tab-stories .hero-grid-magic,
+body.tab-stories .activities-section,
+body.tab-stories #stickerAlbumSection,
+body.tab-stories #homeBrowseBar,
+body.tab-stories .wotd-grid {
+  display: none !important;
+}
+
 @media (max-width: 900px) {
   .sticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
