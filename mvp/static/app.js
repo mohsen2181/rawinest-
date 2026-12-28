@@ -2860,6 +2860,31 @@ function buildStoryCard(story) {
   return card;
 }
 
+let activeLibTab = "ai";
+function syncLibSourceTabs() {
+  const aiSec = $("aiStoriesSection");
+  const clSec = $("classicStoriesSection");
+  aiSec?.classList.toggle("tab-hidden", activeLibTab !== "ai");
+  clSec?.classList.toggle("tab-hidden", activeLibTab !== "classic");
+  if (clSec) {
+    clSec.style.marginTop = activeLibTab === "classic" ? "14px" : "26px";
+    clSec.style.paddingTop = activeLibTab === "classic" ? "0" : "20px";
+    clSec.style.borderTop = activeLibTab === "classic" ? "none" : "1.5px dashed #d8e7e5";
+  }
+  document.querySelectorAll(".lib-src-tab").forEach((b) => {
+    const isAct = b.dataset.libTab === activeLibTab;
+    b.classList.toggle("active", isAct);
+    b.setAttribute("aria-selected", String(isAct));
+  });
+}
+
+document.querySelectorAll(".lib-src-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeLibTab = btn.dataset.libTab === "classic" ? "classic" : "ai";
+    syncLibSourceTabs();
+  });
+});
+
 function renderLibrary() {
   const aiGrid = $("aiStoryGrid");
   const classicGrid = $("classicStoryGrid");
@@ -2895,6 +2920,11 @@ function renderLibrary() {
   if ($("classicStoriesHeading")) {
     $("classicStoriesHeading").innerHTML = `${lbl.clH} <span id="classicStoriesCount" class="badge" style="background:#e0f2fe;color:#0369a1">${classicList.length}</span>`;
   }
+  if ($("libTabAiLbl")) $("libTabAiLbl").textContent = lbl.aiH.replace(/^\S+\s+/, "");
+  if ($("libTabAiCount")) $("libTabAiCount").textContent = String(aiList.length);
+  if ($("libTabClassicLbl")) $("libTabClassicLbl").textContent = lbl.clH.replace(/^\S+\s+/, "");
+  if ($("libTabClassicCount")) $("libTabClassicCount").textContent = String(classicList.length);
+  syncLibSourceTabs();
   if ($("libraryMeta")) {
     const base = appT().libMeta(visibleList.length, doneCount);
     $("libraryMeta").textContent = `${base} · ✨ ${aiList.length} AI · 📚 ${classicList.length} Classic`;
