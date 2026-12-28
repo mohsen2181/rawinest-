@@ -1189,6 +1189,191 @@ const HOME_MAGIC_I18N = {
   },
 };
 
+function renderRawiPet() {
+  const stars = Math.max(0, Number(state.progress.stars || 0));
+  const lang = state.lang || "en";
+  const stages = [
+    { min: 0,  max: 5,  ico: "🥚", en: "Rawi Egg",        fr: "Œuf Rawi",          de: "Rawi-Ei",         es: "Huevo Rawi" },
+    { min: 5,  max: 15, ico: "🐣", en: "Baby Chick",      fr: "Poussin Rawi",      de: "Küken Rawi",      es: "Pollito Rawi" },
+    { min: 15, max: 30, ico: "🐤", en: "Happy Bird",      fr: "Oiseau joyeux",     de: "Froher Vogel",    es: "Pajarito feliz" },
+    { min: 30, max: 60, ico: "🦜", en: "Story Explorer",  fr: "Oiseau explorateur",de: "Abenteuer-Vogel", es: "Explorador" },
+    { min: 60, max: 60, ico: "👑", en: "Golden Rawi!",    fr: "Rawi d'or !",       de: "Goldener Rawi!",  es: "¡Rawi Dorado!" },
+  ];
+  let cur = stages[0];
+  for (const s of stages) { if (stars >= s.min) cur = s; }
+  const isMax = cur.min === cur.max;
+  const pct = isMax ? 100 : Math.min(100, Math.round(((stars - cur.min) / (cur.max - cur.min)) * 100));
+  const left = Math.max(0, cur.max - stars);
+  const nextTxt = {
+    en: isMax ? "Max level! ✨" : `${left}★ to evolve`,
+    fr: isMax ? "Niveau max ! ✨" : `${left}★ pour évoluer`,
+    de: isMax ? "Max-Level! ✨" : `${left}★ bis Level-up`,
+    es: isMax ? "¡Nivel máx.! ✨" : `${left}★ para crecer`,
+  }[lang] || `${left}★ to evolve`;
+
+  if ($("rpEmoji")) $("rpEmoji").textContent = cur.ico;
+  if ($("rpName")) $("rpName").textContent = cur[lang] || cur.en;
+  if ($("rpNext")) $("rpNext").textContent = nextTxt;
+  if ($("rpFill")) $("rpFill").style.width = `${pct}%`;
+}
+
+// ---------- SOUND POP MINI-GAME (Arabic Letters & Vowels) ----------
+const SP_COLORS = ["#14a098", "#7c5df7", "#ec4899", "#f59e0b", "#3b82f6", "#10b981", "#f43f5e"];
+let spState = { mode: "letters", round: 0, total: 5, score: 0, answer: null, locked: false };
+
+function spCopy() {
+  return {
+    en: {
+      title: "🫧 Sound Pop Game", sub: "Listen to the Arabic sound and pop the matching bubble!",
+      letters: "Letters", vowels: "Vowels", play: "🎮 Play", replay: "🔊 Hear Again",
+      round: (r, t) => `Round ${r} / ${t}`,
+      nice: "🎉 Pop! Great listening!",
+      tryAgain: "Oops! Listen again and try another bubble!",
+      done: (sc, t) => `🏆 Amazing! You popped ${sc}/${t} — +1 Star earned!`,
+      again: "🔄 Play Again",
+    },
+    fr: {
+      title: "🫧 Jeu des bulles sonores", sub: "Écoute le son arabe et éclate la bonne bulle !",
+      letters: "Lettres", vowels: "Voyelles", play: "🎮 Jouer", replay: "🔊 Réécouter",
+      round: (r, t) => `Tour ${r} / ${t}`,
+      nice: "🎉 Bravo ! Bien écouté !",
+      tryAgain: "Presque ! Réécoute et essaie une autre bulle !",
+      done: (sc, t) => `🏆 Super ! ${sc}/${t} réussis — +1 étoile gagnée !`,
+      again: "🔄 Rejouer",
+    },
+    de: {
+      title: "🫧 Laut-Blasen-Spiel", sub: "Höre den arabischen Laut und lass die richtige Blase platzen!",
+      letters: "Buchstaben", vowels: "Vokale", play: "🎮 Spielen", replay: "🔊 Nochmal",
+      round: (r, t) => `Runde ${r} / ${t}`,
+      nice: "🎉 Super gehört!",
+      tryAgain: "Fast! Hör nochmal hin und versuche eine andere Blase!",
+      done: (sc, t) => `🏆 Klasse! ${sc}/${t} richtig — +1 Stern verdient!`,
+      again: "🔄 Nochmal spielen",
+    },
+    es: {
+      title: "🫧 Juego de burbujas", sub: "¡Escucha el sonido árabe y explota la burbuja correcta!",
+      letters: "Letras", vowels: "Vocales", play: "🎮 Jugar", replay: "🔊 Escuchar",
+      round: (r, t) => `Ronda ${r} / ${t}`,
+      nice: "🎉 ¡Genial! ¡Buen oído!",
+      tryAgain: "¡Casi! Escucha otra vez y prueba otra burbuja.",
+      done: (sc, t) => `🏆 ¡Increíble! ${sc}/${t} — ¡+1 estrella ganada!`,
+      again: "🔄 Jugar de nuevo",
+    },
+  }[state.lang] || {
+    title: "🫧 Sound Pop Game", sub: "Listen to the Arabic sound and pop the matching bubble!",
+    letters: "Letters", vowels: "Vowels", play: "🎮 Play", replay: "🔊 Hear Again",
+    round: (r, t) => `Round ${r} / ${t}`,
+    nice: "🎉 Pop! Great listening!",
+    tryAgain: "Oops! Listen again and try another bubble!",
+    done: (sc, t) => `🏆 Amazing! You popped ${sc}/${t} — +1 Star earned!`,
+    again: "🔄 Play Again",
+  };
+}
+
+function spApplyLocale() {
+  const c = spCopy();
+  if ($("spTitle")) $("spTitle").textContent = c.title;
+  if ($("spSub")) $("spSub").textContent = c.sub;
+  if ($("spModeLetters")) $("spModeLetters").textContent = c.letters;
+  if ($("spModeVowels")) $("spModeVowels").textContent = c.vowels;
+  if ($("spReplayBtn")) $("spReplayBtn").textContent = c.replay;
+  if ($("spStartBtn") && $("spStage")?.classList.contains("hidden")) $("spStartBtn").textContent = c.play;
+}
+
+function spPlayTarget(target) {
+  if (!target) return;
+  if (spState.mode === "letters") {
+    playLetterAudio(target.item);
+  } else {
+    speakArabic(target.tts, "", "syllable");
+  }
+}
+
+function spPickChoices() {
+  if (spState.mode === "letters") {
+    const pool = [...ARABIC_ALPHABET].sort(() => Math.random() - 0.5).slice(0, 4);
+    return pool.map((item) => ({ key: item.id, label: item.ch, tts: item.tts || item.name, item }));
+  }
+  const baseItem = ARABIC_ALPHABET[Math.floor(Math.random() * ARABIC_ALPHABET.length)];
+  const v = getLetterVowels(baseItem);
+  const allForms = [...(v.short || []), ...(v.long || []), ...(v.tanween || [])];
+  const picked = [...allForms].sort(() => Math.random() - 0.5).slice(0, 4);
+  return picked.map((f, i) => ({ key: `${baseItem.id}-${i}-${f.text}`, label: f.text, tts: f.tts, item: baseItem }));
+}
+
+function spNextRound() {
+  const c = spCopy();
+  if (spState.round >= spState.total) {
+    state.progress.stars = (state.progress.stars || 0) + 1;
+    saveProgress();
+    updateStats();
+    renderRawiPet();
+    if ($("spFeedback")) $("spFeedback").textContent = c.done(spState.score, spState.total);
+    if ($("spBubbles")) $("spBubbles").innerHTML = "";
+    if ($("spStartBtn")) $("spStartBtn").textContent = c.again;
+    return;
+  }
+  spState.round += 1;
+  spState.locked = false;
+  const choices = spPickChoices();
+  spState.answer = choices[Math.floor(Math.random() * choices.length)];
+  if ($("spRound")) $("spRound").textContent = c.round(spState.round, spState.total);
+  if ($("spScore")) $("spScore").textContent = `⭐ ${spState.score}`;
+  if ($("spFeedback")) $("spFeedback").textContent = "";
+
+  const wrap = $("spBubbles");
+  if (wrap) {
+    wrap.innerHTML = "";
+    const colors = [...SP_COLORS].sort(() => Math.random() - 0.5);
+    choices.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sp-bubble";
+      btn.style.background = colors[idx % colors.length];
+      btn.textContent = ch.label;
+      btn.addEventListener("click", () => {
+        if (spState.locked) return;
+        if (ch.key === spState.answer.key) {
+          spState.locked = true;
+          spState.score += 1;
+          btn.classList.add("correct");
+          if ($("spScore")) $("spScore").textContent = `⭐ ${spState.score}`;
+          if ($("spFeedback")) $("spFeedback").textContent = c.nice;
+          setTimeout(spNextRound, 950);
+        } else {
+          btn.classList.add("wrong");
+          if ($("spFeedback")) $("spFeedback").textContent = c.tryAgain;
+          setTimeout(() => btn.classList.remove("wrong"), 360);
+          spPlayTarget(spState.answer);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  spPlayTarget(spState.answer);
+}
+
+document.querySelectorAll(".sp-mode").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    spState.mode = btn.dataset.spMode || "letters";
+    document.querySelectorAll(".sp-mode").forEach((b) => b.classList.toggle("active", b === btn));
+    if (!$("spStage")?.classList.contains("hidden")) {
+      spState.round = 0;
+      spState.score = 0;
+      spNextRound();
+    }
+  });
+});
+
+$("spStartBtn")?.addEventListener("click", () => {
+  $("spStage")?.classList.remove("hidden");
+  spState.round = 0;
+  spState.score = 0;
+  spNextRound();
+});
+
+$("spReplayBtn")?.addEventListener("click", () => spPlayTarget(spState.answer));
+
 function renderQuestAndStickers(lettersCnt, wordsCnt, storiesCnt) {
   const lang = state.lang || "en";
   const streak = Math.max(1, Number(state.progress.streak || 1));
@@ -1367,6 +1552,9 @@ function renderMagicHome() {
   // Daily 3-Step Quest & Collectible Sticker Album
   if (typeof renderQuestAndStickers === "function") {
     renderQuestAndStickers(lettersCnt, wordsCnt, storiesCnt);
+  }
+  if (typeof renderRawiPet === "function") {
+    renderRawiPet();
   }
   const circle = $("lrCircle");
   if (circle) {
@@ -2519,6 +2707,7 @@ function applyFullAppLocale() {
     if ($("adPlayMeBtn")) $("adPlayMeBtn").textContent = vc.play;
     if ($("adRecStatus") && !vpAudioUrl) $("adRecStatus").textContent = vc.hint;
   }
+  if (typeof spApplyLocale === "function") spApplyLocale();
 
   // Story Reader & Puzzle
   setSpan("#backHomeBtn", d.backHome);

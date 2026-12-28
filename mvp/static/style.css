@@ -1868,6 +1868,139 @@ body.tab-stories .wotd-grid {
   display: none !important;
 }
 
+/* ---------- HATCHING RAWINEST BIRD COMPANION ---------- */
+.rawi-pet-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #fffbeb 0%, #f0fdf4 100%);
+  border: 1.5px solid #fde68a;
+  border-radius: 16px;
+  padding: 8px 12px;
+}
+.rp-emoji {
+  font-size: 1.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+  animation: rpBounce 2.8s ease-in-out infinite;
+}
+@keyframes rpBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.rp-info { flex: 1; min-width: 0; }
+.rp-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.rp-top strong { font-size: 0.84rem; color: #0f4c4c; }
+.rp-next { font-size: 0.72rem; font-weight: 800; color: #b45309; white-space: nowrap; }
+.rp-track { height: 7px; }
+
+/* ---------- SOUND POP MINI-GAME ---------- */
+.sp-card {
+  background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+  border: 1.5px solid #c7d2fe;
+  border-radius: 22px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 22px rgba(99, 102, 241, 0.08);
+}
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-head h3 { margin: 0; font-size: 1.08rem; color: #312e81; }
+.sp-head p { margin: 2px 0 0; font-size: 0.82rem; color: #475569; font-weight: 600; }
+.sp-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sp-modes {
+  display: inline-flex;
+  background: #e0e7ff;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.sp-mode {
+  border: none;
+  background: transparent;
+  color: #3730a3;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.sp-mode.active { background: #fff; box-shadow: 0 2px 6px rgba(49, 46, 129, 0.14); }
+.sp-stage { margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed #c7d2fe; }
+.sp-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.sp-pill {
+  background: #eef2ff;
+  color: #3730a3;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.sp-score { background: #fef3c7; color: #92400e; }
+.sp-bubbles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.sp-bubble {
+  aspect-ratio: 1 / 1;
+  max-height: 118px;
+  width: 100%;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  color: #fff;
+  font-family: "Amiri", "Cairo", serif;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.15), inset 0 6px 14px rgba(255, 255, 255, 0.3);
+  transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
+}
+.sp-bubble:hover { transform: translateY(-4px) scale(1.05); }
+.sp-bubble.correct {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.35), 0 14px 28px rgba(34, 197, 94, 0.3);
+}
+.sp-bubble.wrong {
+  opacity: 0.45;
+  animation: spShake 0.32s ease;
+}
+@keyframes spShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.sp-feedback {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  min-height: 22px;
+  color: #312e81;
+}
+@media (max-width: 560px) {
+  .sp-bubbles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-bubble { max-height: 108px; }
+}
+
 @media (max-width: 900px) {
   .sticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

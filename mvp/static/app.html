@@ -165,6 +165,18 @@
               </div>
             </div>
             <div class="ring-bravo" id="lrBravo">🏆 Great job! Keep exploring!</div>
+            <div id="rawiPetBar" class="rawi-pet-bar">
+              <span id="rpEmoji" class="rp-emoji">🥚</span>
+              <div class="rp-info">
+                <div class="rp-top">
+                  <strong id="rpName">Rawi Egg</strong>
+                  <span id="rpNext" class="rp-next">5★ to hatch</span>
+                </div>
+                <div class="progress-track rp-track">
+                  <div id="rpFill" class="progress-fill" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
           </section>
         </div>
 
@@ -362,6 +374,33 @@
           </div>
           <div id="alphaUnitPath" class="alpha-unit-path" aria-label="Letter learning units"></div>
         </div>
+
+        <!-- PLAY-FIRST SOUND POP MINI-GAME -->
+        <section id="soundPopCard" class="sp-card">
+          <div class="sp-head">
+            <div>
+              <h3 id="spTitle">🫧 Sound Pop Game</h3>
+              <p id="spSub">Listen to the Arabic sound and pop the matching bubble!</p>
+            </div>
+            <div class="sp-head-actions">
+              <div class="sp-modes" role="group" aria-label="Sound Pop mode">
+                <button type="button" class="sp-mode active" data-sp-mode="letters" id="spModeLetters">Letters</button>
+                <button type="button" class="sp-mode" data-sp-mode="vowels" id="spModeVowels">Vowels</button>
+              </div>
+              <button type="button" id="spStartBtn" class="primary-btn small">🎮 Play</button>
+            </div>
+          </div>
+
+          <div id="spStage" class="sp-stage hidden">
+            <div class="sp-status-row">
+              <span id="spRound" class="sp-pill">Round 1 / 5</span>
+              <button type="button" id="spReplayBtn" class="ghost-btn small">🔊 Hear Again</button>
+              <span id="spScore" class="sp-pill sp-score">⭐ 0</span>
+            </div>
+            <div id="spBubbles" class="sp-bubbles" dir="rtl"></div>
+            <p id="spFeedback" class="sp-feedback"></p>
+          </div>
+        </section>
 
         <div class="alpha-split">
           <!-- LEFT: 28-LETTER GRID -->
