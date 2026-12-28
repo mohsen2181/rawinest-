@@ -820,7 +820,8 @@ TTS_MODES = {
     "letter":   ("82%", 100, 140, False),
     "syllable": ("78%", 110, 160, False),
     "word":     ("86%",  80, 120, False),
-    "story":    ("92%",  60, 120, True),
+    "story":    ("94%",   0,   0, False),
+    "bedtime":  ("82%",   0,   0, False),
 }
 
 
@@ -876,11 +877,14 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
     if use_pauses:
         ssml_body = _apply_story_pauses(ssml_body)
 
-    ssml_text = (
-        f'<speak><break time="{lead_ms}ms"/>'
-        f'<prosody rate="{rate}">{ssml_body}</prosody>'
-        f'<break time="{trail_ms}ms"/></speak>'
-    )
+    if lead_ms or trail_ms:
+        ssml_text = (
+            f'<speak><break time="{lead_ms}ms"/>'
+            f'<prosody rate="{rate}">{ssml_body}</prosody>'
+            f'<break time="{trail_ms}ms"/></speak>'
+        )
+    else:
+        ssml_text = f'<speak><prosody rate="{rate}">{ssml_body}</prosody></speak>'
 
     digest = hashlib.sha256(
         f"{voice}:{engine}:{mode_key}:{rate}:{lead_ms}:{trail_ms}:{tts_text}".encode("utf-8")

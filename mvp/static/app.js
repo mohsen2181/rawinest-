@@ -1325,10 +1325,11 @@ async function speakArabic(text, character = "", mode = "story") {
 
   try {
     const voice = $("voiceSelect") ? $("voiceSelect").value : "Hala";
+    const effectiveMode = (mode === "story" && document.body.classList.contains("bedtime-mode")) ? "bedtime" : mode;
     const resp = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice, character, mode }),
+      body: JSON.stringify({ text, voice, character, mode: effectiveMode }),
     });
     if (resp.ok) {
       const data = await resp.json();
@@ -4284,13 +4285,13 @@ function renderSubtopics() {
     }
   });
 
-  // Bedtime Mode toggle (calm dark theme + gentle 0.85x narration)
+  // Bedtime Mode toggle (calm dark theme + native Polly 82% bedtime voice — no pitch warping)
   $("bedtimeBtn")?.addEventListener("click", () => {
     const on = document.body.classList.toggle("bedtime-mode");
     $("bedtimeBtn").textContent = on ? "☀️ Day" : "🌙 Bedtime";
-    state.speed = on ? 0.85 : 1.0;
-    if ($("speedBtn")) $("speedBtn").textContent = `${state.speed.toFixed(2).replace(/\.00$/, ".0")}×`;
-    if (activeAudio) activeAudio.playbackRate = state.speed;
+    state.speed = 1.0;
+    if ($("speedBtn")) $("speedBtn").textContent = "1.0×";
+    if (activeAudio) activeAudio.playbackRate = 1.0;
   });
 
   // Continue this Adventure (Episode 2 sequel generator)
