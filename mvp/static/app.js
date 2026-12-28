@@ -1522,6 +1522,11 @@ function getLetterVowels(item) {
         { text: "أُو", tts: "أُو", name: "مَدّ و · ū" },
         { text: "إِي", tts: "إِي", name: "مَدّ ي · ī" },
       ],
+      tanween: [
+        { text: "أً", tts: "أَنْ", name: "تَنْوِين فَتْح · an" },
+        { text: "أٌ", tts: "أُنْ", name: "تَنْوِين ضَمّ · un" },
+        { text: "إٍ", tts: "إِنْ", name: "تَنْوِين كَسْر · in" },
+      ],
     };
   }
   const base = (item.ch || "").replace(/\u0640/g, "");
@@ -1535,6 +1540,11 @@ function getLetterVowels(item) {
       { text: `${base}\u064Eا`, tts: `${base}\u064Eا`, name: "مَدّ أ · ā" },
       { text: `${base}\u064Fو`, tts: `${base}\u064Fو`, name: "مَدّ و · ū" },
       { text: `${base}\u0650ي`, tts: `${base}\u0650ي`, name: "مَدّ ي · ī" },
+    ],
+    tanween: [
+      { text: `${base}\u064Bا`, tts: `${base}\u064Eنْ`, name: "تَنْوِين فَتْح · an" },
+      { text: `${base}\u064C`, tts: `${base}\u064Fنْ`, name: "تَنْوِين ضَمّ · un" },
+      { text: `${base}\u064D`, tts: `${base}\u0650نْ`, name: "تَنْوِين كَسْر · in" },
     ],
   };
 }
@@ -1612,6 +1622,7 @@ function updateDiscoveryPanel(item, autoSpeak = false) {
   const vowels = getLetterVowels(item);
   renderVowelPill($("adShortVowels"), vowels.short, item.color);
   renderVowelPill($("adLongVowels"), vowels.long, item.color);
+  renderVowelPill($("adTanweenVowels"), vowels.tanween, item.color);
   $("adWordAr").textContent = item.word;
   $("adEmoji").textContent = item.emoji;
   $("adTranslations").innerHTML = ["en", "fr", "de", "es"]
