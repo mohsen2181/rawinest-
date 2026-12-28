@@ -3495,7 +3495,7 @@ async function init() {
   }
 
   // Sidebar navigation
-  $("brandHomeBtn")?.addEventListener("click", () => $("navHome").click());
+  $("brandHomeBtn")?.addEventListener("click", () => { window.location.href = "/"; });
   $("navHome").addEventListener("click", () => {
     window.speechSynthesis?.cancel();
     state.activeStory = null;
