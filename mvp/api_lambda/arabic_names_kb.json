@@ -1,0 +1,2275 @@
+[
+  {
+    "ar": "آدَم",
+    "gender": "boy",
+    "aliases": [
+      "adam",
+      "adem",
+      "aadamm"
+    ]
+  },
+  {
+    "ar": "يُوسُف",
+    "gender": "boy",
+    "aliases": [
+      "youssef",
+      "yusuf",
+      "yusef",
+      "yousef",
+      "yousuf",
+      "jusef"
+    ]
+  },
+  {
+    "ar": "مُحَمَّد",
+    "gender": "boy",
+    "aliases": [
+      "mohamed",
+      "mohammed",
+      "muhammad",
+      "muhamed",
+      "mohammad",
+      "mouhamed"
+    ]
+  },
+  {
+    "ar": "أَحْمَد",
+    "gender": "boy",
+    "aliases": [
+      "ahmed",
+      "ahmad",
+      "achmed"
+    ]
+  },
+  {
+    "ar": "عَلِيّ",
+    "gender": "boy",
+    "aliases": [
+      "ali",
+      "aly",
+      "aalii"
+    ]
+  },
+  {
+    "ar": "عُمَر",
+    "gender": "boy",
+    "aliases": [
+      "omar",
+      "omer",
+      "umar"
+    ]
+  },
+  {
+    "ar": "إِبْرَاهِيم",
+    "gender": "boy",
+    "aliases": [
+      "ibrahim",
+      "ibraheem",
+      "ebrahim",
+      "brahim"
+    ]
+  },
+  {
+    "ar": "إِسْمَاعِيل",
+    "gender": "boy",
+    "aliases": [
+      "ismail",
+      "ismael",
+      "smail",
+      "ismaeel"
+    ]
+  },
+  {
+    "ar": "إِدْرِيس",
+    "gender": "boy",
+    "aliases": [
+      "idris",
+      "idriss",
+      "idrees",
+      "driss"
+    ]
+  },
+  {
+    "ar": "إِلْيَاس",
+    "gender": "boy",
+    "aliases": [
+      "ilyas",
+      "ilyes",
+      "elias",
+      "elies",
+      "ilyass",
+      "illyes"
+    ]
+  },
+  {
+    "ar": "رَيَّان",
+    "gender": "boy",
+    "aliases": [
+      "rayan",
+      "rayane",
+      "rayyan",
+      "rayen",
+      "ryan"
+    ]
+  },
+  {
+    "ar": "سَامِي",
+    "gender": "boy",
+    "aliases": [
+      "sami",
+      "samy",
+      "samee"
+    ]
+  },
+  {
+    "ar": "كَرِيم",
+    "gender": "boy",
+    "aliases": [
+      "karim",
+      "kareem",
+      "kerim"
+    ]
+  },
+  {
+    "ar": "أَمِين",
+    "gender": "boy",
+    "aliases": [
+      "amine",
+      "amin",
+      "ameen"
+    ]
+  },
+  {
+    "ar": "أَمِير",
+    "gender": "boy",
+    "aliases": [
+      "amir",
+      "ameer"
+    ]
+  },
+  {
+    "ar": "مَهْدِيّ",
+    "gender": "boy",
+    "aliases": [
+      "mehdi",
+      "mahdi",
+      "mahdy",
+      "elmehdi"
+    ]
+  },
+  {
+    "ar": "حَمْزَة",
+    "gender": "boy",
+    "aliases": [
+      "hamza",
+      "hamzah"
+    ]
+  },
+  {
+    "ar": "أَنَس",
+    "gender": "boy",
+    "aliases": [
+      "anas",
+      "anes",
+      "anass",
+      "aness"
+    ]
+  },
+  {
+    "ar": "أَيُّوب",
+    "gender": "boy",
+    "aliases": [
+      "ayoub",
+      "ayub",
+      "ayyoub",
+      "ayyub"
+    ]
+  },
+  {
+    "ar": "يَاسِين",
+    "gender": "boy",
+    "aliases": [
+      "yassine",
+      "yassin",
+      "yasin",
+      "yacine",
+      "yaseen"
+    ]
+  },
+  {
+    "ar": "يَحْيَى",
+    "gender": "boy",
+    "aliases": [
+      "yahya",
+      "yahia",
+      "yahyaa"
+    ]
+  },
+  {
+    "ar": "يُونُس",
+    "gender": "boy",
+    "aliases": [
+      "younes",
+      "yunus",
+      "younis",
+      "younss",
+      "jonas"
+    ]
+  },
+  {
+    "ar": "زَكَرِيَّا",
+    "gender": "boy",
+    "aliases": [
+      "zakaria",
+      "zakariya",
+      "zakariyaa",
+      "zackaria"
+    ]
+  },
+  {
+    "ar": "سُلَيْمَان",
+    "gender": "boy",
+    "aliases": [
+      "souleymane",
+      "sulaiman",
+      "sulayman",
+      "slimane",
+      "soliman"
+    ]
+  },
+  {
+    "ar": "سَفْوَان",
+    "gender": "boy",
+    "aliases": [
+      "safwan",
+      "safouane",
+      "safwane"
+    ]
+  },
+  {
+    "ar": "صُهَيْب",
+    "gender": "boy",
+    "aliases": [
+      "sohaib",
+      "suhaib",
+      "souhaib"
+    ]
+  },
+  {
+    "ar": "طَارِق",
+    "gender": "boy",
+    "aliases": [
+      "tariq",
+      "tarik",
+      "tarek"
+    ]
+  },
+  {
+    "ar": "طَهَ",
+    "gender": "boy",
+    "aliases": [
+      "taha"
+    ]
+  },
+  {
+    "ar": "بِلَال",
+    "gender": "boy",
+    "aliases": [
+      "bilal",
+      "bilel",
+      "belal"
+    ]
+  },
+  {
+    "ar": "بَدْر",
+    "gender": "boy",
+    "aliases": [
+      "badr",
+      "bader",
+      "badre"
+    ]
+  },
+  {
+    "ar": "حَسَن",
+    "gender": "boy",
+    "aliases": [
+      "hassan",
+      "hasan",
+      "hacen"
+    ]
+  },
+  {
+    "ar": "حُسَيْن",
+    "gender": "boy",
+    "aliases": [
+      "hussein",
+      "hussain",
+      "hocine",
+      "houssein"
+    ]
+  },
+  {
+    "ar": "حَكِيم",
+    "gender": "boy",
+    "aliases": [
+      "hakim",
+      "hakeem"
+    ]
+  },
+  {
+    "ar": "خَالِد",
+    "gender": "boy",
+    "aliases": [
+      "khalid",
+      "khaled",
+      "khalyd"
+    ]
+  },
+  {
+    "ar": "دَاوُد",
+    "gender": "boy",
+    "aliases": [
+      "daoud",
+      "dawud",
+      "dawood"
+    ]
+  },
+  {
+    "ar": "رَاشِد",
+    "gender": "boy",
+    "aliases": [
+      "rashid",
+      "rachid",
+      "rashed"
+    ]
+  },
+  {
+    "ar": "رَامِي",
+    "gender": "boy",
+    "aliases": [
+      "rami",
+      "ramy",
+      "ramee"
+    ]
+  },
+  {
+    "ar": "رِضَا",
+    "gender": "boy",
+    "aliases": [
+      "reda",
+      "rida",
+      "ridha"
+    ]
+  },
+  {
+    "ar": "زَيْد",
+    "gender": "boy",
+    "aliases": [
+      "zaid",
+      "zayd",
+      "zeyd",
+      "zed"
+    ]
+  },
+  {
+    "ar": "زِيَاد",
+    "gender": "boy",
+    "aliases": [
+      "ziad",
+      "ziyad",
+      "zyad"
+    ]
+  },
+  {
+    "ar": "سَالِم",
+    "gender": "boy",
+    "aliases": [
+      "salim",
+      "salem",
+      "saleem"
+    ]
+  },
+  {
+    "ar": "سَعْد",
+    "gender": "boy",
+    "aliases": [
+      "saad",
+      "sad"
+    ]
+  },
+  {
+    "ar": "سَعِيد",
+    "gender": "boy",
+    "aliases": [
+      "said",
+      "saeed",
+      "saed"
+    ]
+  },
+  {
+    "ar": "سُفْيَان",
+    "gender": "boy",
+    "aliases": [
+      "sofiane",
+      "sufyan",
+      "sofian",
+      "soufiane"
+    ]
+  },
+  {
+    "ar": "سَلِيم",
+    "gender": "boy",
+    "aliases": [
+      "selim",
+      "salim"
+    ]
+  },
+  {
+    "ar": "شَادِي",
+    "gender": "boy",
+    "aliases": [
+      "chadi",
+      "shadi",
+      "shady"
+    ]
+  },
+  {
+    "ar": "عَادِل",
+    "gender": "boy",
+    "aliases": [
+      "adel",
+      "adil"
+    ]
+  },
+  {
+    "ar": "عَبْدُ اللَّهِ",
+    "gender": "boy",
+    "aliases": [
+      "abdallah",
+      "abdullah",
+      "abdelah"
+    ]
+  },
+  {
+    "ar": "عَبْدُ الرَّحْمَن",
+    "gender": "boy",
+    "aliases": [
+      "abderrahmane",
+      "abdelrahman",
+      "abdulrahman",
+      "abderrahman"
+    ]
+  },
+  {
+    "ar": "عَدْنَان",
+    "gender": "boy",
+    "aliases": [
+      "adnane",
+      "adnan",
+      "adnann"
+    ]
+  },
+  {
+    "ar": "عِيسَى",
+    "gender": "boy",
+    "aliases": [
+      "issa",
+      "isa",
+      "aissa"
+    ]
+  },
+  {
+    "ar": "غَسَّان",
+    "gender": "boy",
+    "aliases": [
+      "ghassan",
+      "ghassen"
+    ]
+  },
+  {
+    "ar": "فَارِس",
+    "gender": "boy",
+    "aliases": [
+      "fares",
+      "faris",
+      "fariss"
+    ]
+  },
+  {
+    "ar": "فُؤَاد",
+    "gender": "boy",
+    "aliases": [
+      "fouad",
+      "fuad",
+      "foad"
+    ]
+  },
+  {
+    "ar": "فَيْصَل",
+    "gender": "boy",
+    "aliases": [
+      "faycal",
+      "faisal",
+      "faical"
+    ]
+  },
+  {
+    "ar": "قَاسِم",
+    "gender": "boy",
+    "aliases": [
+      "qasim",
+      "kassem",
+      "kacem",
+      "qassem"
+    ]
+  },
+  {
+    "ar": "كَمَال",
+    "gender": "boy",
+    "aliases": [
+      "kamal",
+      "kamel"
+    ]
+  },
+  {
+    "ar": "لُقْمَان",
+    "gender": "boy",
+    "aliases": [
+      "loqman",
+      "luqman",
+      "lokmane",
+      "lokman"
+    ]
+  },
+  {
+    "ar": "مَازِن",
+    "gender": "boy",
+    "aliases": [
+      "mazen",
+      "mazin"
+    ]
+  },
+  {
+    "ar": "مَالِك",
+    "gender": "boy",
+    "aliases": [
+      "malik",
+      "malek"
+    ]
+  },
+  {
+    "ar": "مَرْوَان",
+    "gender": "boy",
+    "aliases": [
+      "marwan",
+      "marouane",
+      "marwane",
+      "merouane"
+    ]
+  },
+  {
+    "ar": "مُصْطَفَى",
+    "gender": "boy",
+    "aliases": [
+      "mustapha",
+      "mustafa",
+      "mostafa"
+    ]
+  },
+  {
+    "ar": "مُنِير",
+    "gender": "boy",
+    "aliases": [
+      "mounir",
+      "munir"
+    ]
+  },
+  {
+    "ar": "نَادِر",
+    "gender": "boy",
+    "aliases": [
+      "nader",
+      "nadir"
+    ]
+  },
+  {
+    "ar": "نَاصِر",
+    "gender": "boy",
+    "aliases": [
+      "nasser",
+      "nasir",
+      "naceur"
+    ]
+  },
+  {
+    "ar": "نَبِيل",
+    "gender": "boy",
+    "aliases": [
+      "nabil",
+      "nabeel"
+    ]
+  },
+  {
+    "ar": "نُوح",
+    "gender": "boy",
+    "aliases": [
+      "nouh",
+      "nuh",
+      "noah"
+    ]
+  },
+  {
+    "ar": "هَارُون",
+    "gender": "boy",
+    "aliases": [
+      "haroun",
+      "harun",
+      "haroon"
+    ]
+  },
+  {
+    "ar": "هِشَام",
+    "gender": "boy",
+    "aliases": [
+      "hicham",
+      "hisham",
+      "hesham"
+    ]
+  },
+  {
+    "ar": "وَائِل",
+    "gender": "boy",
+    "aliases": [
+      "wael",
+      "wail",
+      "waeil"
+    ]
+  },
+  {
+    "ar": "وَلِيد",
+    "gender": "boy",
+    "aliases": [
+      "walid",
+      "waleed",
+      "oulid"
+    ]
+  },
+  {
+    "ar": "وَسِيم",
+    "gender": "boy",
+    "aliases": [
+      "wassim",
+      "wasim",
+      "wassem"
+    ]
+  },
+  {
+    "ar": "عُثْمَان",
+    "gender": "boy",
+    "aliases": [
+      "othmane",
+      "uthman",
+      "osman",
+      "othman"
+    ]
+  },
+  {
+    "ar": "سَمِير",
+    "gender": "boy",
+    "aliases": [
+      "samir",
+      "sameer"
+    ]
+  },
+  {
+    "ar": "أُسَامَة",
+    "gender": "boy",
+    "aliases": [
+      "oussama",
+      "usama",
+      "osama"
+    ]
+  },
+  {
+    "ar": "مُعَاذ",
+    "gender": "boy",
+    "aliases": [
+      "mouad",
+      "muadh",
+      "muaz",
+      "moaz"
+    ]
+  },
+  {
+    "ar": "مَحْمُود",
+    "gender": "boy",
+    "aliases": [
+      "mahmoud",
+      "mahmud"
+    ]
+  },
+  {
+    "ar": "أَيْمَن",
+    "gender": "boy",
+    "aliases": [
+      "aymen",
+      "ayman",
+      "aimen"
+    ]
+  },
+  {
+    "ar": "إِيهَاب",
+    "gender": "boy",
+    "aliases": [
+      "ihab",
+      "ehab"
+    ]
+  },
+  {
+    "ar": "تَامِر",
+    "gender": "boy",
+    "aliases": [
+      "tamer",
+      "tamir"
+    ]
+  },
+  {
+    "ar": "جَاد",
+    "gender": "boy",
+    "aliases": [
+      "jad",
+      "jaad"
+    ]
+  },
+  {
+    "ar": "جَمَال",
+    "gender": "boy",
+    "aliases": [
+      "jamal",
+      "djamal",
+      "gamal"
+    ]
+  },
+  {
+    "ar": "رَضْوَان",
+    "gender": "boy",
+    "aliases": [
+      "redouane",
+      "ridwan",
+      "radwan"
+    ]
+  },
+  {
+    "ar": "عِصَام",
+    "gender": "boy",
+    "aliases": [
+      "issam",
+      "isam",
+      "essam"
+    ]
+  },
+  {
+    "ar": "فَرِيد",
+    "gender": "boy",
+    "aliases": [
+      "farid",
+      "fareed"
+    ]
+  },
+  {
+    "ar": "فِرَاس",
+    "gender": "boy",
+    "aliases": [
+      "firas",
+      "feras"
+    ]
+  },
+  {
+    "ar": "يَاسِر",
+    "gender": "boy",
+    "aliases": [
+      "yasser",
+      "yasir",
+      "yassir"
+    ]
+  },
+  {
+    "ar": "صَالِح",
+    "gender": "boy",
+    "aliases": [
+      "salah",
+      "salih",
+      "saleh"
+    ]
+  },
+  {
+    "ar": "سِرَاج",
+    "gender": "boy",
+    "aliases": [
+      "siraj",
+      "seraj"
+    ]
+  },
+  {
+    "ar": "أَشْرَف",
+    "gender": "boy",
+    "aliases": [
+      "achraf",
+      "ashraf",
+      "achref"
+    ]
+  },
+  {
+    "ar": "عَبْدُ الكَرِيم",
+    "gender": "boy",
+    "aliases": [
+      "abdelkarim",
+      "abdulkarim"
+    ]
+  },
+  {
+    "ar": "عَبْدُ العَزِيز",
+    "gender": "boy",
+    "aliases": [
+      "abdelaziz",
+      "abdulaziz"
+    ]
+  },
+  {
+    "ar": "عَبْدُ القَادِر",
+    "gender": "boy",
+    "aliases": [
+      "abdelkader",
+      "abdulkadir"
+    ]
+  },
+  {
+    "ar": "مَاجِد",
+    "gender": "boy",
+    "aliases": [
+      "majid",
+      "majed",
+      "madjid"
+    ]
+  },
+  {
+    "ar": "مُحْسِن",
+    "gender": "boy",
+    "aliases": [
+      "mohsen",
+      "mohsin",
+      "mohcine",
+      "mouhcine"
+    ]
+  },
+  {
+    "ar": "عِزُّ الدِّين",
+    "gender": "boy",
+    "aliases": [
+      "izzeddine",
+      "azeddine",
+      "ezzeddine"
+    ]
+  },
+  {
+    "ar": "تَوْفِيق",
+    "gender": "boy",
+    "aliases": [
+      "taoufik",
+      "tawfik",
+      "toufik"
+    ]
+  },
+  {
+    "ar": "سِيفُ الدِّين",
+    "gender": "boy",
+    "aliases": [
+      "seif",
+      "saif",
+      "sayf",
+      "seifeddine"
+    ]
+  },
+  {
+    "ar": "بَاسِم",
+    "gender": "boy",
+    "aliases": [
+      "bassem",
+      "basim"
+    ]
+  },
+  {
+    "ar": "حَازِم",
+    "gender": "boy",
+    "aliases": [
+      "hazem",
+      "hazim"
+    ]
+  },
+  {
+    "ar": "رَؤُوف",
+    "gender": "boy",
+    "aliases": [
+      "raouf",
+      "rauf"
+    ]
+  },
+  {
+    "ar": "زُهَيْر",
+    "gender": "boy",
+    "aliases": [
+      "zouheir",
+      "zuhair",
+      "zouhair"
+    ]
+  },
+  {
+    "ar": "شَرِيف",
+    "gender": "boy",
+    "aliases": [
+      "cherif",
+      "sharif",
+      "sherif"
+    ]
+  },
+  {
+    "ar": "عَزِيز",
+    "gender": "boy",
+    "aliases": [
+      "aziz",
+      "azeez"
+    ]
+  },
+  {
+    "ar": "قَيْس",
+    "gender": "boy",
+    "aliases": [
+      "kais",
+      "qais",
+      "qays",
+      "kays"
+    ]
+  },
+  {
+    "ar": "لُؤَيّ",
+    "gender": "boy",
+    "aliases": [
+      "louay",
+      "luay",
+      "loai"
+    ]
+  },
+  {
+    "ar": "مُرَاد",
+    "gender": "boy",
+    "aliases": [
+      "mourad",
+      "murad",
+      "morad"
+    ]
+  },
+  {
+    "ar": "نِزَار",
+    "gender": "boy",
+    "aliases": [
+      "nizar",
+      "nizer"
+    ]
+  },
+  {
+    "ar": "يَزِيد",
+    "gender": "boy",
+    "aliases": [
+      "yazid",
+      "yazeed"
+    ]
+  },
+  {
+    "ar": "يَمَان",
+    "gender": "boy",
+    "aliases": [
+      "yaman",
+      "yamane"
+    ]
+  },
+  {
+    "ar": "يَازِن",
+    "gender": "boy",
+    "aliases": [
+      "yazen",
+      "yazan"
+    ]
+  },
+  {
+    "ar": "أُبَيّ",
+    "gender": "boy",
+    "aliases": [
+      "oubay",
+      "ubay"
+    ]
+  },
+  {
+    "ar": "تَمِيم",
+    "gender": "boy",
+    "aliases": [
+      "tamim",
+      "tameem"
+    ]
+  },
+  {
+    "ar": "جِبْرِيل",
+    "gender": "boy",
+    "aliases": [
+      "jibril",
+      "djibril",
+      "jibrail"
+    ]
+  },
+  {
+    "ar": "حَمْدِي",
+    "gender": "boy",
+    "aliases": [
+      "hamdi",
+      "hamdy"
+    ]
+  },
+  {
+    "ar": "رَمْزِي",
+    "gender": "boy",
+    "aliases": [
+      "ramzi",
+      "ramzy"
+    ]
+  },
+  {
+    "ar": "عُمْرَان",
+    "gender": "boy",
+    "aliases": [
+      "imran",
+      "imrane",
+      "omran",
+      "omrane"
+    ]
+  },
+  {
+    "ar": "عَمْرو",
+    "gender": "boy",
+    "aliases": [
+      "amr",
+      "amro"
+    ]
+  },
+  {
+    "ar": "مُؤْمِن",
+    "gender": "boy",
+    "aliases": [
+      "moumen",
+      "mumin",
+      "momen"
+    ]
+  },
+  {
+    "ar": "نَسِيم",
+    "gender": "boy",
+    "aliases": [
+      "nassim",
+      "nasim",
+      "nesim"
+    ]
+  },
+  {
+    "ar": "يُمْنَى",
+    "gender": "girl",
+    "aliases": [
+      "yomna",
+      "youmna",
+      "yumna",
+      "yamna",
+      "jumna"
+    ]
+  },
+  {
+    "ar": "أَمِينَة",
+    "gender": "girl",
+    "aliases": [
+      "emina",
+      "amina",
+      "emna",
+      "amna",
+      "ameena"
+    ]
+  },
+  {
+    "ar": "لِينَا",
+    "gender": "girl",
+    "aliases": [
+      "lina",
+      "leena",
+      "lyna"
+    ]
+  },
+  {
+    "ar": "سَلْمَى",
+    "gender": "girl",
+    "aliases": [
+      "salma",
+      "selma"
+    ]
+  },
+  {
+    "ar": "سَارَة",
+    "gender": "girl",
+    "aliases": [
+      "sara",
+      "sarah",
+      "sahra"
+    ]
+  },
+  {
+    "ar": "مَرْيَم",
+    "gender": "girl",
+    "aliases": [
+      "maryam",
+      "mariam",
+      "meriem",
+      "meryem",
+      "myriam",
+      "mariem"
+    ]
+  },
+  {
+    "ar": "إِينَاس",
+    "gender": "girl",
+    "aliases": [
+      "ines",
+      "iness",
+      "inas",
+      "inès"
+    ]
+  },
+  {
+    "ar": "نُور",
+    "gender": "girl",
+    "aliases": [
+      "nour",
+      "noor",
+      "nur"
+    ]
+  },
+  {
+    "ar": "نُورَان",
+    "gender": "girl",
+    "aliases": [
+      "nourane",
+      "nooran",
+      "nouran"
+    ]
+  },
+  {
+    "ar": "نُورْهَان",
+    "gender": "girl",
+    "aliases": [
+      "nourhane",
+      "nourhan"
+    ]
+  },
+  {
+    "ar": "آيَة",
+    "gender": "girl",
+    "aliases": [
+      "aya",
+      "ayah",
+      "aia"
+    ]
+  },
+  {
+    "ar": "كَنْزَة",
+    "gender": "girl",
+    "aliases": [
+      "kenza",
+      "kanza"
+    ]
+  },
+  {
+    "ar": "أَمِيرَة",
+    "gender": "girl",
+    "aliases": [
+      "amira",
+      "ameera",
+      "emyra"
+    ]
+  },
+  {
+    "ar": "يَاسَمِين",
+    "gender": "girl",
+    "aliases": [
+      "yasmine",
+      "yasmin",
+      "jasmine",
+      "yasmeen",
+      "yassmine"
+    ]
+  },
+  {
+    "ar": "مَلَاك",
+    "gender": "girl",
+    "aliases": [
+      "malak",
+      "malek",
+      "melak"
+    ]
+  },
+  {
+    "ar": "فَاطِمَة",
+    "gender": "girl",
+    "aliases": [
+      "fatima",
+      "fatma",
+      "fatimah",
+      "fatim"
+    ]
+  },
+  {
+    "ar": "خَدِيجَة",
+    "gender": "girl",
+    "aliases": [
+      "khadija",
+      "khadidja",
+      "khadijah"
+    ]
+  },
+  {
+    "ar": "عَائِشَة",
+    "gender": "girl",
+    "aliases": [
+      "aicha",
+      "aisha",
+      "aysha",
+      "aichaa"
+    ]
+  },
+  {
+    "ar": "زَيْنَب",
+    "gender": "girl",
+    "aliases": [
+      "zainab",
+      "zaynab",
+      "zineb",
+      "zeynab"
+    ]
+  },
+  {
+    "ar": "حَفْصَة",
+    "gender": "girl",
+    "aliases": [
+      "hafsa",
+      "hafssa"
+    ]
+  },
+  {
+    "ar": "رَانِيَا",
+    "gender": "girl",
+    "aliases": [
+      "rania",
+      "ranya"
+    ]
+  },
+  {
+    "ar": "دَانَا",
+    "gender": "girl",
+    "aliases": [
+      "dana",
+      "danna"
+    ]
+  },
+  {
+    "ar": "دَالِيَا",
+    "gender": "girl",
+    "aliases": [
+      "dalia",
+      "dalya"
+    ]
+  },
+  {
+    "ar": "دُنْيَا",
+    "gender": "girl",
+    "aliases": [
+      "dounia",
+      "dunya",
+      "donia"
+    ]
+  },
+  {
+    "ar": "لَيْلَى",
+    "gender": "girl",
+    "aliases": [
+      "leila",
+      "layla",
+      "leyla",
+      "laila"
+    ]
+  },
+  {
+    "ar": "لَمَى",
+    "gender": "girl",
+    "aliases": [
+      "lama",
+      "lamma"
+    ]
+  },
+  {
+    "ar": "لَمْيَاء",
+    "gender": "girl",
+    "aliases": [
+      "lamia",
+      "lamya",
+      "lamyaa"
+    ]
+  },
+  {
+    "ar": "لُجَيْن",
+    "gender": "girl",
+    "aliases": [
+      "loujaine",
+      "lujain",
+      "lojain"
+    ]
+  },
+  {
+    "ar": "لَارَا",
+    "gender": "girl",
+    "aliases": [
+      "lara",
+      "laara"
+    ]
+  },
+  {
+    "ar": "مَايَا",
+    "gender": "girl",
+    "aliases": [
+      "maya",
+      "maia",
+      "mayaa"
+    ]
+  },
+  {
+    "ar": "مِيَا",
+    "gender": "girl",
+    "aliases": [
+      "mia",
+      "mya"
+    ]
+  },
+  {
+    "ar": "مَنَال",
+    "gender": "girl",
+    "aliases": [
+      "manel",
+      "manal"
+    ]
+  },
+  {
+    "ar": "مُنَى",
+    "gender": "girl",
+    "aliases": [
+      "mona",
+      "mouna",
+      "muna"
+    ]
+  },
+  {
+    "ar": "نَدَى",
+    "gender": "girl",
+    "aliases": [
+      "nada",
+      "neda"
+    ]
+  },
+  {
+    "ar": "نَجْلَاء",
+    "gender": "girl",
+    "aliases": [
+      "najla",
+      "najlaa"
+    ]
+  },
+  {
+    "ar": "نَرْجِس",
+    "gender": "girl",
+    "aliases": [
+      "nerjes",
+      "narjis",
+      "narges"
+    ]
+  },
+  {
+    "ar": "نِسْرِين",
+    "gender": "girl",
+    "aliases": [
+      "nesrine",
+      "nisrine",
+      "nisreen"
+    ]
+  },
+  {
+    "ar": "نِهَال",
+    "gender": "girl",
+    "aliases": [
+      "nihal",
+      "nehal"
+    ]
+  },
+  {
+    "ar": "هَاجَر",
+    "gender": "girl",
+    "aliases": [
+      "hajar",
+      "hajer",
+      "hagar"
+    ]
+  },
+  {
+    "ar": "هَنَاء",
+    "gender": "girl",
+    "aliases": [
+      "hana",
+      "hanaa",
+      "hanae"
+    ]
+  },
+  {
+    "ar": "هِنْد",
+    "gender": "girl",
+    "aliases": [
+      "hind",
+      "hinda"
+    ]
+  },
+  {
+    "ar": "هُدَى",
+    "gender": "girl",
+    "aliases": [
+      "hoda",
+      "huda",
+      "houda"
+    ]
+  },
+  {
+    "ar": "وِئَام",
+    "gender": "girl",
+    "aliases": [
+      "wiam",
+      "wiem",
+      "wiaam"
+    ]
+  },
+  {
+    "ar": "وِصَال",
+    "gender": "girl",
+    "aliases": [
+      "wissal",
+      "wisal"
+    ]
+  },
+  {
+    "ar": "وَرْدَة",
+    "gender": "girl",
+    "aliases": [
+      "warda",
+      "ouarda"
+    ]
+  },
+  {
+    "ar": "إِيمَان",
+    "gender": "girl",
+    "aliases": [
+      "imen",
+      "iman",
+      "imane",
+      "eman"
+    ]
+  },
+  {
+    "ar": "إِسْرَاء",
+    "gender": "girl",
+    "aliases": [
+      "isra",
+      "israa",
+      "esraa",
+      "israe"
+    ]
+  },
+  {
+    "ar": "إِكْرَام",
+    "gender": "girl",
+    "aliases": [
+      "ikram",
+      "ikrame",
+      "ekram"
+    ]
+  },
+  {
+    "ar": "إِلْهَام",
+    "gender": "girl",
+    "aliases": [
+      "ilham",
+      "ilhame",
+      "elham"
+    ]
+  },
+  {
+    "ar": "أَسْمَاء",
+    "gender": "girl",
+    "aliases": [
+      "asma",
+      "asmaa",
+      "asmae"
+    ]
+  },
+  {
+    "ar": "أَرْوَى",
+    "gender": "girl",
+    "aliases": [
+      "arwa",
+      "aroua"
+    ]
+  },
+  {
+    "ar": "أَرِيج",
+    "gender": "girl",
+    "aliases": [
+      "arij",
+      "areej"
+    ]
+  },
+  {
+    "ar": "أَمَل",
+    "gender": "girl",
+    "aliases": [
+      "amel",
+      "amal"
+    ]
+  },
+  {
+    "ar": "أَمَانِي",
+    "gender": "girl",
+    "aliases": [
+      "amani",
+      "amany"
+    ]
+  },
+  {
+    "ar": "بَثِينَة",
+    "gender": "girl",
+    "aliases": [
+      "buthaina",
+      "boutheina",
+      "bothaina"
+    ]
+  },
+  {
+    "ar": "بَسْمَة",
+    "gender": "girl",
+    "aliases": [
+      "basma",
+      "besma"
+    ]
+  },
+  {
+    "ar": "بُشْرَى",
+    "gender": "girl",
+    "aliases": [
+      "bouchra",
+      "bushra"
+    ]
+  },
+  {
+    "ar": "تَسْنِيم",
+    "gender": "girl",
+    "aliases": [
+      "tasnim",
+      "tasnime",
+      "tasneem"
+    ]
+  },
+  {
+    "ar": "تَالَا",
+    "gender": "girl",
+    "aliases": [
+      "tala",
+      "talla"
+    ]
+  },
+  {
+    "ar": "ثُرَيَّا",
+    "gender": "girl",
+    "aliases": [
+      "thuraya",
+      "thouraya",
+      "soraya"
+    ]
+  },
+  {
+    "ar": "جَنَّة",
+    "gender": "girl",
+    "aliases": [
+      "janna",
+      "jannah",
+      "djanna"
+    ]
+  },
+  {
+    "ar": "جَمِيلَة",
+    "gender": "girl",
+    "aliases": [
+      "jamila",
+      "djamila",
+      "gamila"
+    ]
+  },
+  {
+    "ar": "جُورِي",
+    "gender": "girl",
+    "aliases": [
+      "jouri",
+      "jory",
+      "juri"
+    ]
+  },
+  {
+    "ar": "جُودِي",
+    "gender": "girl",
+    "aliases": [
+      "joudi",
+      "judi",
+      "jody"
+    ]
+  },
+  {
+    "ar": "حَلِيمَة",
+    "gender": "girl",
+    "aliases": [
+      "halima",
+      "halimah"
+    ]
+  },
+  {
+    "ar": "حَنَان",
+    "gender": "girl",
+    "aliases": [
+      "hanane",
+      "hanan",
+      "hanen"
+    ]
+  },
+  {
+    "ar": "حَوْرَاء",
+    "gender": "girl",
+    "aliases": [
+      "hawra",
+      "haoura"
+    ]
+  },
+  {
+    "ar": "خَوْلَة",
+    "gender": "girl",
+    "aliases": [
+      "khaoula",
+      "khawla",
+      "khoulah"
+    ]
+  },
+  {
+    "ar": "دِيمَا",
+    "gender": "girl",
+    "aliases": [
+      "dima",
+      "deema"
+    ]
+  },
+  {
+    "ar": "رَبَاب",
+    "gender": "girl",
+    "aliases": [
+      "rabab",
+      "rabeb"
+    ]
+  },
+  {
+    "ar": "رَجَاء",
+    "gender": "girl",
+    "aliases": [
+      "raja",
+      "rajaa",
+      "rajae"
+    ]
+  },
+  {
+    "ar": "رَشَا",
+    "gender": "girl",
+    "aliases": [
+      "racha",
+      "rasha"
+    ]
+  },
+  {
+    "ar": "رَغَد",
+    "gender": "girl",
+    "aliases": [
+      "raghad",
+      "raghd"
+    ]
+  },
+  {
+    "ar": "رَمَاء",
+    "gender": "girl",
+    "aliases": [
+      "rama"
+    ]
+  },
+  {
+    "ar": "رِيم",
+    "gender": "girl",
+    "aliases": [
+      "rim",
+      "reem",
+      "rym"
+    ]
+  },
+  {
+    "ar": "رِيمَا",
+    "gender": "girl",
+    "aliases": [
+      "rima",
+      "reema"
+    ]
+  },
+  {
+    "ar": "زَهْرَاء",
+    "gender": "girl",
+    "aliases": [
+      "zahra",
+      "zahraa",
+      "zahrae",
+      "zohra"
+    ]
+  },
+  {
+    "ar": "سَمَاء",
+    "gender": "girl",
+    "aliases": [
+      "sama",
+      "samaa"
+    ]
+  },
+  {
+    "ar": "سَمَاح",
+    "gender": "girl",
+    "aliases": [
+      "samah",
+      "sameh"
+    ]
+  },
+  {
+    "ar": "سَمَر",
+    "gender": "girl",
+    "aliases": [
+      "samar",
+      "samer"
+    ]
+  },
+  {
+    "ar": "سَمِيرَة",
+    "gender": "girl",
+    "aliases": [
+      "samira",
+      "sameera"
+    ]
+  },
+  {
+    "ar": "سِنَاء",
+    "gender": "girl",
+    "aliases": [
+      "sana",
+      "sanaa",
+      "sanae"
+    ]
+  },
+  {
+    "ar": "سُنْدُس",
+    "gender": "girl",
+    "aliases": [
+      "sondos",
+      "sundus",
+      "sondous"
+    ]
+  },
+  {
+    "ar": "سُهَى",
+    "gender": "girl",
+    "aliases": [
+      "soha",
+      "suha",
+      "souha"
+    ]
+  },
+  {
+    "ar": "سِيْرِين",
+    "gender": "girl",
+    "aliases": [
+      "sirine",
+      "syrine",
+      "cyrine",
+      "sireen"
+    ]
+  },
+  {
+    "ar": "شَادِيَة",
+    "gender": "girl",
+    "aliases": [
+      "chadia",
+      "shadia"
+    ]
+  },
+  {
+    "ar": "شَيْمَاء",
+    "gender": "girl",
+    "aliases": [
+      "chaima",
+      "shaima",
+      "chaimaa",
+      "chaimae",
+      "shayma"
+    ]
+  },
+  {
+    "ar": "صَفَاء",
+    "gender": "girl",
+    "aliases": [
+      "safa",
+      "safaa",
+      "safae"
+    ]
+  },
+  {
+    "ar": "صُوفِيَا",
+    "gender": "girl",
+    "aliases": [
+      "sofia",
+      "sophia",
+      "safiya",
+      "safia"
+    ]
+  },
+  {
+    "ar": "ضُحَى",
+    "gender": "girl",
+    "aliases": [
+      "doha",
+      "duha",
+      "douha"
+    ]
+  },
+  {
+    "ar": "عَبِير",
+    "gender": "girl",
+    "aliases": [
+      "abir",
+      "abeer"
+    ]
+  },
+  {
+    "ar": "عَلْيَاء",
+    "gender": "girl",
+    "aliases": [
+      "alya",
+      "alia",
+      "alyaa",
+      "aliyah"
+    ]
+  },
+  {
+    "ar": "غَادَة",
+    "gender": "girl",
+    "aliases": [
+      "ghada",
+      "rada"
+    ]
+  },
+  {
+    "ar": "فَرَح",
+    "gender": "girl",
+    "aliases": [
+      "farah",
+      "farrah"
+    ]
+  },
+  {
+    "ar": "فَيْرُوز",
+    "gender": "girl",
+    "aliases": [
+      "fairouz",
+      "fairuz",
+      "fayrouz"
+    ]
+  },
+  {
+    "ar": "كَرِيمَة",
+    "gender": "girl",
+    "aliases": [
+      "karima",
+      "kareema"
+    ]
+  },
+  {
+    "ar": "كَوْثَر",
+    "gender": "girl",
+    "aliases": [
+      "kaouthar",
+      "kawthar",
+      "kauther",
+      "kawtar"
+    ]
+  },
+  {
+    "ar": "مَرْوَة",
+    "gender": "girl",
+    "aliases": [
+      "marwa",
+      "meroua",
+      "maroua"
+    ]
+  },
+  {
+    "ar": "مَلِيكَة",
+    "gender": "girl",
+    "aliases": [
+      "malika",
+      "melika"
+    ]
+  },
+  {
+    "ar": "مَيّ",
+    "gender": "girl",
+    "aliases": [
+      "mai",
+      "may"
+    ]
+  },
+  {
+    "ar": "نَعِيمَة",
+    "gender": "girl",
+    "aliases": [
+      "naima",
+      "naimah"
+    ]
+  },
+  {
+    "ar": "نُهَى",
+    "gender": "girl",
+    "aliases": [
+      "noha",
+      "nuha",
+      "nouha"
+    ]
+  },
+  {
+    "ar": "وِدَاد",
+    "gender": "girl",
+    "aliases": [
+      "widad",
+      "ouidad"
+    ]
+  },
+  {
+    "ar": "وِفَاق",
+    "gender": "girl",
+    "aliases": [
+      "wifaq",
+      "wifek"
+    ]
+  },
+  {
+    "ar": "يُسْرَى",
+    "gender": "girl",
+    "aliases": [
+      "yousra",
+      "yusra",
+      "yosra"
+    ]
+  },
+  {
+    "ar": "آسِيَا",
+    "gender": "girl",
+    "aliases": [
+      "assia",
+      "asia",
+      "asiya",
+      "asya"
+    ]
+  },
+  {
+    "ar": "رَيَانَة",
+    "gender": "girl",
+    "aliases": [
+      "rayana"
+    ]
+  },
+  {
+    "ar": "سِيدْرَا",
+    "gender": "girl",
+    "aliases": [
+      "sidra",
+      "sedra"
+    ]
+  },
+  {
+    "ar": "غِزْلَان",
+    "gender": "girl",
+    "aliases": [
+      "ghizlane",
+      "ghizlaine",
+      "ghazlan"
+    ]
+  },
+  {
+    "ar": "نَادِيَة",
+    "gender": "girl",
+    "aliases": [
+      "nadia",
+      "nadya"
+    ]
+  },
+  {
+    "ar": "رُقَيَّة",
+    "gender": "girl",
+    "aliases": [
+      "rokaya",
+      "ruqayyah",
+      "rokia",
+      "roukaya"
+    ]
+  },
+  {
+    "ar": "حَسْنَاء",
+    "gender": "girl",
+    "aliases": [
+      "hasna",
+      "hasnaa",
+      "hasnae"
+    ]
+  },
+  {
+    "ar": "زِينَة",
+    "gender": "girl",
+    "aliases": [
+      "zina",
+      "zeina",
+      "zeena"
+    ]
+  },
+  {
+    "ar": "عَزِيزَة",
+    "gender": "girl",
+    "aliases": [
+      "aziza",
+      "azeeza"
+    ]
+  },
+  {
+    "ar": "لَطِيفَة",
+    "gender": "girl",
+    "aliases": [
+      "latifa",
+      "lateefa"
+    ]
+  },
+  {
+    "ar": "صَبْرِين",
+    "gender": "girl",
+    "aliases": [
+      "sabrine",
+      "sabreen",
+      "sabrin"
+    ]
+  },
+  {
+    "ar": "أُنْس",
+    "gender": "girl",
+    "aliases": [
+      "ons",
+      "ouns",
+      "uns"
+    ]
+  },
+  {
+    "ar": "فِرْدَوْس",
+    "gender": "girl",
+    "aliases": [
+      "firdaous",
+      "ferdaous",
+      "firdaws"
+    ]
+  },
+  {
+    "ar": "إِيْلَاف",
+    "gender": "girl",
+    "aliases": [
+      "ilaf",
+      "elaf",
+      "eylaf"
+    ]
+  },
+  {
+    "ar": "مَيْسَاء",
+    "gender": "girl",
+    "aliases": [
+      "maissa",
+      "mayssa",
+      "maysaa"
+    ]
+  },
+  {
+    "ar": "لُبْنَى",
+    "gender": "girl",
+    "aliases": [
+      "loubna",
+      "lubna",
+      "lobna"
+    ]
+  },
+  {
+    "ar": "نُوَال",
+    "gender": "girl",
+    "aliases": [
+      "nawal",
+      "naoual",
+      "naouel"
+    ]
+  },
+  {
+    "ar": "سُعَاد",
+    "gender": "girl",
+    "aliases": [
+      "souad",
+      "suad",
+      "soad"
+    ]
+  },
+  {
+    "ar": "أَحْلَام",
+    "gender": "girl",
+    "aliases": [
+      "ahlem",
+      "ahlam"
+    ]
+  },
+  {
+    "ar": "غَالِيَة",
+    "gender": "girl",
+    "aliases": [
+      "ghalia",
+      "ghalya"
+    ]
+  },
+  {
+    "ar": "عَلِيَّة",
+    "gender": "girl",
+    "aliases": [
+      "aliya",
+      "aliaa"
+    ]
+  },
+  {
+    "ar": "نُورَا",
+    "gender": "girl",
+    "aliases": [
+      "noura",
+      "nora",
+      "nura"
+    ]
+  },
+  {
+    "ar": "هِبَة",
+    "gender": "girl",
+    "aliases": [
+      "hiba",
+      "heba"
+    ]
+  },
+  {
+    "ar": "دَعَاء",
+    "gender": "girl",
+    "aliases": [
+      "douaa",
+      "duaa",
+      "doaa"
+    ]
+  },
+  {
+    "ar": "شَهِينَاز",
+    "gender": "girl",
+    "aliases": [
+      "chahinaz",
+      "shahinaz"
+    ]
+  },
+  {
+    "ar": "وَرْد",
+    "gender": "girl",
+    "aliases": [
+      "ward"
+    ]
+  },
+  {
+    "ar": "رَحْمَة",
+    "gender": "girl",
+    "aliases": [
+      "rahma",
+      "rahmah"
+    ]
+  },
+  {
+    "ar": "آلَاء",
+    "gender": "girl",
+    "aliases": [
+      "alaa",
+      "alae",
+      "ala"
+    ]
+  },
+  {
+    "ar": "سِيرَا",
+    "gender": "girl",
+    "aliases": [
+      "sera",
+      "sira"
+    ]
+  },
+  {
+    "ar": "مِيْرَا",
+    "gender": "girl",
+    "aliases": [
+      "mira",
+      "meera"
+    ]
+  },
+  {
+    "ar": "إِيْلِين",
+    "gender": "girl",
+    "aliases": [
+      "elin",
+      "aylin",
+      "eylin"
+    ]
+  },
+  {
+    "ar": "نَيْلَا",
+    "gender": "girl",
+    "aliases": [
+      "naila",
+      "nayla",
+      "neila"
+    ]
+  }
+]

@@ -70,6 +70,51 @@ def _load_seed_stories() -> list:
     return []
 
 
+_NAMES_KB_INDEX = None
+
+
+def _resolve_arabic_name(raw_name: str) -> tuple[str, str]:
+    """Return (canonical_arabic_name, gender) from deterministic arabic_names_kb.json."""
+    global _NAMES_KB_INDEX
+    if _NAMES_KB_INDEX is None:
+        idx = {}
+        kb_path = Path(__file__).resolve().parent / "arabic_names_kb.json"
+        if kb_path.exists():
+            try:
+                for entry in json.loads(kb_path.read_text(encoding="utf-8")):
+                    ar = (entry.get("ar") or "").strip()
+                    gender = (entry.get("gender") or "").strip()
+                    if not ar:
+                        continue
+                    idx[ar] = (ar, gender)
+                    plain_ar = re.sub(r"[\u064B-\u065F\u0670]", "", ar)
+                    idx[plain_ar] = (ar, gender)
+                    for alias in entry.get("aliases", []):
+                        key = str(alias).strip().lower()
+                        if key:
+                            idx[key] = (ar, gender)
+            except Exception as exc:
+                print(f"Failed to load arabic_names_kb.json: {exc}")
+        _NAMES_KB_INDEX = idx
+
+    cleaned = (raw_name or "سَامِي").strip()[:40]
+    lookup = cleaned.lower()
+    # Accent-insensitive check (e.g. inès -> ines)
+    lookup_ascii = (
+        lookup.replace("è", "e").replace("é", "e").replace("ê", "e")
+        .replace("ë", "e").replace("ï", "i").replace("î", "i")
+        .replace("à", "a").replace("â", "a").replace("ü", "u")
+    )
+    if lookup in _NAMES_KB_INDEX:
+        return _NAMES_KB_INDEX[lookup]
+    if lookup_ascii in _NAMES_KB_INDEX:
+        return _NAMES_KB_INDEX[lookup_ascii]
+    plain = re.sub(r"[\u064B-\u065F\u0670]", "", cleaned)
+    if plain in _NAMES_KB_INDEX:
+        return _NAMES_KB_INDEX[plain]
+    return cleaned, ""
+
+
 PLAN_LIMITS = {
     "free":   {"max_children": 1, "max_letters": 3,  "ai_stories_per_month": 2},
     "plus":   {"max_children": 3, "max_letters": 28, "ai_stories_per_month": 10},
@@ -478,17 +523,20 @@ def _generate_story(
     avoid_titles: list | None = None,
 ) -> dict:
     raw_name = (child_name or "سَامِي").strip()[:40]
-    canonical_names = {
-        "yomna": "يُمْنَى", "youmna": "يُمْنَى", "yumna": "يُمْنَى", "yamna": "يُمْنَى",
-        "sami": "سَامِي", "samy": "سَامِي",
-        "emina": "أَمِينَة", "amina": "أَمِينَة", "emna": "أَمِينَة", "amna": "أَمِينَة",
-        "lina": "لِينَا", "leena": "لِينَا",
-        "salma": "سَلْمَى", "sarah": "سَارَة", "sara": "سَارَة",
-        "adam": "آدَم", "omar": "عُمَر", "youssef": "يُوسُف", "yusuf": "يُوسُف",
-        "karim": "كَرِيم", "amir": "أَمِير", "aya": "آيَة", "nour": "نُور", "malak": "مَلَاك",
-    }
-    name = canonical_names.get(raw_name.lower(), raw_name)
-    name_rule = f" Always spell the hero's Arabic name EXACTLY as '{name}' (do not alter its spelling)."
+    name, hero_gender = _resolve_arabic_name(raw_name)
+    gender_rule = (
+        " The hero is FEMALE — strictly use feminine Arabic verbs, adjectives, and pronouns."
+        if hero_gender == "girl"
+        else (
+            " The hero is MALE — strictly use masculine Arabic verbs, adjectives, and pronouns."
+            if hero_gender == "boy"
+            else ""
+        )
+    )
+    name_rule = (
+        f" Always spell the hero's Arabic name EXACTLY as '{name}' (do not alter its letters or diacritics)."
+        + gender_rule
+    )
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
 
     lang_key = (story_language or "ar").strip().lower()
