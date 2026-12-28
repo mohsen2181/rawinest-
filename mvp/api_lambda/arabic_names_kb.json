@@ -258,5 +258,17 @@
   {"ar": "سِيرَا", "gender": "girl", "aliases": ["sera", "sira"]},
   {"ar": "مِيْرَا", "gender": "girl", "aliases": ["mira", "meera"]},
   {"ar": "إِيْلِين", "gender": "girl", "aliases": ["elin", "aylin", "eylin"]},
-  {"ar": "نَيْلَا", "gender": "girl", "aliases": ["naila", "nayla", "neila"]}
+  {"ar": "نَيْلَا", "gender": "girl", "aliases": ["naila", "nayla", "neila"]},
+  {"ar": "إِيفَا", "gender": "girl", "aliases": ["eva", "éva", "eava"]},
+  {"ar": "إِيمَا", "gender": "girl", "aliases": ["emma", "ema"]},
+  {"ar": "مِيلَا", "gender": "girl", "aliases": ["mila", "meela"]},
+  {"ar": "إِيلَا", "gender": "girl", "aliases": ["ella", "ela"]},
+  {"ar": "لِيَا", "gender": "girl", "aliases": ["lea", "léa", "lia", "leah"]},
+  {"ar": "دِينَا", "gender": "girl", "aliases": ["dina", "deena"]},
+  {"ar": "تَالِيَا", "gender": "girl", "aliases": ["talia", "talya"]},
+  {"ar": "لُونَا", "gender": "girl", "aliases": ["luna", "louna"]},
+  {"ar": "نِينَا", "gender": "girl", "aliases": ["nina", "neena"]},
+  {"ar": "كَايْلَا", "gender": "girl", "aliases": ["kayla", "kaila"]},
+  {"ar": "يَانِيس", "gender": "boy", "aliases": ["yanis", "yannis", "ianis"]},
+  {"ar": "نَائِل", "gender": "boy", "aliases": ["nael", "naël", "nail"]}
 ]
