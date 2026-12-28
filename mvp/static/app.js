@@ -3744,7 +3744,13 @@ async function init() {
     $("mvEndCard")?.classList.add("hidden");
     $("mvSubAr")?.classList.remove("hidden");
     $("mvSubTr")?.classList.remove("hidden");
-    if ($("mvImg")) $("mvImg").src = sc.illustration_url || storyCoverUrl(story);
+    if ($("mvImg")) {
+      const mvImg = $("mvImg");
+      mvImg.classList.remove("mv-fade-in");
+      void mvImg.offsetWidth;
+      mvImg.src = sc.illustration_url || storyCoverUrl(story);
+      mvImg.classList.add("mv-fade-in");
+    }
     if ($("mvSubTr")) $("mvSubTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
     renderMovieDots(scenes.length, idx);
 
@@ -3766,6 +3772,153 @@ async function init() {
     }
   }
 
+  function renderMovieParticles(topic) {
+    const box = $("mvParticles");
+    if (!box) return;
+    const pool = {
+      space: ["✨", "⭐", "🌟", "·"],
+      ocean: ["🫧", "💧", "✨", "·"],
+      nature: ["🌸", "🦋", "🍃", "✨"],
+      animals: ["🦋", "🌿", "✨", "·"],
+    }[topic] || ["✨", "⭐", "·"];
+    let html = "";
+    for (let i = 0; i < 12; i++) {
+      const sym = pool[i % pool.length];
+      const left = 6 + ((i * 8.3) % 88);
+      const dur = 6 + (i % 5) * 1.4;
+      const delay = -(i * 0.9);
+      const sz = sym === "·" ? "1.6rem" : (0.9 + (i % 3) * 0.25).toFixed(2) + "rem";
+      html += `<span class="mv-p" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;font-size:${sz}">${sym}</span>`;
+    }
+    box.innerHTML = html;
+  }
+
+  async function exportMovieKeepsakeClip() {
+    const btn = $("mvSaveVideoBtn");
+    const story = state.activeStory;
+    if (!story || !btn) return;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+      alert("Video export works best in Chrome, Edge, or Firefox on desktop.");
+      return;
+    }
+    const origLbl = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "⏳ Rendering...";
+    try {
+      const sc = (story.scenes || [])[movieIdx] || (story.scenes || [])[0];
+      if (!sc) throw new Error("No scene");
+      const text = state.showTashkeel ? (sc.text_ar_tashkeel || sc.text_ar_plain) : (sc.text_ar_plain || sc.text_ar_tashkeel);
+      const voice = $("voiceSelect")?.value || "Hala";
+
+      const ttsRes = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, voice, mode: "story" }),
+      });
+      const ttsJson = ttsRes.ok ? await ttsRes.json() : {};
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1280;
+      canvas.height = 720;
+      const ctx = canvas.getContext("2d");
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      await new Promise((res) => {
+        img.onload = res;
+        img.onerror = res;
+        img.src = sc.illustration_url || storyCoverUrl(story);
+      });
+
+      const stream = canvas.captureStream(24);
+      let audioEl = null;
+      let audioCtx = null;
+      if (ttsJson.audio_url) {
+        audioEl = new Audio(ttsJson.audio_url);
+        audioEl.crossOrigin = "anonymous";
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const srcNode = audioCtx.createMediaElementSource(audioEl);
+          const dest = audioCtx.createMediaStreamDestination();
+          srcNode.connect(dest);
+          srcNode.connect(audioCtx.destination);
+          dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+        } catch {}
+      }
+
+      const chunks = [];
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus") ? "video/webm;codecs=vp9,opus" : "video/webm" });
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const doneP = new Promise((res) => { rec.onstop = res; });
+      const titleTr = story.title_translations?.[state.lang] || story.title_translations?.en || "RawiNest Story";
+      const snippet = (text || "").slice(0, 110) + ((text || "").length > 110 ? "…" : "");
+
+      const drawFrame = (progress) => {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, 1280, 720);
+        const scale = 1.0 + progress * 0.08;
+        const dw = 1280 * scale;
+        const dh = 720 * scale;
+        try { ctx.drawImage(img, (1280 - dw) / 2, (720 - dh) / 2, dw, dh); } catch {}
+        const grad = ctx.createLinearGradient(0, 440, 0, 720);
+        grad.addColorStop(0, "rgba(15,23,42,0)");
+        grad.addColorStop(1, "rgba(15,23,42,0.88)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 440, 1280, 280);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 28px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`🪺 RawiNest · ${titleTr}`, 640, 560);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 36px Amiri, serif";
+        ctx.direction = "rtl";
+        ctx.fillText(snippet, 640, 628, 1160);
+        ctx.direction = "ltr";
+      };
+
+      rec.start();
+      const startTs = performance.now();
+      let maxMs = 6000;
+      if (audioEl) {
+        await audioEl.play().catch(() => {});
+        if (audioEl.duration && isFinite(audioEl.duration)) {
+          maxMs = Math.min(25000, Math.max(4000, audioEl.duration * 1000));
+        }
+      }
+
+      const loop = (now) => {
+        const elapsed = now - startTs;
+        drawFrame(Math.min(1, elapsed / maxMs));
+        if (elapsed < maxMs && (!audioEl || !audioEl.ended)) {
+          requestAnimationFrame(loop);
+        } else {
+          rec.stop();
+        }
+      };
+      requestAnimationFrame(loop);
+      await doneP;
+      if (audioEl) audioEl.pause();
+      if (audioCtx) audioCtx.close().catch(() => {});
+
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(story.story_id || "rawinest-story")}-scene-${movieIdx + 1}.webm`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      btn.textContent = "✅ Saved!";
+      setTimeout(() => { btn.textContent = origLbl; btn.disabled = false; }, 1800);
+    } catch {
+      btn.textContent = origLbl;
+      btn.disabled = false;
+      alert("Could not export video clip in this browser.");
+    }
+  }
+
+  $("mvSaveVideoBtn")?.addEventListener("click", exportMovieKeepsakeClip);
+
   $("playMovieBtn")?.addEventListener("click", () => {
     const story = state.activeStory;
     if (!story) return;
@@ -3774,6 +3927,7 @@ async function init() {
     moviePaused = false;
     if ($("mvTitleTr")) $("mvTitleTr").textContent = story.title_translations?.[state.lang] || story.title_translations?.en || "";
     if ($("mvToggleBtn")) $("mvToggleBtn").textContent = "⏸";
+    renderMovieParticles(story.topic || "space");
     $("movieModal")?.classList.remove("hidden");
     playMovieScene(state.sceneIndex || 0);
   });

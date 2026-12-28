@@ -1456,6 +1456,44 @@ body {
 .pm-menu-item:hover { background: #eefaf8; }
 .pm-menu-item.active { background: #e3f6f4; font-weight: 800; color: #0f4c4c; }
 .pm-menu-item small { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+/* Movie Mode ambient theme particles, smooth cross-fade & Save Video button */
+.movie-art-wrap { position: relative; overflow: hidden; }
+.mv-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.mv-p {
+  position: absolute;
+  bottom: -24px;
+  font-size: 1.25rem;
+  opacity: 0.72;
+  animation: mvFloat linear infinite;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+@keyframes mvFloat {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.8; }
+  100% { transform: translateY(-420px) translateX(18px) rotate(18deg); opacity: 0; }
+}
+.mv-fade-in { animation: mvFade 0.55s ease-out; }
+@keyframes mvFade {
+  from { opacity: 0.25; transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
+}
+.mv-save-btn {
+  margin-left: auto;
+  background: rgba(253, 224, 71, 0.16);
+  color: #fde68a;
+  border: 1.5px solid rgba(253, 224, 71, 0.45);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+.mv-save-btn:hover { background: rgba(253, 224, 71, 0.28); transform: translateY(-1px); }
+.mv-save-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 /* Bedtime Mode — cozy warm-dark high-contrast evening reading theme */
 body.bedtime-mode #readerView {
   background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
