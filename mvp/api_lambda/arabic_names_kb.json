@@ -133,7 +133,7 @@
   {"ar": "آيَة", "gender": "girl", "aliases": ["aya", "ayah", "aia"]},
   {"ar": "كَنْزَة", "gender": "girl", "aliases": ["kenza", "kanza"]},
   {"ar": "أَمِيرَة", "gender": "girl", "aliases": ["amira", "ameera", "emyra"]},
-  {"ar": "يَاسَمِين", "gender": "girl", "aliases": ["yasmine", "yasmin", "jasmine", "yasmeen", "yassmine"]},
+  {"ar": "يَاسَمِين", "gender": "girl", "aliases": ["yasmine", "yasmin", "jasmine", "jasmeen", "jasmin", "yasmeen", "yassmine", "yasmina", "jasmina"]},
   {"ar": "مَلَاك", "gender": "girl", "aliases": ["malak", "malek", "melak"]},
   {"ar": "فَاطِمَة", "gender": "girl", "aliases": ["fatima", "fatma", "fatimah", "fatim"]},
   {"ar": "خَدِيجَة", "gender": "girl", "aliases": ["khadija", "khadidja", "khadijah"]},
