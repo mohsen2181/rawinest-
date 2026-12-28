@@ -1142,25 +1142,33 @@ select, input[type="text"], input[type="password"] {
 }
 .ad-vowel-btn {
   width: 100%;
-  min-height: 76px;
-  padding: 8px 4px 7px;
+  min-height: 108px;
+  padding: 18px 6px 12px;
   border: 1.5px solid #ece3c6;
-  border-radius: 14px;
+  border-radius: 16px;
   background: #ffffff;
   color: #163e40;
   font-family: "Amiri", serif;
-  font-size: 2rem;
+  font-size: 1.9rem;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.65;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 8px;
   cursor: pointer;
+  overflow: visible;
   transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
-.ad-vowel-btn .av-glyph { display: block; line-height: 1.45; }
+.ad-vowel-btn .av-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  line-height: 1.75;
+  padding: 4px 0;
+}
 .ad-vowel-btn .av-name {
   font-family: "Cairo", "Amiri", sans-serif;
   font-size: 0.72rem;
