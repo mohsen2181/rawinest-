@@ -1616,8 +1616,25 @@ body.bedtime-mode #bedtimeBtn { background: #fde68a !important; color: #1e1b4b !
   font-weight: 800;
   box-shadow: 0 3px 8px rgba(124, 93, 247, 0.22);
 }
-.create-more-details > summary .cm-toggle-pill::after { content: "Show ▾"; }
-.create-more-details[open] > summary .cm-toggle-pill::after { content: "Hide ▴"; }
+.create-more-details > summary .cm-toggle-pill::after { content: attr(data-show); }
+.create-more-details[open] > summary .cm-toggle-pill::after { content: attr(data-hide); }
+.sidebar-signout { color: #b91c1c !important; margin-top: 4px; }
+.sidebar-signout:hover { background: #fef2f2 !important; color: #991b1b !important; }
+.who-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.who-head-row .who-title { margin-bottom: 0; }
+.who-signout-btn {
+  border: 1.5px solid #fecaca;
+  background: #fff5f5;
+  color: #b91c1c;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.who-signout-btn:hover { background: #fee2e2; transform: translateY(-1px); }
 .create-more-details[open] > summary {
   border-bottom: 1.5px solid #ddd6fe;
   background: rgba(255, 255, 255, 0.55);

@@ -408,7 +408,7 @@
       </div>
     </section>
 
-    <section class="pricing-section" id="pricing">
+    <section class="pricing-section hidden" id="pricing" aria-hidden="true">
       <div class="pricing-head">
         <h2 id="prTitle">Simple, family-friendly pricing</h2>
         <p id="prSub">Try RawiNest free during our beta. No credit card required.</p>
@@ -503,9 +503,10 @@
           <button type="submit" id="authSignInBtn" class="btn" style="background:#fff;color:#0f7e78">Sign In</button>
           <button type="button" id="authSignUpBtn" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border:1.5px solid rgba(255,255,255,0.75)">Create Account</button>
         </form>
-        <div id="authCodeRow" class="wl-form hidden" style="max-width:420px;margin:12px auto 0">
-          <input type="text" id="authCode" placeholder="6-digit email verification code" inputmode="numeric" />
+        <div id="authCodeRow" class="wl-form hidden" style="max-width:520px;margin:12px auto 0">
+          <input type="text" id="authCode" placeholder="6-digit email verification code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
           <button type="button" id="authVerifyBtn" class="btn" style="background:#f5b700;color:#182b2d">Verify Code</button>
+          <button type="button" id="authResendBtn" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border:1.5px solid rgba(255,255,255,0.75)">Resend Code</button>
         </div>
       </div>
 
@@ -839,6 +840,10 @@
       if (asu && t.authSignUp) asu.textContent = t.authSignUp;
       const avb = document.getElementById("authVerifyBtn");
       if (avb && t.authVerify) avb.textContent = t.authVerify;
+      const arb = document.getElementById("authResendBtn");
+      if (arb && t.authResend) arb.textContent = t.authResend;
+      const aci = document.getElementById("authCode");
+      if (aci && t.authCodePh) aci.placeholder = t.authCodePh;
       const aoa = document.getElementById("authOpenAppBtn");
       if (aoa && t.authOpen) aoa.textContent = t.authOpen;
       const aso = document.getElementById("authSignOutBtn");
@@ -1298,17 +1303,155 @@
     const COGNITO_ENDPOINT = `https://cognito-idp.${COGNITO_REGION}.amazonaws.com/`;
 
     async function cognitoCall(target, payload) {
-      const resp = await fetch(COGNITO_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-amz-json-1.1",
-          "X-Amz-Target": `AWSCognitoIdentityProviderService.${target}`,
-        },
-        body: JSON.stringify(payload),
-      });
+      let resp;
+      try {
+        resp = await fetch(COGNITO_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-amz-json-1.1",
+            "X-Amz-Target": `AWSCognitoIdentityProviderService.${target}`,
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        const netErr = new Error("Network error. Please check your internet connection.");
+        netErr.code = "NetworkError";
+        throw netErr;
+      }
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data.message || data.__type || "Auth failed");
+      if (!resp.ok) {
+        const rawType = String(data.__type || "");
+        const code = rawType.includes("#") ? rawType.split("#").pop() : rawType;
+        const err = new Error(data.message || code || "Auth failed");
+        err.code = code;
+        throw err;
+      }
       return data;
+    }
+
+    const AUTH_MSG = {
+      en: {
+        signingIn: "Signing in...",
+        creating: "Creating your account...",
+        verifying: "Verifying your code...",
+        resending: "Sending a new verification code...",
+        welcome: "🎉 Welcome! Opening your library...",
+        checkEmail: "📩 Check your email for the 6-digit verification code (check Spam too).",
+        resent: "📨 A new 6-digit code was sent to your email.",
+        verified: "✅ Email verified! Signing you in...",
+        signedOut: "Signed out.",
+        badEmail: "Please enter a valid email address.",
+        badPass: "Password must be at least 8 characters and include a number.",
+        needCode: "Please enter the 6-digit verification code from your email.",
+        needEmailFirst: "Enter your email address above first.",
+        UserNotConfirmedException: "Please verify your email first. Enter the 6-digit code below (or click Resend Code).",
+        NotAuthorizedException: "Incorrect email or password. Please try again.",
+        UserNotFoundException: "No account found with this email. Click Create Account to get started.",
+        UsernameExistsException: "An account with this email already exists. Click Sign In instead.",
+        InvalidPasswordException: "Password must be at least 8 characters and include a number.",
+        CodeMismatchException: "That verification code doesn't match. Please double-check and try again.",
+        ExpiredCodeException: "That code has expired. Click Resend Code to get a fresh one.",
+        LimitExceededException: "Too many attempts. Please wait a minute and try again.",
+        TooManyRequestsException: "Too many requests. Please wait a moment and try again.",
+        NetworkError: "Connection error. Please check your internet and try again.",
+      },
+      fr: {
+        signingIn: "Connexion en cours...",
+        creating: "Création de votre compte...",
+        verifying: "Vérification du code...",
+        resending: "Envoi d'un nouveau code...",
+        welcome: "🎉 Bienvenue ! Ouverture de votre bibliothèque...",
+        checkEmail: "📩 Vérifiez vos e-mails pour le code à 6 chiffres (pensez aux spams).",
+        resent: "📨 Un nouveau code à 6 chiffres a été envoyé.",
+        verified: "✅ E-mail vérifié ! Connexion en cours...",
+        signedOut: "Déconnecté.",
+        badEmail: "Veuillez saisir une adresse e-mail valide.",
+        badPass: "Le mot de passe doit contenir au moins 8 caractères et un chiffre.",
+        needCode: "Veuillez saisir le code à 6 chiffres reçu par e-mail.",
+        needEmailFirst: "Saisissez d'abord votre adresse e-mail ci-dessus.",
+        UserNotConfirmedException: "Veuillez d'abord vérifier votre e-mail. Entrez le code à 6 chiffres ci-dessous (ou cliquez sur Renvoyer).",
+        NotAuthorizedException: "E-mail ou mot de passe incorrect. Veuillez réessayer.",
+        UserNotFoundException: "Aucun compte trouvé avec cet e-mail. Cliquez sur Créer un compte.",
+        UsernameExistsException: "Un compte existe déjà avec cet e-mail. Cliquez sur Connexion.",
+        InvalidPasswordException: "Le mot de passe doit contenir au moins 8 caractères et un chiffre.",
+        CodeMismatchException: "Ce code ne correspond pas. Vérifiez et réessayez.",
+        ExpiredCodeException: "Ce code a expiré. Cliquez sur Renvoyer le code.",
+        LimitExceededException: "Trop de tentatives. Patientez une minute et réessayez.",
+        TooManyRequestsException: "Trop de requêtes. Patientez un instant et réessayez.",
+        NetworkError: "Erreur réseau. Vérifiez votre connexion internet.",
+      },
+      de: {
+        signingIn: "Anmeldung läuft...",
+        creating: "Konto wird erstellt...",
+        verifying: "Code wird geprüft...",
+        resending: "Neuer Code wird gesendet...",
+        welcome: "🎉 Willkommen! Deine Bibliothek öffnet sich...",
+        checkEmail: "📩 Prüfe deine E-Mails für den 6-stelligen Code (auch Spam-Ordner).",
+        resent: "📨 Ein neuer 6-stelliger Code wurde gesendet.",
+        verified: "✅ E-Mail bestätigt! Anmeldung läuft...",
+        signedOut: "Abgemeldet.",
+        badEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
+        badPass: "Das Passwort muss mindestens 8 Zeichen und eine Zahl enthalten.",
+        needCode: "Bitte gib den 6-stelligen Code aus deiner E-Mail ein.",
+        needEmailFirst: "Bitte gib zuerst oben deine E-Mail-Adresse ein.",
+        UserNotConfirmedException: "Bitte bestätige zuerst deine E-Mail. Gib den Code unten ein (oder klicke Code erneut senden).",
+        NotAuthorizedException: "E-Mail oder Passwort ist falsch. Bitte erneut versuchen.",
+        UserNotFoundException: "Kein Konto mit dieser E-Mail gefunden. Klicke auf Konto erstellen.",
+        UsernameExistsException: "Ein Konto mit dieser E-Mail existiert bereits. Klicke auf Anmelden.",
+        InvalidPasswordException: "Das Passwort muss mindestens 8 Zeichen und eine Zahl enthalten.",
+        CodeMismatchException: "Dieser Code stimmt nicht. Bitte prüfe ihn und versuche es erneut.",
+        ExpiredCodeException: "Dieser Code ist abgelaufen. Klicke auf Code erneut senden.",
+        LimitExceededException: "Zu viele Versuche. Bitte warte eine Minute.",
+        TooManyRequestsException: "Zu viele Anfragen. Bitte warte kurz.",
+        NetworkError: "Verbindungsfehler. Bitte prüfe dein Internet.",
+      },
+      es: {
+        signingIn: "Iniciando sesión...",
+        creating: "Creando tu cuenta...",
+        verifying: "Verificando el código...",
+        resending: "Enviando un nuevo código...",
+        welcome: "🎉 ¡Bienvenido! Abriendo tu biblioteca...",
+        checkEmail: "📩 Revisa tu correo para el código de 6 dígitos (revisa Spam también).",
+        resent: "📨 Se envió un nuevo código de 6 dígitos.",
+        verified: "✅ ¡Correo verificado! Iniciando sesión...",
+        signedOut: "Sesión cerrada.",
+        badEmail: "Por favor, introduce un correo electrónico válido.",
+        badPass: "La contraseña debe tener al menos 8 caracteres y un número.",
+        needCode: "Introduce el código de 6 dígitos de tu correo.",
+        needEmailFirst: "Introduce primero tu correo electrónico arriba.",
+        UserNotConfirmedException: "Verifica primero tu correo. Introduce el código abajo (o pulsa Reenviar código).",
+        NotAuthorizedException: "Correo o contraseña incorrectos. Inténtalo de nuevo.",
+        UserNotFoundException: "No existe una cuenta con este correo. Pulsa Crear cuenta.",
+        UsernameExistsException: "Ya existe una cuenta con este correo. Pulsa Entrar.",
+        InvalidPasswordException: "La contraseña debe tener al menos 8 caracteres y un número.",
+        CodeMismatchException: "El código no coincide. Revisa e inténtalo de nuevo.",
+        ExpiredCodeException: "El código ha caducado. Pulsa Reenviar código.",
+        LimitExceededException: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        TooManyRequestsException: "Demasiadas solicitudes. Espera un momento.",
+        NetworkError: "Error de conexión. Revisa tu internet.",
+      },
+    };
+
+    function authT() {
+      const lang = document.getElementById("wlLang")?.value || document.getElementById("topLang")?.value || localStorage.getItem("rawinest_ui_lang") || "en";
+      return AUTH_MSG[lang] || AUTH_MSG.en;
+    }
+
+    function friendlyAuthError(err) {
+      const dict = authT();
+      const code = err?.code || "";
+      return dict[code] || err?.message || "Something went wrong. Please try again.";
+    }
+
+    function setAuthBusy(busy) {
+      ["authSignInBtn", "authSignUpBtn", "authVerifyBtn", "authResendBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = busy;
+      });
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
 
     function decodeJwtPayload(token) {
@@ -1342,7 +1485,7 @@
       authTitle: "Sign In or Create Your Family Account",
       authSub: "One free account — stories, stars & Arabic letters synced across all your devices.",
       authPassPh: "Password (min 8 chars + number)",
-      authSignIn: "Sign In", authSignUp: "Create Account", authVerify: "Verify Code",
+      authSignIn: "Sign In", authSignUp: "Create Account", authVerify: "Verify Code", authResend: "Resend Code", authCodePh: "6-digit email verification code",
       authOpen: "Open My Library →", authSignOut: "Sign Out",
       prTitle: "Simple, family-friendly pricing", prSub: "Try RawiNest free during our beta. No credit card required.",
       prFreeBadge: "FREE", prFreeName: "Discover RawiNest",
@@ -1366,7 +1509,7 @@
       authTitle: "Connexion ou création de compte famille",
       authSub: "Un seul compte gratuit — histoires, étoiles et lettres synchronisées sur tous vos appareils.",
       authPassPh: "Mot de passe (min 8 caractères + chiffre)",
-      authSignIn: "Connexion", authSignUp: "Créer un compte", authVerify: "Vérifier",
+      authSignIn: "Connexion", authSignUp: "Créer un compte", authVerify: "Vérifier", authResend: "Renvoyer le code", authCodePh: "Code de vérification à 6 chiffres",
       authOpen: "Ouvrir ma bibliothèque →", authSignOut: "Déconnexion",
       prTitle: "Des tarifs simples pour les familles", prSub: "Testez RawiNest gratuitement pendant la bêta. Aucune carte bancaire requise.",
       prFreeBadge: "GRATUIT", prFreeName: "Découvrir RawiNest",
@@ -1390,7 +1533,7 @@
       authTitle: "Anmelden oder Familienkonto erstellen",
       authSub: "Ein kostenloses Konto — Geschichten, Sterne & Buchstaben auf allen Geräten synchronisiert.",
       authPassPh: "Passwort (mind. 8 Zeichen + Zahl)",
-      authSignIn: "Anmelden", authSignUp: "Konto erstellen", authVerify: "Code prüfen",
+      authSignIn: "Anmelden", authSignUp: "Konto erstellen", authVerify: "Code prüfen", authResend: "Code senden", authCodePh: "6-stelliger Bestätigungscode",
       authOpen: "Meine Bibliothek öffnen →", authSignOut: "Abmelden",
       prTitle: "Einfache Preise für Familien", prSub: "Teste RawiNest in der Beta kostenlos. Keine Kreditkarte nötig.",
       prFreeBadge: "KOSTENLOS", prFreeName: "RawiNest entdecken",
@@ -1414,7 +1557,7 @@
       authTitle: "Inicia sesión o crea tu cuenta familiar",
       authSub: "Una sola cuenta gratis — cuentos, estrellas y letras sincronizadas en todos tus dispositivos.",
       authPassPh: "Contraseña (mín. 8 caracteres + número)",
-      authSignIn: "Entrar", authSignUp: "Crear cuenta", authVerify: "Verificar",
+      authSignIn: "Entrar", authSignUp: "Crear cuenta", authVerify: "Verificar", authResend: "Reenviar código", authCodePh: "Código de verificación de 6 dígitos",
       authOpen: "Abrir mi biblioteca →", authSignOut: "Salir",
       prTitle: "Precios claros para familias", prSub: "Prueba RawiNest gratis durante la beta. Sin tarjeta de crédito.",
       prFreeBadge: "GRATIS", prFreeName: "Descubrir RawiNest",
@@ -1440,7 +1583,8 @@
 
     async function doCognitoSignIn(email, password) {
       const msg = document.getElementById("wlMsg");
-      msg.textContent = "Signing in...";
+      const t = authT();
+      msg.textContent = t.signingIn;
       const res = await cognitoCall("InitiateAuth", {
         AuthFlow: "USER_PASSWORD_AUTH",
         ClientId: COGNITO_CLIENT_ID,
@@ -1458,8 +1602,9 @@
         idToken: auth.IdToken,
         refreshToken: auth.RefreshToken,
       }));
-      msg.textContent = "🎉 Welcome! Opening your library...";
-      setTimeout(() => { window.location.href = "/app.html"; }, 500);
+      document.getElementById("authCodeRow")?.classList.add("hidden");
+      msg.textContent = t.welcome;
+      setTimeout(() => { window.location.href = "/app.html"; }, 450);
     }
 
     document.getElementById("authForm").addEventListener("submit", async (e) => {
@@ -1467,10 +1612,19 @@
       const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
       const password = document.getElementById("authPass").value || "";
       const msg = document.getElementById("wlMsg");
+      const t = authT();
+      if (!isValidEmail(email)) { msg.textContent = t.badEmail; return; }
+      if (!password) { msg.textContent = t.badPass; return; }
+      setAuthBusy(true);
       try {
         await doCognitoSignIn(email, password);
       } catch (err) {
-        msg.textContent = err.message;
+        if (err?.code === "UserNotConfirmedException") {
+          document.getElementById("authCodeRow").classList.remove("hidden");
+        }
+        msg.textContent = friendlyAuthError(err);
+      } finally {
+        setAuthBusy(false);
       }
     });
 
@@ -1478,12 +1632,15 @@
       const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
       const password = document.getElementById("authPass").value || "";
       const msg = document.getElementById("wlMsg");
-      if (!email || password.length < 8) {
-        msg.textContent = "Enter your email and a password (min 8 chars + number).";
+      const t = authT();
+      if (!isValidEmail(email)) { msg.textContent = t.badEmail; return; }
+      if (password.length < 8 || !/\d/.test(password)) {
+        msg.textContent = t.badPass;
         return;
       }
+      setAuthBusy(true);
       try {
-        msg.textContent = "Creating your account...";
+        msg.textContent = t.creating;
         await cognitoCall("SignUp", {
           ClientId: COGNITO_CLIENT_ID,
           Username: email,
@@ -1491,40 +1648,72 @@
           UserAttributes: [{ Name: "email", Value: email }],
         });
         document.getElementById("authCodeRow").classList.remove("hidden");
-        msg.textContent = "📩 Check your email for the 6-digit verification code.";
+        document.getElementById("authCode")?.focus();
+        msg.textContent = t.checkEmail;
       } catch (err) {
-        msg.textContent = err.message;
+        if (err?.code === "UsernameExistsException") {
+          msg.textContent = friendlyAuthError(err);
+        } else {
+          msg.textContent = friendlyAuthError(err);
+        }
+      } finally {
+        setAuthBusy(false);
       }
     });
 
     document.getElementById("authVerifyBtn").addEventListener("click", async () => {
       const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
       const password = document.getElementById("authPass").value || "";
-      const code = (document.getElementById("authCode").value || "").trim();
+      const code = (document.getElementById("authCode").value || "").trim().replace(/\s+/g, "");
       const msg = document.getElementById("wlMsg");
-      if (!email || !code) {
-        msg.textContent = "Enter the 6-digit verification code from your email.";
+      const t = authT();
+      if (!isValidEmail(email)) { msg.textContent = t.needEmailFirst; return; }
+      if (!code || code.length < 6) {
+        msg.textContent = t.needCode;
         return;
       }
+      setAuthBusy(true);
       try {
-        msg.textContent = "Verifying...";
+        msg.textContent = t.verifying;
         await cognitoCall("ConfirmSignUp", {
           ClientId: COGNITO_CLIENT_ID,
           Username: email,
           ConfirmationCode: code,
         });
         document.getElementById("authCodeRow").classList.add("hidden");
-        msg.textContent = "✅ Email verified! Signing you in...";
+        msg.textContent = t.verified;
         if (password) await doCognitoSignIn(email, password);
       } catch (err) {
-        msg.textContent = err.message;
+        msg.textContent = friendlyAuthError(err);
+      } finally {
+        setAuthBusy(false);
+      }
+    });
+
+    document.getElementById("authResendBtn")?.addEventListener("click", async () => {
+      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+      const msg = document.getElementById("wlMsg");
+      const t = authT();
+      if (!isValidEmail(email)) { msg.textContent = t.needEmailFirst; return; }
+      setAuthBusy(true);
+      try {
+        msg.textContent = t.resending;
+        await cognitoCall("ResendConfirmationCode", {
+          ClientId: COGNITO_CLIENT_ID,
+          Username: email,
+        });
+        msg.textContent = t.resent;
+      } catch (err) {
+        msg.textContent = friendlyAuthError(err);
+      } finally {
+        setAuthBusy(false);
       }
     });
 
     document.getElementById("authSignOutBtn").addEventListener("click", () => {
       localStorage.removeItem("rawinest_cognito");
       renderLandingAuth();
-      document.getElementById("wlMsg").textContent = "Signed out.";
+      document.getElementById("wlMsg").textContent = authT().signedOut;
     });
   </script>
 </body>

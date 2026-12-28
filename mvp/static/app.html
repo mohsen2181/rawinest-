@@ -43,6 +43,9 @@
         <button id="parentBtn" class="nav-item parent-nav" type="button" title="PIN-protected Parent Dashboard">
           <span class="nav-ico">🔒</span><span>Parent Zone</span>
         </button>
+        <button id="sidebarSignOutBtn" class="nav-item sidebar-signout" type="button" title="Sign Out">
+          <span class="nav-ico">🚪</span><span>Sign Out</span>
+        </button>
       </div>
     </aside>
 
@@ -88,7 +91,10 @@
       <main id="homeView">
         <!-- WHO'S LEARNING TODAY? PROFILE SWITCHER -->
         <section id="whoLearningBar" class="who-bar">
-          <div class="who-title" id="whoTitle">Who's learning today?</div>
+          <div class="who-head-row">
+            <div class="who-title" id="whoTitle">Who's learning today?</div>
+            <button id="whoSignOutBtn" class="who-signout-btn" type="button">🚪 Sign Out</button>
+          </div>
           <div id="whoCards" class="who-cards"></div>
         </section>
 
@@ -662,7 +668,7 @@
               <strong>⚙️ Customize story</strong>
               <small>Language · Length · Voices · Companion · Lesson</small>
             </span>
-            <span class="cm-toggle-pill"></span>
+            <span class="cm-toggle-pill" data-show="Show ▾" data-hide="Hide ▴"></span>
           </summary>
           <div class="create-more-inner">
         <div class="create-row-2 create-cards-row">

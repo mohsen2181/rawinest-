@@ -566,6 +566,14 @@ function bindCloudSyncHandlers() {
     setAuthSession(null);
     window.location.href = "/";
   });
+  $("sidebarSignOutBtn")?.addEventListener("click", () => {
+    setAuthSession(null);
+    window.location.href = "/";
+  });
+  $("whoSignOutBtn")?.addEventListener("click", () => {
+    setAuthSession(null);
+    window.location.href = "/";
+  });
 }
 
 function ensureChildProfiles(p) {
@@ -754,6 +762,17 @@ function renderChildProfilesUI() {
       $("parentBtn")?.click();
     });
     menu.appendChild(addBtn);
+    const outBtn = document.createElement("button");
+    outBtn.type = "button";
+    outBtn.className = "pm-menu-item";
+    const outLbl = (typeof appT === "function" ? appT().navSignOut : "Sign Out") || "Sign Out";
+    outBtn.innerHTML = `<span style="font-size:1.1rem">🚪</span><div><strong style="color:#b91c1c">${outLbl}</strong></div>`;
+    outBtn.addEventListener("click", () => {
+      menu.classList.add("hidden");
+      setAuthSession(null);
+      window.location.href = "/";
+    });
+    menu.appendChild(outBtn);
   }
 
   // Populate "Who's learning today?" card switcher on Home
@@ -1861,6 +1880,22 @@ const APP_I18N = {
     summaryBoxTitle: "✨ Your story will include",
     summaryBoxSub: "Age-appropriate Arabic storytelling, matching illustrations, interactive choices, neural audio narration, and new vocabulary saved to My Words.",
     selectedTag: "Selected",
+    navSignOut: "Sign Out",
+    cmTitle: "⚙️ Customize story",
+    cmSub: "Language · Length · Voices · Companion · Lesson",
+    cmShow: "Show ▾", cmHide: "Hide ▴",
+    subtopicOpt: "Optional sub-topic:",
+    chars: { grandpa: "👴 Grandpa", grandma: "👵 Grandma", dad: "👨 Dad", mom: "👩 Mom", child: "🧒 Child" },
+    cuCompLbl: "Companion (optional)",
+    friends: { "": "None", cat: "🐱 Cat", owl: "🦉 Owl", robot: "🤖 Robot", grandma: "👵 Grandma", grandpa: "👴 Grandpa" },
+    cuMoralLbl: "Moral / lesson (optional)",
+    morals: { "": "Any", curiosity: "✨ Curiosity", kindness: "💛 Kindness", courage: "🦁 Courage", sharing: "🤝 Sharing", honesty: "💎 Honesty" },
+    cuNoteLbl: "Special moment to include (optional)",
+    cuNotePh: "e.g. First day of school, visiting Grandma, learning to swim...",
+    summaryBadges: ["📖 Age-adapted Arabic", "🎨 Matching art", "🎙️ Neural voices", "📘 Saved vocabulary"],
+    sequelTitle: "✨ Loved this adventure?",
+    sequelSub: "Create Part 2 with the same hero, world, and learned words!",
+    sequelBtn: "✨ Continue Adventure (Part 2)",
   },
   fr: {
     brandSub: "Lire · Écouter · Grandir",
@@ -1920,6 +1955,22 @@ const APP_I18N = {
     summaryBoxTitle: "✨ Votre histoire inclura",
     summaryBoxSub: "Un récit arabe adapté à l'âge, illustrations, choix interactifs, narration neurale et vocabulaire enregistré dans Mes mots.",
     selectedTag: "Sélectionné",
+    navSignOut: "Déconnexion",
+    cmTitle: "⚙️ Personnaliser l'histoire",
+    cmSub: "Langue · Durée · Voix · Compagnon · Valeur",
+    cmShow: "Afficher ▾", cmHide: "Masquer ▴",
+    subtopicOpt: "Sous-thème (optionnel) :",
+    chars: { grandpa: "👴 Papy", grandma: "👵 Mamie", dad: "👨 Papa", mom: "👩 Maman", child: "🧒 Enfant" },
+    cuCompLbl: "Compagnon (optionnel)",
+    friends: { "": "Aucun", cat: "🐱 Chat", owl: "🦉 Hibou", robot: "🤖 Robot", grandma: "👵 Mamie", grandpa: "👴 Papy" },
+    cuMoralLbl: "Morale / valeur (optionnel)",
+    morals: { "": "Libre", curiosity: "✨ Curiosité", kindness: "💛 Gentillesse", courage: "🦁 Courage", sharing: "🤝 Partage", honesty: "💎 Honnêteté" },
+    cuNoteLbl: "Moment spécial à inclure (optionnel)",
+    cuNotePh: "ex. Rentrée scolaire, visite chez Mamie, apprendre à nager...",
+    summaryBadges: ["📖 Arabe adapté à l'âge", "🎨 Illustrations assorties", "🎙️ Voix neurales", "📘 Vocabulaire enregistré"],
+    sequelTitle: "✨ Tu as aimé cette aventure ?",
+    sequelSub: "Crée la suite (Épisode 2) avec le même héros et les mots appris !",
+    sequelBtn: "✨ Continuer l'aventure (Épisode 2)",
   },
   de: {
     brandSub: "Lesen · Hören · Wachsen",
@@ -1979,6 +2030,22 @@ const APP_I18N = {
     summaryBoxTitle: "✨ Deine Geschichte enthält",
     summaryBoxSub: "Altersgerechtes Arabisch, Illustrationen, Entscheidungen, neuronale Stimmen und neue Wörter in Meine Wörter.",
     selectedTag: "Ausgewählt",
+    navSignOut: "Abmelden",
+    cmTitle: "⚙️ Geschichte anpassen",
+    cmSub: "Sprache · Länge · Stimmen · Begleiter · Wert",
+    cmShow: "Zeigen ▾", cmHide: "Verbergen ▴",
+    subtopicOpt: "Unterthema (optional):",
+    chars: { grandpa: "👴 Opa", grandma: "👵 Oma", dad: "👨 Papa", mom: "👩 Mama", child: "🧒 Kind" },
+    cuCompLbl: "Begleiter (optional)",
+    friends: { "": "Keiner", cat: "🐱 Katze", owl: "🦉 Eule", robot: "🤖 Roboter", grandma: "👵 Oma", grandpa: "👴 Opa" },
+    cuMoralLbl: "Moral / Wert (optional)",
+    morals: { "": "Beliebig", curiosity: "✨ Neugier", kindness: "💛 Freundlichkeit", courage: "🦁 Mut", sharing: "🤝 Teilen", honesty: "💎 Ehrlichkeit" },
+    cuNoteLbl: "Besonderer Moment (optional)",
+    cuNotePh: "z.B. Erster Schultag, Besuch bei Oma, Schwimmen lernen...",
+    summaryBadges: ["📖 Altersgerechtes Arabisch", "🎨 Passende Bilder", "🎙️ Neuronale Stimmen", "📘 Gespeicherte Wörter"],
+    sequelTitle: "✨ Hat dir das Abenteuer gefallen?",
+    sequelSub: "Erstelle Teil 2 mit demselben Helden und deinen neuen Wörtern!",
+    sequelBtn: "✨ Abenteuer fortsetzen (Teil 2)",
   },
   es: {
     brandSub: "Leer · Escuchar · Crecer",
@@ -2038,6 +2105,22 @@ const APP_I18N = {
     summaryBoxTitle: "✨ Tu cuento incluirá",
     summaryBoxSub: "Cuentos en árabe adaptados a su edad, ilustraciones, opciones interactivas, audio neuronal y vocabulario en Mis palabras.",
     selectedTag: "Seleccionado",
+    navSignOut: "Cerrar sesión",
+    cmTitle: "⚙️ Personalizar cuento",
+    cmSub: "Idioma · Duración · Voces · Compañero · Valor",
+    cmShow: "Mostrar ▾", cmHide: "Ocultar ▴",
+    subtopicOpt: "Subtema (opcional):",
+    chars: { grandpa: "👴 Abuelo", grandma: "👵 Abuela", dad: "👨 Papá", mom: "👩 Mamá", child: "🧒 Niño/a" },
+    cuCompLbl: "Compañero (opcional)",
+    friends: { "": "Ninguno", cat: "🐱 Gato", owl: "🦉 Búho", robot: "🤖 Robot", grandma: "👵 Abuela", grandpa: "👴 Abuelo" },
+    cuMoralLbl: "Moraleja / valor (opcional)",
+    morals: { "": "Cualquiera", curiosity: "✨ Curiosidad", kindness: "💛 Amabilidad", courage: "🦁 Valentía", sharing: "🤝 Compartir", honesty: "💎 Honestidad" },
+    cuNoteLbl: "Momento especial a incluir (opcional)",
+    cuNotePh: "ej. Primer día de colegio, visita a la abuela, aprender a nadar...",
+    summaryBadges: ["📖 Árabe adaptado", "🎨 Ilustraciones acordes", "🎙️ Voces neuronales", "📘 Vocabulario guardado"],
+    sequelTitle: "✨ ¿Te gustó esta aventura?",
+    sequelSub: "¡Crea la Parte 2 con el mismo héroe y las palabras aprendidas!",
+    sequelBtn: "✨ Continuar aventura (Parte 2)",
   },
 };
 
@@ -2055,6 +2138,8 @@ function applyFullAppLocale() {
   setSpan("#navAlphabet span:last-child", d.navAlpha);
   setSpan("#navCreate span:last-child", d.navCreate);
   setSpan("#parentBtn span:last-child", d.navParent);
+  setSpan("#sidebarSignOutBtn span:last-child", d.navSignOut);
+  setSpan("#whoSignOutBtn", `🚪 ${d.navSignOut}`);
 
   const statSmalls = document.querySelectorAll(".stats-pill small");
   if (statSmalls[0]) statSmalls[0].textContent = d.statStars;
@@ -2112,6 +2197,9 @@ function applyFullAppLocale() {
   setSpan("#wordPuzzleBox .puzzle-head h3", d.puzzleTitle);
   setSpan("#wordPuzzleBox .puzzle-head .hint", d.puzzleSub);
   setSpan("#puzzleShuffleBtn", d.puzzleReplay);
+  setSpan("#sequelTitle", d.sequelTitle);
+  setSpan("#sequelSub", d.sequelSub);
+  setSpan("#continueAdventureBtn", d.sequelBtn);
 
   // Create Story Modal
   setSpan(".create-head h3", d.createModalTitle);
@@ -2122,6 +2210,14 @@ function applyFullAppLocale() {
   if (allStepLbls[2]) allStepLbls[2].textContent = d.createStep3;
   if (allStepLbls[3]) allStepLbls[3].textContent = d.createStep4;
   if (allStepLbls[4]) allStepLbls[4].textContent = d.createStep5;
+  setSpan("#createSubtopicLabel", d.subtopicOpt);
+  setSpan("#createMoreSummary strong", d.cmTitle);
+  setSpan("#createMoreSummary small", d.cmSub);
+  const cmPill = document.querySelector("#createMoreSummary .cm-toggle-pill");
+  if (cmPill) {
+    cmPill.setAttribute("data-show", d.cmShow);
+    cmPill.setAttribute("data-hide", d.cmHide);
+  }
   setSpan("#createCompanionLabel", d.compWith);
   setSpan("#createLangPills [data-lang-mode='ar']", d.langAr);
   setSpan("#createLangPills [data-lang-mode='bilingual']", d.langBi);
@@ -2131,8 +2227,28 @@ function applyFullAppLocale() {
   setSpan("#createCastPills [data-cast='single']", d.castSingle);
   setSpan("#createCastPills [data-cast='family']", d.castFamily);
   setSpan(".cast-helper", d.castHelper);
+  document.querySelectorAll("#createCharChips .char-chip").forEach((chip) => {
+    const k = chip.dataset.char;
+    if (d.chars && d.chars[k]) chip.textContent = d.chars[k];
+  });
+  setSpan("#cuCompLbl", d.cuCompLbl);
+  document.querySelectorAll("#createFriendPills .cu-pill").forEach((pill) => {
+    const k = pill.dataset.comp ?? "";
+    if (d.friends && d.friends[k]) pill.textContent = d.friends[k];
+  });
+  setSpan("#cuMoralLbl", d.cuMoralLbl);
+  document.querySelectorAll("#createMoralPills .cu-pill").forEach((pill) => {
+    const k = pill.dataset.moral ?? "";
+    if (d.morals && d.morals[k]) pill.textContent = d.morals[k];
+  });
+  setSpan("#cuNoteLbl", d.cuNoteLbl);
+  const noteInput = $("parentNoteInput");
+  if (noteInput && d.cuNotePh) noteInput.placeholder = d.cuNotePh;
   setSpan(".create-summary-box strong", d.summaryBoxTitle);
   setSpan(".create-summary-box p", d.summaryBoxSub);
+  document.querySelectorAll(".create-summary-box .summary-badges span").forEach((sp, i) => {
+    if (d.summaryBadges && d.summaryBadges[i]) sp.textContent = d.summaryBadges[i];
+  });
   setSpan("#cancelCreateBtn", d.cancel);
   setSpan("#generateStoryBtn", d.generateCta);
   setSpan("#createProgressView h3", d.genTitle);
