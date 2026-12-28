@@ -635,6 +635,9 @@ function applyActiveChildProfile(shouldSave = false) {
   if ($("navAlphabet")) {
     $("navAlphabet").classList.toggle("hidden", tier === "navigator");
   }
+  if ($("mbnAlphabet")) {
+    $("mbnAlphabet").classList.toggle("hidden", tier === "navigator");
+  }
   if (tier === "navigator" && !$("alphabetPanel")?.classList.contains("hidden")) {
     showView("homeView");
     setActiveNav("navHome");
@@ -1385,6 +1388,9 @@ async function speakArabic(text, character = "", mode = "story") {
 function setActiveNav(activeId) {
   document.querySelectorAll(".side-nav .nav-item").forEach((b) => b.classList.remove("active"));
   if ($(activeId)) $(activeId).classList.add("active");
+  document.querySelectorAll("#mobileBottomNav .mbn-item").forEach((b) => {
+    b.classList.toggle("active", b.dataset.target === activeId);
+  });
 }
 
 const ARABIC_ALPHABET = [
@@ -1787,6 +1793,7 @@ function showView(viewId) {
   ["homeView", "wordsPanel", "alphabetPanel", "kbPanel", "readerView"].forEach((id) => {
     $(id)?.classList.toggle("hidden", id !== viewId);
   });
+  document.body.classList.toggle("in-reader", viewId === "readerView");
 }
 
 let kbDataCache = null;
@@ -1881,6 +1888,7 @@ const APP_I18N = {
     summaryBoxSub: "Age-appropriate Arabic storytelling, matching illustrations, interactive choices, neural audio narration, and new vocabulary saved to My Words.",
     selectedTag: "Selected",
     navSignOut: "Sign Out",
+    bn: { home: "Home", stories: "Stories", create: "Create", words: "Words", letters: "Letters" },
     cmTitle: "⚙️ Customize story",
     cmSub: "Language · Length · Voices · Companion · Lesson",
     cmShow: "Show ▾", cmHide: "Hide ▴",
@@ -1956,6 +1964,7 @@ const APP_I18N = {
     summaryBoxSub: "Un récit arabe adapté à l'âge, illustrations, choix interactifs, narration neurale et vocabulaire enregistré dans Mes mots.",
     selectedTag: "Sélectionné",
     navSignOut: "Déconnexion",
+    bn: { home: "Accueil", stories: "Histoires", create: "Créer", words: "Mots", letters: "Lettres" },
     cmTitle: "⚙️ Personnaliser l'histoire",
     cmSub: "Langue · Durée · Voix · Compagnon · Valeur",
     cmShow: "Afficher ▾", cmHide: "Masquer ▴",
@@ -2031,6 +2040,7 @@ const APP_I18N = {
     summaryBoxSub: "Altersgerechtes Arabisch, Illustrationen, Entscheidungen, neuronale Stimmen und neue Wörter in Meine Wörter.",
     selectedTag: "Ausgewählt",
     navSignOut: "Abmelden",
+    bn: { home: "Start", stories: "Bücher", create: "Neu", words: "Wörter", letters: "ABC" },
     cmTitle: "⚙️ Geschichte anpassen",
     cmSub: "Sprache · Länge · Stimmen · Begleiter · Wert",
     cmShow: "Zeigen ▾", cmHide: "Verbergen ▴",
@@ -2106,6 +2116,7 @@ const APP_I18N = {
     summaryBoxSub: "Cuentos en árabe adaptados a su edad, ilustraciones, opciones interactivas, audio neuronal y vocabulario en Mis palabras.",
     selectedTag: "Seleccionado",
     navSignOut: "Cerrar sesión",
+    bn: { home: "Inicio", stories: "Cuentos", create: "Crear", words: "Palabras", letters: "Letras" },
     cmTitle: "⚙️ Personalizar cuento",
     cmSub: "Idioma · Duración · Voces · Compañero · Valor",
     cmShow: "Mostrar ▾", cmHide: "Ocultar ▴",
@@ -2140,6 +2151,12 @@ function applyFullAppLocale() {
   setSpan("#parentBtn span:last-child", d.navParent);
   setSpan("#sidebarSignOutBtn span:last-child", d.navSignOut);
   setSpan("#whoSignOutBtn", `🚪 ${d.navSignOut}`);
+  if (d.bn) {
+    document.querySelectorAll("#mobileBottomNav .mbn-lbl").forEach((el) => {
+      const k = el.dataset.bn;
+      if (k && d.bn[k]) el.textContent = d.bn[k];
+    });
+  }
 
   const statSmalls = document.querySelectorAll(".stats-pill small");
   if (statSmalls[0]) statSmalls[0].textContent = d.statStars;
@@ -2301,6 +2318,9 @@ function selectTier(tier, scrollToLibrary = false) {
   });
   if ($("navAlphabet")) {
     $("navAlphabet").classList.toggle("hidden", tier === "navigator");
+  }
+  if ($("mbnAlphabet")) {
+    $("mbnAlphabet").classList.toggle("hidden", tier === "navigator");
   }
   renderLibrary();
   if (scrollToLibrary) {
@@ -3674,6 +3694,13 @@ async function init() {
   $("backFromAlphaBtn")?.addEventListener("click", () => $("navHome").click());
   $("closeLetterModal")?.addEventListener("click", () => $("letterModal").classList.add("hidden"));
   $("navCreate").addEventListener("click", openCreateModal);
+
+document.querySelectorAll("#mobileBottomNav .mbn-item").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.target;
+    if (target) $(target)?.click();
+  });
+});
 
   $("viewAllWordsBtn").addEventListener("click", () => $("navWords").click());
   $("practiceWordsBtn").addEventListener("click", () => $("navWords").click());

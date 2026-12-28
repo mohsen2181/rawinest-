@@ -2090,9 +2090,73 @@ body.bedtime-mode #bedtimeBtn { background: #fde68a !important; color: #1e1b4b !
   .age-cards-grid { grid-template-columns: 1fr; }
 }
 
+.mobile-bottom-nav { display: none; }
+
 @media (max-width: 760px) {
   .sidebar { display: none; }
   .mobile-only { display: inline-flex; }
-  .main-area { padding: 14px; }
+  .main-area {
+    padding: 14px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
   .welcome-left h2 { font-size: 1.25rem; }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid #dceceb;
+    box-shadow: 0 -6px 24px rgba(15, 76, 76, 0.08);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .mbn-item {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border-radius: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.14s ease, transform 0.12s ease;
+  }
+  .mbn-item:active { transform: scale(0.94); }
+  .mbn-ico { font-size: 1.28rem; line-height: 1.1; }
+  .mbn-lbl { font-size: 0.68rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .mbn-item.active { color: #0f7e78; }
+  .mbn-item.active .mbn-ico { transform: scale(1.08); }
+  .mbn-create {
+    margin-top: -18px;
+    color: #fff;
+  }
+  .mbn-create .mbn-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #14a098 0%, #0f7e78 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    box-shadow: 0 8px 18px rgba(20, 160, 152, 0.36);
+    border: 3px solid #fff;
+  }
+  .mbn-create .mbn-lbl { color: #0f7e78; margin-top: 2px; }
+  body.in-reader .mobile-bottom-nav { display: none; }
+  body.in-reader .main-area { padding-bottom: 24px; }
 }
