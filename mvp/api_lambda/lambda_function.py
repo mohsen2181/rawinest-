@@ -477,7 +477,18 @@ def _generate_story(
     child_id: str = "",
     avoid_titles: list | None = None,
 ) -> dict:
-    name = (child_name or "سَامِي").strip()[:40]
+    raw_name = (child_name or "سَامِي").strip()[:40]
+    canonical_names = {
+        "yomna": "يُمْنَى", "youmna": "يُمْنَى", "yumna": "يُمْنَى", "yamna": "يُمْنَى",
+        "sami": "سَامِي", "samy": "سَامِي",
+        "emina": "أَمِينَة", "amina": "أَمِينَة", "emna": "أَمِينَة", "amna": "أَمِينَة",
+        "lina": "لِينَا", "leena": "لِينَا",
+        "salma": "سَلْمَى", "sarah": "سَارَة", "sara": "سَارَة",
+        "adam": "آدَم", "omar": "عُمَر", "youssef": "يُوسُف", "yusuf": "يُوسُف",
+        "karim": "كَرِيم", "amir": "أَمِير", "aya": "آيَة", "nour": "نُور", "malak": "مَلَاك",
+    }
+    name = canonical_names.get(raw_name.lower(), raw_name)
+    name_rule = f" Always spell the hero's Arabic name EXACTLY as '{name}' (do not alter its spelling)."
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
 
     lang_key = (story_language or "ar").strip().lower()
@@ -599,6 +610,7 @@ def _generate_story(
                 "and clean undiacritized Arabic in text_ar_plain and title_ar_plain. "
                 "Translate title, each glossary word (2 per scene), choices, and quiz question into en, fr, de, and es."
                 + cast_rule
+                + name_rule
                 + comp_clause
                 + moral_clause
                 + pnote_clause
@@ -656,6 +668,18 @@ def _generate_story(
     else:
         print(f"Skipping pass-2 proofread to stay under 30s gateway timeout (pass1={elapsed:.1f}s)")
         story["proofread"] = False
+    # Normalize common phonetic name misspelling (e.g. يُومْنَا -> يُمْنَى)
+    for k in ("title_ar_tashkeel", "title_ar_plain"):
+        if isinstance(story.get(k), str):
+            story[k] = re.sub(r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى", story[k])
+    for sc in story.get("scenes", []):
+        for k in ("text_ar_tashkeel", "text_ar_plain"):
+            if isinstance(sc.get(k), str):
+                sc[k] = re.sub(r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى", sc[k])
+        for ln in sc.get("dialogue", []):
+            for k in ("text_ar_tashkeel", "text_ar_plain", "name_ar"):
+                if isinstance(ln.get(k), str):
+                    ln[k] = re.sub(r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى", ln[k])
     story = _sanitize_story_tashkeel(story)
     story_id = f"ai-{uuid.uuid4().hex[:8]}"
     story["story_id"] = story_id
