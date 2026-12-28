@@ -200,7 +200,7 @@
           {
             "label_ar": "تَفْتَحُ مَخْطُوطَةَ الأَسْطُرْلَابِ",
             "label_translations": {"en": "Open the astrolabe scroll", "fr": "Ouvrir le manuscrit", "de": "Die Astrolabium-Rolle öffnen", "es": "Abrir el manuscrito"},
-            "outcome_ar": "وَجَدَتْ رَسْمًا دَقِيقًا يُبَيِّنُ كَيْفَ قَاسَتْ مَرْيَمُ الأَسْطُرْلَابِيُّ ارْتِفَاعَ الكَوَاكِبِ!",
+            "outcome_ar": "وَجَدَتْ رَسْمًا دَقِيقًا يُبَيِّنُ كَيْفَ قَاسَتْ مَرْيَمُ الأَسْطُرْلَابِيَّةُ ارْتِفَاعَ الكَوَاكِبِ!",
             "outcome_translations": {"en": "She found a diagram showing how Mariam al-Asturlabi measured planets!", "fr": "Elle a trouvé un schéma de Mariam al-Asturlabi !", "de": "Sie fand eine Zeichnung von Mariam al-Asturlabi!", "es": "¡Encontró un diagrama de Mariam al-Asturlabi!"},
             "outcome_emoji": "📜"
           }
@@ -572,7 +572,7 @@
       {
         "scene_number": 2,
         "emoji": "✍️",
-        "text_ar_tashkeel": "زَارَ مُدُنًا كَثِيرَةً فِي إِفْرِيقِيَا وَآسْيَا، وَكَتَبَ كُلَّ مَا شَاهَدَهُ مِنْ ثَقَافَاتٍ وَعَجَائِبَ.",
+        "text_ar_tashkeel": "زَارَ مُدُنًا كَثِيرَةً فِي إِفْرِيقِيَا وَآسِيَا، وَكَتَبَ كُلَّ مَا شَاهَدَهُ مِنْ ثَقَافَاتٍ وَعَجَائِبَ.",
         "text_ar_plain": "زار مدنا كثيرة في إفريقيا وآسيا، وكتب كل ما شاهده من ثقافات وعجائب.",
         "glossary": [
           {"word_ar": "مُدُنًا", "translations": {"en": "cities", "fr": "villes", "de": "Städte", "es": "ciudades"}},
