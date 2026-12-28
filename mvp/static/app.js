@@ -699,6 +699,18 @@ function lookupArabicName(name) {
   const pk = _feNameKey(low);
   return _feNamesIndex.ph[pk] || "";
 }
+function updateHeroArPreview() {
+  const pv = $("heroNameArPreview");
+  const inp = $("heroNameInput");
+  if (!pv || !inp) return;
+  const ar = lookupArabicName(inp.value);
+  if (ar) {
+    pv.innerHTML = `✨ <span dir="rtl" style="font-family:'Amiri',serif;font-size:1.18rem;line-height:1">${ar}</span>`;
+    pv.classList.remove("hidden");
+  } else {
+    pv.classList.add("hidden");
+  }
+}
 ensureNamesKbLoaded();
 
 function renderChildProfilesUI() {
@@ -3212,6 +3224,7 @@ function openCreateModal() {
   if (state.progress.childName && $("heroNameInput")) {
     $("heroNameInput").value = state.progress.childName;
   }
+  if (typeof updateHeroArPreview === "function") updateHeroArPreview();
   const activeChild = typeof getActiveChild === "function" ? getActiveChild() : null;
   const primaryTheme = activeChild?.favThemes?.[0] || activeChild?.favTheme;
   if (primaryTheme) {
@@ -4302,6 +4315,8 @@ function renderSubtopics() {
     const detailsEl = $("createMoreOpts");
     if (detailsEl) detailsEl.open = true;
   });
+
+  $("heroNameInput")?.addEventListener("input", updateHeroArPreview);
 
   // Story Universe pill toggles
   document.querySelectorAll("#createFriendPills .cu-pill").forEach((pill) => {
