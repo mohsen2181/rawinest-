@@ -3221,8 +3221,9 @@ function openCreateModal() {
   if ($("createTierBadge")) {
     $("createTierBadge").textContent = tierLabels[state.tier] || "Explorer · 6–9";
   }
-  if (state.progress.childName && $("heroNameInput")) {
-    $("heroNameInput").value = state.progress.childName;
+  const _syncHeroChild = typeof getActiveChild === "function" ? getActiveChild() : null;
+  if ($("heroNameInput")) {
+    $("heroNameInput").value = _syncHeroChild?.name || state.progress.childName || "";
   }
   if (typeof updateHeroArPreview === "function") updateHeroArPreview();
   const activeChild = typeof getActiveChild === "function" ? getActiveChild() : null;
