@@ -1030,8 +1030,7 @@ function renderChildProfilesUI() {
     `;
     addCard.addEventListener("click", () => {
       if (!state.progress.children.length) {
-        if (typeof maybeShowFirstLoginOnboarding === "function") maybeShowFirstLoginOnboarding();
-        else $("onboardModal")?.classList.remove("hidden");
+        if (typeof openParentModal === "function") openParentModal();
       } else {
         openParentModal();
       }
@@ -1144,7 +1143,8 @@ function renderChildProfilesUI() {
             localStorage.setItem("rawinest_progress", JSON.stringify(state.progress));
             if (typeof syncProgressToCloud === "function") syncProgressToCloud(true);
             $("parentModal")?.classList.add("hidden");
-            $("onboardModal")?.classList.remove("hidden");
+            // Keep the deleted view clean without popping up the legacy Welcome onboarding modal
+        $("onboardModal")?.classList.add("hidden");
             renderChildProfilesUI();
             if ($("obNameInput")) $("obNameInput").value = "";
             if ($("obErr")) $("obErr").textContent = "";

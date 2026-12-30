@@ -2045,6 +2045,8 @@ body.tab-stories .wotd-grid {
 }
 .lib-src-tab[data-lib-tab="ai"].active .lib-tab-badge { background: #f3e8ff; color: #6d28d9; }
 .lib-src-tab[data-lib-tab="classic"].active .lib-tab-badge { background: #e0f2fe; color: #0369a1; }
+/* Never show legacy Welcome onboarding popup */
+#onboardModal { display: none !important; }
 #classicStoriesSection.tab-hidden, #aiStoriesSection.tab-hidden { display: none !important; }
 
 /* ---------- CREATE STORY TOP SIDEBAR CTA ---------- */
