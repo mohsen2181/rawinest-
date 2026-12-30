@@ -917,7 +917,7 @@ TTS_MODES = {
     "letter":   ("82%", 100, 140, False),
     "syllable": ("78%", 110, 160, False),
     "word":     ("86%",  80, 120, False),
-    "story":    ("94%",   0,   0, False),
+    "story":    ("90%",   0,   0, False),
     "bedtime":  ("82%",   0,   0, False),
 }
 
@@ -1023,7 +1023,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
             return []
 
     def _load_marks() -> list:
-        if mode_key != "story":
+        if mode_key not in ("story", "bedtime"):
             return []
         try:
             obj = s3.get_object(Bucket=BUCKET_NAME, Key=marks_key)
