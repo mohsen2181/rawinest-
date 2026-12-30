@@ -1839,7 +1839,13 @@ function clearKaraokeHighlights() {
 }
 
 function normArWord(s) {
-  return stripTashkeel(s || "").replace(/[^\u0621-\u064A]/g, "");
+  return String(s || "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[^\u0621-\u064A0-9A-Za-z]/g, "")
+    .trim();
 }
 
 function attachKaraokeSync(audio, marks) {
@@ -1849,24 +1855,36 @@ function attachKaraokeSync(audio, marks) {
   const wordEls = Array.from(document.querySelectorAll("#sceneText .read-word"));
   if (!wordEls.length) return;
 
-  // Map each Polly speech mark to its exact DOM word element (forward search avoids drift on quotes/punctuation)
+  // Map each Polly speech mark cleanly to its DOM word element (no drift on TTS overrides/prefixes)
   const elNorms = wordEls.map((el) => normArWord(el.textContent));
   let ptr = 0;
-  const markToEl = wordMarks.map((m) => {
+  const markToEl = wordMarks.map((m, idx) => {
     const mn = normArWord(m.value);
     if (!mn) return Math.min(ptr, wordEls.length - 1);
-    for (let j = ptr; j < Math.min(ptr + 5, elNorms.length); j++) {
-      if (elNorms[j] && (elNorms[j] === mn || elNorms[j].includes(mn) || mn.includes(elNorms[j]))) {
-        ptr = j + (elNorms[j] === mn ? 1 : 0);
+    for (let j = ptr; j < Math.min(ptr + 4, elNorms.length); j++) {
+      if (elNorms[j] && elNorms[j] === mn) {
+        ptr = j + 1;
         return j;
       }
+    }
+    for (let j = ptr; j < Math.min(ptr + 4, elNorms.length); j++) {
+      if (elNorms[j] && (elNorms[j].includes(mn) || mn.includes(elNorms[j]))) {
+        ptr = j + 1;
+        return j;
+      }
+    }
+    // Proportional fallback when a word differs due to tts_overrides (e.g. جَدْدِي vs جَدِّي)
+    if (wordMarks.length === wordEls.length) {
+      ptr = Math.min(idx + 1, wordEls.length - 1);
+      return idx;
     }
     return Math.min(ptr, wordEls.length - 1);
   });
 
   let lastElIdx = -1;
   const sync = () => {
-    const ms = audio.currentTime * 1000;
+    // Small lead compensates for speaker output buffer latency so highlight matches the heard word
+    const ms = audio.currentTime * 1000 + 45;
     let activeMarkIdx = -1;
     for (let i = 0; i < wordMarks.length; i++) {
       if (wordMarks[i].time <= ms) activeMarkIdx = i;
@@ -1883,6 +1901,8 @@ function attachKaraokeSync(audio, marks) {
   };
   audio.addEventListener("play", () => { karaokeRaf = requestAnimationFrame(sync); });
   audio.addEventListener("timeupdate", sync);
+  audio.addEventListener("ratechange", sync);
+  audio.addEventListener("seeked", sync);
   audio.addEventListener("ended", clearKaraokeHighlights);
 }
 

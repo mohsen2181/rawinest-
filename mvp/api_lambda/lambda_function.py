@@ -990,7 +990,7 @@ def _synthesize_cached_tts(text: str, voice_id: str = "Hala", character: str = "
     marks_key = f"audio/{digest}.marks.json"
 
     def _generate_and_save_marks() -> list:
-        if mode_key != "story":
+        if mode_key not in ("story", "bedtime"):
             return []
         try:
             sm = polly.synthesize_speech(
