@@ -26,7 +26,7 @@ WAITLIST_TABLE_NAME = os.environ.get("WAITLIST_TABLE_NAME", "")
 PROGRESS_TABLE_NAME = os.environ.get("PROGRESS_TABLE_NAME", "")
 BUCKET_NAME = os.environ["BUCKET_NAME"]
 BEDROCK_MODEL_ID = os.environ.get(
-    "BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+    "BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-6"
 )
 PROOFREAD_MODEL_ID = os.environ.get(
     "PROOFREAD_MODEL_ID", "us.anthropic.claude-sonnet-4-6"
@@ -461,8 +461,9 @@ def _proofread_tashkeel_pass2(story: dict) -> dict:
     system = [
         {
             "text": (
-                "You are a senior Classical Arabic (Fusha) linguist, nahw/sarf teacher, and children's book proofreader. "
-                "Check and fix ONLY Arabic diacritics (tashkeel), shadda placement, hamza, and grammar case endings. "
+                "You are a senior Classical Arabic (Fusha) linguist, children's book editor, and factual accuracy reviewer. "
+                "Check and fix ONLY Arabic diacritics (tashkeel), shadda placement, hamza, grammar case endings, "
+                "and any factual/biological/real-world impossibility (e.g. animals behaving unrealistically or wrong science facts). "
                 "Pay special attention to:\n"
                 "- Form II/III/IV present-tense verbs take damma on the prefix (e.g. يُقَرِّرُ not يَقْرِرُ, يُفَكِّرُ, يُعَلِّمُ, يُسَاعِدُ, يُشَارِكُ)\n"
                 "- Subjunctive after أَنْ / لِـ (e.g. أَنْ يَكْتُبَ, لِيُشَارِكَهَا)\n"
@@ -470,7 +471,8 @@ def _proofread_tashkeel_pass2(story: dict) -> dict:
                 "- Sun-letter shadda after الـ (e.g. الشَّمْسُ, السَّمَاءُ, النَّجْمُ, الصَّبَاحُ, الطَّرِيقُ)\n"
                 "- Geminated kinship/common words (e.g. جَدِّي, جَدَّتِي, أُمِّي, أَبِي, كُلُّ, هِيَ, هُوَ)\n"
                 "- Accurate hamza placement (أَسَدٌ, إِلَى, مَسَاءٍ, قِرَاءَةٌ, سُؤَالٌ)\n"
-                "- Do NOT change the story meaning, word count, or array lengths.\n"
+                "- Keep boy/girl verb and pronoun agreement 100% consistent.\n"
+                "- Do NOT change the hero's exact Arabic name, story topic, or array lengths.\n"
                 "Return ONLY valid raw JSON matching the exact input structure, with no markdown or commentary."
             )
         }
@@ -547,6 +549,60 @@ LANGUAGE_RULES = {
 }
 
 
+TOPIC_FACT_ANCHORS = {
+    "space": [
+        "The Earth orbits the Sun once every 365 days, giving us the four seasons.",
+        "The Moon does not make its own light — it reflects sunlight back to Earth.",
+        "Mars is called the Red Planet because iron dust covers its surface.",
+        "Jupiter is the largest planet in our solar system.",
+        "Stars appear tiny because they are very far away, even though many are larger than the Sun.",
+    ],
+    "animals": [
+        "Camels store fat in their humps to survive long journeys in the desert.",
+        "Owls can turn their heads much farther than humans to spot movement in the dark.",
+        "Dolphins are mammals that come up to the surface to breathe air through their blowhole.",
+        "Honeybees dance to tell other bees where to find sweet flowers.",
+        "Penguins cannot fly, but they are fast, skillful swimmers.",
+    ],
+    "football": [
+        "A standard football team has 11 players on the pitch, including the goalkeeper.",
+        "Good teamwork and accurate passing win more games than playing alone.",
+        "Warming up and stretching before playing helps protect muscles and keeps players safe.",
+        "Only the goalkeeper may use their hands inside the penalty area.",
+    ],
+    "science": [
+        "Plants use sunlight, water, and carbon dioxide to make their own food in their leaves.",
+        "Water turns into vapor when heated and condenses into clouds when cooled.",
+        "Magnets pull objects made of iron or steel, and opposite poles attract each other.",
+        "Sound travels through vibrations in the air, water, or solid objects.",
+    ],
+    "ocean": [
+        "About 70 percent of Earth's surface is covered by oceans.",
+        "Coral reefs are living ecosystems that give shelter to thousands of sea creatures.",
+        "Octopuses have three hearts and can change color to blend into rocks.",
+        "Sea turtles travel thousands of kilometers to lay eggs on the same beaches.",
+    ],
+    "heritage": [
+        "Ibn Battuta was a famous medieval traveler who explored Africa, Asia, and Europe for nearly 30 years.",
+        "Al-Khwarizmi was a pioneering scholar in Baghdad whose work gave us the word 'algorithm' and algebra.",
+        "Maryam al-Asturlabi built precision astrolabes in Aleppo that helped travelers navigate by the stars.",
+        "Traditional Arabic courtyards use shade, arches, and water fountains to stay cool in summer.",
+    ],
+    "cooking": [
+        "Washing hands and fresh vegetables before cooking keeps food safe and healthy.",
+        "Measuring ingredients carefully helps bread and cakes rise and taste balanced.",
+        "Olive oil is pressed from olives and is a healthy staple across Mediterranean kitchens.",
+        "Yeast helps bread dough rise gently by releasing tiny bubbles of air.",
+    ],
+    "nature": [
+        "Trees release oxygen and give shade and homes to birds and insects.",
+        "Earthworms keep garden soil healthy by loosening it and mixing in nutrients.",
+        "Seasons change because Earth tilts slightly as it orbits the Sun.",
+        "Morning dew forms when warm air cools down overnight near plants and grass.",
+    ],
+}
+
+
 def _generate_story(
     child_name: str,
     age_tier: str,
@@ -582,9 +638,26 @@ def _generate_story(
             else ""
         )
     )
+    latin_name_rule = (
+        f" In ALL English/French/German/Spanish translations, ALWAYS keep the hero's exact Latin name as '{raw_name}' "
+        "(do not rename or respell it, e.g. never change 'Emna' to 'Amina')."
+        if re.search(r"[A-Za-z]", raw_name)
+        else ""
+    )
+    facts_list = TOPIC_FACT_ANCHORS.get((topic or "").strip().lower(), [])
+    fact_anchor = random.choice(facts_list) if facts_list else ""
+    fact_rule = (
+        f" Verified educational fact to weave naturally into the story: \"{fact_anchor}\" "
+        "Do NOT contradict this fact and do NOT invent unverified scientific or historical claims. "
+        f"Keep ALL scenes strictly focused on the chosen subject ({topic})."
+        if fact_anchor
+        else f" Keep ALL scenes strictly focused on the chosen subject ({topic}) and avoid unrealistic facts."
+    )
     name_rule = (
         f" Always spell the hero's Arabic name EXACTLY as '{name}' (do not alter its letters or diacritics)."
+        + latin_name_rule
         + gender_rule
+        + fact_rule
     )
     tier_rule = TIER_RULES.get(age_tier, TIER_RULES["explorer"])
 
@@ -740,7 +813,7 @@ def _generate_story(
         "modelId": BEDROCK_MODEL_ID,
         "system": system,
         "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
-        "inferenceConfig": {"maxTokens": 8192, "temperature": 0.9},
+        "inferenceConfig": {"maxTokens": 8192, "temperature": 0.65},
     }
     if GUARDRAIL_ID:
         converse_kwargs["guardrailConfig"] = {
@@ -766,18 +839,36 @@ def _generate_story(
     else:
         print(f"Skipping pass-2 proofread to stay under 30s gateway timeout (pass1={elapsed:.1f}s)")
         story["proofread"] = False
-    # Normalize common phonetic name misspelling (e.g. يُومْنَا -> يُمْنَى)
+    # Deterministic Arabic & Latin hero name normalization
+    ar_fixes = [
+        (r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى"),
+    ]
+    if "آم" in name and "ن" in name:
+        ar_fixes.append((r"[إأا][\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ة", "آمِنَة"))
+    def _fix_ar(txt: str) -> str:
+        for pat, rep in ar_fixes:
+            txt = re.sub(pat, rep, txt)
+        return txt
+    def _fix_latin_tr(tr_dict):
+        if not isinstance(tr_dict, dict) or not re.search(r"[A-Za-z]", raw_name):
+            return
+        if raw_name.lower() == "emna":
+            for lk, lv in list(tr_dict.items()):
+                if isinstance(lv, str):
+                    tr_dict[lk] = re.sub(r"\bAmina\b", "Emna", lv)
     for k in ("title_ar_tashkeel", "title_ar_plain"):
         if isinstance(story.get(k), str):
-            story[k] = re.sub(r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى", story[k])
+            story[k] = _fix_ar(story[k])
+    _fix_latin_tr(story.get("title_translations"))
     for sc in story.get("scenes", []):
         for k in ("text_ar_tashkeel", "text_ar_plain"):
             if isinstance(sc.get(k), str):
-                sc[k] = re.sub(r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى", sc[k])
+                sc[k] = _fix_ar(sc[k])
+        _fix_latin_tr(sc.get("text_translations"))
         for ln in sc.get("dialogue", []):
             for k in ("text_ar_tashkeel", "text_ar_plain", "name_ar"):
                 if isinstance(ln.get(k), str):
-                    ln[k] = re.sub(r"ي[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*ا", "يُمْنَى", ln[k])
+                    ln[k] = _fix_ar(ln[k])
     story = _sanitize_story_tashkeel(story)
     story_id = story_id_override or f"ai-{uuid.uuid4().hex[:8]}"
     story["story_id"] = story_id
