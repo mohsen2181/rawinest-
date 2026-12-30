@@ -2988,6 +2988,13 @@ function applyFullAppLocale() {
   setSpan("#cancelCreateBtn", d.cancel);
   setSpan("#generateStoryBtn", d.generateCta);
   setSpan("#createProgressView h3", d.genTitle);
+  const waitNotes = {
+    en: "✨ Polishing Arabic spelling, tashkeel & facts… (usually ~45–55s)",
+    fr: "✨ Vérification de l’arabe, des voyelles et des faits… (~45–55s)",
+    de: "✨ Arabische Rechtschreibung, Tashkeel & Fakten werden geprüft… (~45–55s)",
+    es: "✨ Puliendo la ortografía árabe, tashkeel y datos… (~45–55s)",
+  };
+  setSpan("#genWaitNote", waitNotes[state.lang] || waitNotes.en);
   document.querySelectorAll("#createTopicGrid .topic-card").forEach((tc) => {
     const k = tc.dataset.topic;
     const nm = tc.querySelector(".tc-name");
