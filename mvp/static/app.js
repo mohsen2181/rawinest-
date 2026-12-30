@@ -1197,9 +1197,26 @@ let obSelectedAvatar = "👧";
 let obSelectedTier = "explorer";
 
 function maybeShowFirstLoginOnboarding() {
-  // Blocking onboarding popup removed: parents manage/add children directly inside Parent Zone.
-  $("onboardModal")?.classList.add("hidden");
-  return;
+  const preParams = new URLSearchParams(window.location.search);
+  if ((preParams.get("story") || "").trim()) return; // never block shared read-only links
+  ensureChildProfiles(state.progress);
+  const needsSetup = state.progress.children.every((c) => !(c.name || "").trim());
+  const modal = $("onboardModal");
+  if (!modal || !needsSetup) return;
+
+  const t = ONBOARD_I18N[state.lang] || ONBOARD_I18N.en;
+  if ($("obTitle")) $("obTitle").textContent = t.title;
+  if ($("obSub")) $("obSub").textContent = t.sub;
+  if ($("obAvatarLbl")) $("obAvatarLbl").textContent = t.av;
+  if ($("obNameLbl")) $("obNameLbl").textContent = t.nm;
+  if ($("obNameInput")) $("obNameInput").placeholder = t.ph;
+  if ($("obTierLbl")) $("obTierLbl").textContent = t.tier;
+  if ($("obT1Desc")) $("obT1Desc").textContent = t.t1;
+  if ($("obT2Desc")) $("obT2Desc").textContent = t.t2;
+  if ($("obT3Desc")) $("obT3Desc").textContent = t.t3;
+  if ($("obSubmitBtn")) $("obSubmitBtn").textContent = t.cta;
+
+  modal.classList.remove("hidden");
 }
 
 function bindOnboardingHandlers() {
@@ -4248,7 +4265,17 @@ function renderParentGateRound() {
 
 function openParentModal() {
   ensureChildProfiles(state.progress);
-  $("onboardModal")?.classList.add("hidden");
+  const hasChild = Array.isArray(state.progress.children) && state.progress.children.some((c) => (c.name || "").trim());
+  if (!hasChild) {
+    $("parentGateModal")?.classList.add("hidden");
+    $("parentModal")?.classList.add("hidden");
+    if (typeof maybeShowFirstLoginOnboarding === "function") {
+      maybeShowFirstLoginOnboarding();
+    } else {
+      $("onboardModal")?.classList.remove("hidden");
+    }
+    return;
+  }
   const modal = $("parentGateModal");
   if (!modal) {
     openActualParentDashboard();
