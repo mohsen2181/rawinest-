@@ -160,6 +160,20 @@ function updateWelcome() {
   $("welcomeHeading").textContent = displayName
     ? t.hello(displayName)
     : (bareGreeting[state.lang] || bareGreeting.en);
+  const arName = displayName && typeof lookupArabicName === "function" ? lookupArabicName(displayName) : "";
+  let arEl = $("welcomeNameAr");
+  if (arName) {
+    if (!arEl && $("welcomeHeading")?.parentElement) {
+      arEl = document.createElement("div");
+      arEl.id = "welcomeNameAr";
+      arEl.setAttribute("dir", "rtl");
+      arEl.style.cssText = "font-family:'Amiri',serif;font-size:1.25rem;line-height:1.25;color:#0f766e;font-weight:700;margin:1px 0 2px;display:inline-block";
+      $("welcomeHeading").insertAdjacentElement("afterend", arEl);
+    }
+    if (arEl) arEl.textContent = arName;
+  } else if (arEl) {
+    arEl.remove();
+  }
   $("welcomeSub").textContent = t.ready;
 }
 
