@@ -611,6 +611,168 @@ function snapshotActiveChild() {
   c.letters = getLearnedLetters();
 }
 
+const AV_SKINS = ["#fde2c8", "#f3c7a0", "#d9a06d", "#a96e43", "#6b4226"];
+const AV_HAIR_COLS = ["#1e1b18", "#4a2c16", "#8c5527", "#d9a441", "#9b2c2c", "#0f766e"];
+const AV_SHIRTS = ["#14a098", "#7c5df7", "#f59e0b", "#ec4899", "#3b82f6", "#22c55e"];
+
+function defaultAvatarCfg() {
+  return { skin: AV_SKINS[1], hairStyle: "short", hairColor: AV_HAIR_COLS[1], shirt: AV_SHIRTS[0], accessory: "none" };
+}
+
+function renderChildAvatarSvg(child, size = 44) {
+  const cfg = child?.avatarCfg;
+  if (!cfg || !cfg.skin) return child?.avatar || "👧";
+  const sk = cfg.skin || AV_SKINS[1];
+  const hc = cfg.hairColor || AV_HAIR_COLS[1];
+  const sh = cfg.shirt || AV_SHIRTS[0];
+  const hs = cfg.hairStyle || "short";
+  const ac = cfg.accessory || "none";
+
+  let hairBack = "";
+  let hairFront = "";
+  if (hs === "long") {
+    hairBack = `<path d="M18 46 Q18 14 50 14 Q82 14 82 46 L84 78 Q72 86 50 86 Q28 86 16 78 Z" fill="${hc}"/>`;
+    hairFront = `<path d="M24 38 Q30 22 50 22 Q70 22 76 38 Q68 29 50 30 Q32 29 24 38 Z" fill="${hc}"/>`;
+  } else if (hs === "curly") {
+    hairBack = `<circle cx="28" cy="30" r="13" fill="${hc}"/><circle cx="50" cy="21" r="15" fill="${hc}"/><circle cx="72" cy="30" r="13" fill="${hc}"/><circle cx="22" cy="46" r="10" fill="${hc}"/><circle cx="78" cy="46" r="10" fill="${hc}"/>`;
+    hairFront = `<path d="M26 36 Q50 20 74 36 Q66 28 50 28 Q34 28 26 36 Z" fill="${hc}"/>`;
+  } else if (hs === "ponytail") {
+    hairBack = `<ellipse cx="78" cy="42" rx="11" ry="18" transform="rotate(-18 78 42)" fill="${hc}"/><circle cx="69" cy="28" r="5" fill="#fbbf24"/>`;
+    hairFront = `<path d="M24 42 Q26 16 50 16 Q74 16 76 42 Q64 28 50 28 Q36 28 24 42 Z" fill="${hc}"/>`;
+  } else if (hs === "hijab") {
+    hairBack = `<path d="M16 56 Q16 14 50 14 Q84 14 84 56 L86 92 L14 92 Z" fill="${hc}"/>`;
+    hairFront = `<path d="M22 44 Q26 18 50 18 Q74 18 78 44 Q72 28 50 28 Q28 28 22 44 Z" fill="${hc}"/>`;
+  } else {
+    hairFront = `<path d="M25 42 Q25 17 50 17 Q75 17 75 42 Q67 28 50 29 Q33 28 25 42 Z" fill="${hc}"/>`;
+  }
+
+  let accSvg = "";
+  if (ac === "glasses") {
+    accSvg = `<circle cx="40" cy="49" r="7" fill="none" stroke="#1e293b" stroke-width="2.5"/><circle cx="60" cy="49" r="7" fill="none" stroke="#1e293b" stroke-width="2.5"/><line x1="47" y1="49" x2="53" y2="49" stroke="#1e293b" stroke-width="2.5"/>`;
+  } else if (ac === "crown") {
+    accSvg = `<path d="M34 21 L38 11 L45 17 L50 9 L55 17 L62 11 L66 21 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>`;
+  } else if (ac === "stars") {
+    accSvg = `<text x="20" y="27" font-size="14">✨</text><text x="68" y="27" font-size="13">⭐</text>`;
+  }
+
+  return `<svg class="rn-av-svg" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
+    <rect width="100" height="100" fill="#e6f6f4"/>
+    ${hairBack}
+    <path d="M22 100 Q24 72 50 72 Q76 72 78 100 Z" fill="${sh}"/>
+    <rect x="44" y="64" width="12" height="12" rx="5" fill="${sk}"/>
+    <circle cx="50" cy="49" r="24" fill="${sk}"/>
+    <circle cx="33" cy="54" r="4" fill="#f472b6" opacity="0.28"/>
+    <circle cx="67" cy="54" r="4" fill="#f472b6" opacity="0.28"/>
+    <circle cx="40" cy="49" r="3" fill="#1e293b"/>
+    <circle cx="60" cy="49" r="3" fill="#1e293b"/>
+    <circle cx="41" cy="48" r="1" fill="#fff"/>
+    <circle cx="61" cy="48" r="1" fill="#fff"/>
+    <path d="M42 60 Q50 67 58 60" fill="none" stroke="#9a3412" stroke-width="2.6" stroke-linecap="round"/>
+    ${hairFront}
+    ${accSvg}
+  </svg>`;
+}
+
+function describeChildAvatar(child) {
+  const cfg = child?.avatarCfg;
+  if (!cfg || !cfg.skin) return "";
+  const hairNames = { "#1e1b18": "black", "#4a2c16": "dark brown", "#8c5527": "brown", "#d9a441": "blonde", "#9b2c2c": "auburn", "#0f766e": "teal" };
+  const shirtNames = { "#14a098": "teal", "#7c5df7": "purple", "#f59e0b": "amber", "#ec4899": "pink", "#3b82f6": "blue", "#22c55e": "green" };
+  const parts = [];
+  if (cfg.hairStyle === "hijab") parts.push(`wearing a ${hairNames[cfg.hairColor] || "colorful"} hijab`);
+  else parts.push(`${cfg.hairStyle || "short"} ${hairNames[cfg.hairColor] || "brown"} hair`);
+  if (cfg.accessory === "glasses") parts.push("round glasses");
+  if (cfg.accessory === "crown") parts.push("a little golden crown");
+  parts.push(`a ${shirtNames[cfg.shirt] || "teal"} shirt`);
+  return parts.join(", ");
+}
+
+function renderParentAvatarBuilder() {
+  const box = $("pdAvatarBuilder");
+  const c = typeof getActiveChild === "function" ? getActiveChild() : null;
+  if (!box || !c) { if (box) box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+
+  const copy = {
+    en: { title: "🎨 Cartoon Hero Avatar", sub: "100% private · no child photo needed", reset: "Use Emoji", skin: "Skin", style: "Hair", col: "Color", shirt: "Shirt", acc: "Extra",
+      styles: { short: "Short", curly: "Curly", long: "Long", ponytail: "Ponytail", hijab: "Hijab" },
+      accs: { none: "None", glasses: "Glasses", stars: "Stars", crown: "Crown" } },
+    fr: { title: "🎨 Avatar héros dessin animé", sub: "100 % privé · aucune photo requise", reset: "Émoji", skin: "Peau", style: "Coiffure", col: "Couleur", shirt: "T-shirt", acc: "Bonus",
+      styles: { short: "Courts", curly: "Bouclés", long: "Longs", ponytail: "Queue", hijab: "Hijab" },
+      accs: { none: "Aucun", glasses: "Lunettes", stars: "Étoiles", crown: "Couronne" } },
+    de: { title: "🎨 Cartoon-Helden-Avatar", sub: "100 % privat · kein Kinderfoto nötig", reset: "Emoji", skin: "Haut", style: "Haare", col: "Farbe", shirt: "Shirt", acc: "Extra",
+      styles: { short: "Kurz", curly: "Lockig", long: "Lang", ponytail: "Zopf", hijab: "Hijab" },
+      accs: { none: "Keins", glasses: "Brille", stars: "Sterne", crown: "Krone" } },
+    es: { title: "🎨 Avatar héroe animado", sub: "100 % privado · sin foto del niño", reset: "Emoji", skin: "Piel", style: "Pelo", col: "Color", shirt: "Camisa", acc: "Extra",
+      styles: { short: "Corto", curly: "Rizado", long: "Largo", ponytail: "Coleta", hijab: "Hijab" },
+      accs: { none: "Nada", glasses: "Gafas", stars: "Estrellas", crown: "Corona" } },
+  }[state.lang] || { title: "🎨 Cartoon Hero Avatar", sub: "100% private · no child photo needed", reset: "Use Emoji", skin: "Skin", style: "Hair", col: "Color", shirt: "Shirt", acc: "Extra",
+    styles: { short: "Short", curly: "Curly", long: "Long", ponytail: "Ponytail", hijab: "Hijab" },
+    accs: { none: "None", glasses: "Glasses", stars: "Stars", crown: "Crown" } };
+
+  if ($("pdAvTitle")) $("pdAvTitle").textContent = copy.title;
+  if ($("pdAvSub")) $("pdAvSub").textContent = copy.sub;
+  if ($("pdAvResetBtn")) $("pdAvResetBtn").textContent = copy.reset;
+  if ($("pdAvSkinLbl")) $("pdAvSkinLbl").textContent = copy.skin;
+  if ($("pdAvStyleLbl")) $("pdAvStyleLbl").textContent = copy.style;
+  if ($("pdAvHairColLbl")) $("pdAvHairColLbl").textContent = copy.col;
+  if ($("pdAvShirtLbl")) $("pdAvShirtLbl").textContent = copy.shirt;
+  if ($("pdAvAccLbl")) $("pdAvAccLbl").textContent = copy.acc;
+
+  const cfg = c.avatarCfg || defaultAvatarCfg();
+  if ($("pdAvPreview")) $("pdAvPreview").innerHTML = c.avatarCfg ? renderChildAvatarSvg(c, 66) : `<span style="font-size:2.3rem">${c.avatar || "👧"}</span>`;
+
+  const applyChange = (patch) => {
+    c.avatarCfg = { ...(c.avatarCfg || defaultAvatarCfg()), ...patch };
+    saveProgress();
+    renderParentAvatarBuilder();
+    if ($("childAvatar")) $("childAvatar").innerHTML = renderChildAvatarSvg(c, 42);
+    if ($("pdPrefsAv")) $("pdPrefsAv").innerHTML = renderChildAvatarSvg(c, 36);
+    renderChildProfilesUI();
+  };
+
+  const renderSwatches = (id, list, field) => {
+    const el = $(id); if (!el) return;
+    el.innerHTML = "";
+    list.forEach((hex) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pd-av-swatch" + (cfg[field] === hex ? " active" : "");
+      b.style.background = hex;
+      b.addEventListener("click", () => applyChange({ [field]: hex }));
+      el.appendChild(b);
+    });
+  };
+  const renderPills = (id, obj, field) => {
+    const el = $(id); if (!el) return;
+    el.innerHTML = "";
+    Object.entries(obj).forEach(([k, lbl]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pd-av-pill" + (cfg[field] === k ? " active" : "");
+      b.textContent = lbl;
+      b.addEventListener("click", () => applyChange({ [field]: k }));
+      el.appendChild(b);
+    });
+  };
+
+  renderSwatches("pdAvSkinBtns", AV_SKINS, "skin");
+  renderPills("pdAvStyleBtns", copy.styles, "hairStyle");
+  renderSwatches("pdAvHairColBtns", AV_HAIR_COLS, "hairColor");
+  renderSwatches("pdAvShirtBtns", AV_SHIRTS, "shirt");
+  renderPills("pdAvAccBtns", copy.accs, "accessory");
+
+  if ($("pdAvResetBtn")) {
+    $("pdAvResetBtn").onclick = () => {
+      delete c.avatarCfg;
+      saveProgress();
+      renderParentAvatarBuilder();
+      if ($("childAvatar")) $("childAvatar").textContent = c.avatar || "👧";
+      renderChildProfilesUI();
+    };
+  }
+}
+
 function applyActiveChildProfile(shouldSave = false) {
   const c = getActiveChild();
   if (!c) return;
@@ -623,7 +785,10 @@ function applyActiveChildProfile(shouldSave = false) {
   state.progress.lastRead = c.lastRead || null;
   localStorage.setItem("rawinest_letters", JSON.stringify(Array.isArray(c.letters) ? c.letters : []));
 
-  if ($("childAvatar")) $("childAvatar").textContent = c.avatar || "👧";
+  if ($("childAvatar")) {
+    if (c.avatarCfg) $("childAvatar").innerHTML = renderChildAvatarSvg(c, 42);
+    else $("childAvatar").textContent = c.avatar || "👧";
+  }
   if ($("heroNameInput") && c.name) $("heroNameInput").value = c.name;
   if ($("childNameInput")) $("childNameInput").value = c.name || "";
 
@@ -801,7 +966,7 @@ function renderChildProfilesUI() {
       card.className = "who-card" + (isAct ? " active" : "");
       const arName = lookupArabicName(c.name);
       card.innerHTML = `
-        <span class="who-av">${c.avatar || "👧"}</span>
+        <span class="who-av">${c.avatarCfg ? renderChildAvatarSvg(c, 54) : (c.avatar || "👧")}</span>
         <span class="who-name">${escapeHtml(c.name || "Child")}</span>
         ${arName ? `<span class="who-ar-name" dir="rtl" style="font-family:'Amiri',serif;font-size:1.18rem;line-height:1.2;color:#0f766e;font-weight:700">${arName}</span>` : ""}
         ${isAct ? `<span class="who-active-pill">${wcCopy.active}</span>` : ""}
@@ -875,7 +1040,7 @@ function renderChildProfilesUI() {
       const rowAr = lookupArabicName(nm);
       row.innerHTML = `
         <div class="pm-child-info">
-          <span style="font-size:1.4rem">${c.avatar || "👧"}</span>
+          <span style="font-size:1.4rem;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${c.avatarCfg ? renderChildAvatarSvg(c, 36) : (c.avatar || "👧")}</span>
           <div>
             <strong>${escapeHtml(nm)}${rowAr ? ` <span dir="rtl" style="font-family:'Amiri',serif;font-size:1.05rem;color:#0f766e;margin-left:4px">(${rowAr})</span>` : ""}</strong>
             <small>${TIER_SHORT_LABELS[c.ageTier] || "🧭 6–9"} · ⭐ ${c.stars || 0} · ${letCnt}/28${prefBits.length ? " · " + prefBits.join(" · ") : ""}</small>
@@ -4023,6 +4188,7 @@ function renderParentPrefsCard() {
 
 function openActualParentDashboard() {
   updateParentDashboard();
+  renderParentAvatarBuilder();
   renderParentPrefsCard();
   $("childNameInput").value = state.progress.childName || "";
   $("parentPanel").classList.remove("hidden");
@@ -4909,6 +5075,7 @@ function renderSubtopics() {
           companion: document.querySelector("#createFriendPills .cu-pill.active")?.dataset.comp || "",
           moral_value: document.querySelector("#createMoralPills .cu-pill.active")?.dataset.moral || "",
           parent_note: ($("parentNoteInput")?.value || "").trim().slice(0, 140),
+          avatar_desc: describeChildAvatar(typeof getActiveChild === "function" ? getActiveChild() : null),
           avoid_titles: (state.stories || [])
             .filter((s) => s.source === "bedrock")
             .slice(0, 8)
