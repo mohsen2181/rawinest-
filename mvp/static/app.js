@@ -311,6 +311,21 @@ function updateParentDashboard() {
   const lettersLearned = getLearnedLetters().length;
   const pct = totalWords ? Math.round((mastered / totalWords) * 100) : 0;
 
+  const activeCh = typeof getActiveChild === "function" ? getActiveChild() : null;
+  const aiCreatedCnt = activeCh
+    ? (state.stories || []).filter((s) => s.source === "bedrock" && storyBelongsToChild(s, activeCh)).length
+    : 0;
+  const doneCnt = Array.isArray(state.progress.completed) ? state.progress.completed.length : 0;
+  if ($("pCompleted")) $("pCompleted").textContent = aiCreatedCnt > 0 ? `${doneCnt} / ${aiCreatedCnt}` : String(doneCnt);
+  if ($("pdStatStories") && aiCreatedCnt > 0) {
+    const readCreated = {
+      en: "Read / Created",
+      fr: "Lues / Créées",
+      de: "Gelesen / Erstellt",
+      es: "Leídos / Creados",
+    }[state.lang] || "Read / Created";
+    $("pdStatStories").textContent = readCreated;
+  }
   if ($("pLetters")) $("pLetters").textContent = `${lettersLearned}/28`;
   if ($("pMasteryPct")) $("pMasteryPct").textContent = `${pct}%`;
   if ($("pMasteryFill")) $("pMasteryFill").style.width = `${pct}%`;
