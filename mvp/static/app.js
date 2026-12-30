@@ -4100,15 +4100,16 @@ function openCreateModal() {
   const activeChild = typeof getActiveChild === "function" ? getActiveChild() : null;
   const primaryTheme = activeChild?.favThemes?.[0] || activeChild?.favTheme;
   if (primaryTheme) {
-    const tBtn = document.querySelector(`.theme-card[data-topic="${primaryTheme}"]`);
+    const tBtn = document.querySelector(`#createTopicGrid .topic-card[data-topic="${primaryTheme}"]`);
     if (tBtn) tBtn.click();
   }
   if (activeChild?.learningLang) {
-    const lBtn = document.querySelector(`.opt-pill[data-slang="${activeChild.learningLang}"], .seg-btn[data-slang="${activeChild.learningLang}"]`);
+    const lm = activeChild.learningLang === "arabic" ? "ar" : "bilingual";
+    const lBtn = document.querySelector(`#createLangPills .seg-pill[data-lang-mode="${lm}"]`);
     if (lBtn) lBtn.click();
   }
   if (activeChild?.narration) {
-    const nBtn = document.querySelector(`.opt-pill[data-cast="${activeChild.narration}"], .seg-btn[data-cast="${activeChild.narration}"]`);
+    const nBtn = document.querySelector(`#createCastPills .seg-pill[data-cast="${activeChild.narration}"]`);
     if (nBtn) nBtn.click();
   }
   const reviewBox = $("createReviewBox");
@@ -5207,7 +5208,7 @@ function renderSubtopics() {
     if (!prev) return;
     openCreateModal();
     if (prev.topic) {
-      const tCard = document.querySelector(`.theme-card[data-topic="${prev.topic}"]`);
+      const tCard = document.querySelector(`#createTopicGrid .topic-card[data-topic="${prev.topic}"]`);
       if (tCard) tCard.click();
     }
     if (prev.companion) {
