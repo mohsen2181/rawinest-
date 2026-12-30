@@ -4167,7 +4167,11 @@ function renderParentPrefsCard() {
     es: { title: (n) => `Preferencias de ${n}`, sub: "Se usan automáticamente al crear cuentos", fav: "Aventuras favoritas", lang: "Idioma", tier: "Dificultad", narr: "Narración" },
   }[state.lang] || { title: (n) => `${n}'s story preferences`, sub: "Used automatically when generating stories", fav: "Favorite adventures", lang: "Story language", tier: "Story difficulty", narr: "Narration" };
 
-  if ($("pdPrefsAv")) $("pdPrefsAv").textContent = c.avatar || "👧";
+  if ($("pdPrefsAv")) {
+    $("pdPrefsAv").style.cssText = "width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.45rem";
+    if (c.avatarCfg) $("pdPrefsAv").innerHTML = renderChildAvatarSvg(c, 38);
+    else $("pdPrefsAv").textContent = c.avatar || "👧";
+  }
   if ($("pdPrefsTitle")) $("pdPrefsTitle").textContent = copy.title(c.name || "Child");
   if ($("pdPrefsSub")) $("pdPrefsSub").textContent = copy.sub;
   if ($("pdPrefsFavLbl")) $("pdPrefsFavLbl").textContent = copy.fav;
