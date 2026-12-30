@@ -1292,8 +1292,26 @@ function bindChildProfilesHandlers() {
     $("childSwitcherMenu")?.classList.add("hidden");
   });
   $("pmAddBtn")?.addEventListener("click", () => {
+    const errEl = $("pmAddErr");
+    if (errEl) errEl.textContent = "";
     const name = ($("pmAddName")?.value || "").trim().slice(0, 24);
-    if (!name) return;
+    const msgs = {
+      en: { need: "Please enter a child name above first.", dup: (n) => `A profile named "${n}" already exists.` },
+      fr: { need: "Veuillez saisir un prénom ci-dessus.", dup: (n) => `Un profil nommé « ${n} » existe déjà.` },
+      de: { need: "Bitte gib oben zuerst einen Namen ein.", dup: (n) => `Ein Profil mit dem Namen „${n}“ existiert bereits.` },
+      es: { need: "Introduce primero un nombre arriba.", dup: (n) => `Ya existe un perfil llamado "${n}".` },
+    }[state.lang] || { need: "Please enter a child name above first.", dup: (n) => `A profile named "${n}" already exists.` };
+    if (!name) {
+      if (errEl) errEl.textContent = msgs.need;
+      $("pmAddName")?.focus();
+      return;
+    }
+    const isDup = state.progress.children.some((c) => String(c.name || "").trim().toLowerCase() === name.toLowerCase());
+    if (isDup) {
+      if (errEl) errEl.textContent = msgs.dup(name);
+      $("pmAddName")?.focus();
+      return;
+    }
     const lim = state.progress.limits || { max_children: 1 };
     const maxCh = Number(lim.max_children || 1);
     if (state.progress.children.length >= maxCh) {
