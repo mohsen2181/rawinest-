@@ -707,10 +707,12 @@ function describeChildAvatar(child) {
   return parts.join(", ");
 }
 
+let pendingNewAvatarCfg = null;
+
 function renderParentAvatarBuilder() {
   const box = $("pdAvatarBuilder");
+  if (!box) return;
   const c = typeof getActiveChild === "function" ? getActiveChild() : null;
-  if (!box || !c) { if (box) box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
 
   const copy = {
@@ -739,16 +741,26 @@ function renderParentAvatarBuilder() {
   if ($("pdAvShirtLbl")) $("pdAvShirtLbl").textContent = copy.shirt;
   if ($("pdAvAccLbl")) $("pdAvAccLbl").textContent = copy.acc;
 
-  const cfg = c.avatarCfg || defaultAvatarCfg();
-  if ($("pdAvPreview")) $("pdAvPreview").innerHTML = c.avatarCfg ? renderChildAvatarSvg(c, 66) : `<span style="font-size:2.3rem">${c.avatar || "👧"}</span>`;
+  const activeCfg = c ? (c.avatarCfg || defaultAvatarCfg()) : (pendingNewAvatarCfg || defaultAvatarCfg());
+  const cfg = activeCfg;
+  if ($("pdAvPreview")) {
+    $("pdAvPreview").innerHTML = (c && !c.avatarCfg)
+      ? `<span style="font-size:2.3rem">${c.avatar || "👧"}</span>`
+      : renderChildAvatarSvg({ avatarCfg: cfg }, 66);
+  }
 
   const applyChange = (patch) => {
-    c.avatarCfg = { ...(c.avatarCfg || defaultAvatarCfg()), ...patch };
-    saveProgress();
-    renderParentAvatarBuilder();
-    if ($("childAvatar")) $("childAvatar").innerHTML = renderChildAvatarSvg(c, 42);
-    if ($("pdPrefsAv")) $("pdPrefsAv").innerHTML = renderChildAvatarSvg(c, 36);
-    renderChildProfilesUI();
+    if (c) {
+      c.avatarCfg = { ...(c.avatarCfg || defaultAvatarCfg()), ...patch };
+      saveProgress();
+      renderParentAvatarBuilder();
+      if ($("childAvatar")) $("childAvatar").innerHTML = renderChildAvatarSvg(c, 42);
+      if ($("pdPrefsAv")) $("pdPrefsAv").innerHTML = renderChildAvatarSvg(c, 36);
+      renderChildProfilesUI();
+    } else {
+      pendingNewAvatarCfg = { ...(pendingNewAvatarCfg || defaultAvatarCfg()), ...patch };
+      renderParentAvatarBuilder();
+    }
   };
 
   const renderSwatches = (id, list, field) => {
@@ -784,11 +796,16 @@ function renderParentAvatarBuilder() {
 
   if ($("pdAvResetBtn")) {
     $("pdAvResetBtn").onclick = () => {
-      delete c.avatarCfg;
-      saveProgress();
-      renderParentAvatarBuilder();
-      if ($("childAvatar")) $("childAvatar").textContent = c.avatar || "👧";
-      renderChildProfilesUI();
+      if (c) {
+        delete c.avatarCfg;
+        saveProgress();
+        renderParentAvatarBuilder();
+        if ($("childAvatar")) $("childAvatar").textContent = c.avatar || "👧";
+        renderChildProfilesUI();
+      } else {
+        pendingNewAvatarCfg = null;
+        renderParentAvatarBuilder();
+      }
     };
   }
 }
@@ -1292,8 +1309,10 @@ function bindChildProfilesHandlers() {
     const id = `child-${Date.now().toString(36)}`;
     state.progress.children.push({
       id, name, avatar, ageTier, learningLang, favTheme,
+      avatarCfg: pendingNewAvatarCfg ? { ...pendingNewAvatarCfg } : undefined,
       stars: 0, streak: 1, completed: [], words: [], letters: [], puzzleDone: [], lastRead: null,
     });
+    pendingNewAvatarCfg = null;
     state.progress.activeChildId = id;
     if ($("pmAddName")) $("pmAddName").value = "";
     applyActiveChildProfile(true);
