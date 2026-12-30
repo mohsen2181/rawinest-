@@ -583,26 +583,6 @@ function ensureChildProfiles(p) {
   // Strip any legacy/phantom unnamed child profiles
   p.children = p.children.filter((c) => c && String(c.name || "").trim().length > 0);
   if (!p.children.length) {
-    const legacyName = String(p.childName || "").trim();
-    if (legacyName && legacyName.toLowerCase() !== "child") {
-      // Auto-migrate real saved childName (e.g. "Yomna") into children[] so Parent Zone & switcher stay in sync
-      const migrated = {
-        id: "child-migrated-1",
-        name: legacyName,
-        avatar: "👧",
-        ageTier: ["sprout", "explorer", "navigator"].includes(state.tier) ? state.tier : "explorer",
-        stars: p.stars || 0,
-        streak: p.streak || 1,
-        completed: Array.isArray(p.completed) ? [...p.completed] : [],
-        words: Array.isArray(p.words) ? [...p.words] : [],
-        puzzleDone: Array.isArray(p.puzzleDone) ? [...p.puzzleDone] : [],
-        lastRead: p.lastRead || null,
-        letters: getLearnedLetters(),
-      };
-      p.children = [migrated];
-      p.activeChildId = migrated.id;
-      return p;
-    }
     p.activeChildId = "";
     return p;
   }
