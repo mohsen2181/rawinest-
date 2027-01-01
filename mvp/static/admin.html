@@ -122,6 +122,10 @@
           </div>
         </div>
         <div class="panel">
+          <h3>Conversion Funnel (Zero-PII Analytics)</h3>
+          <div id="funnelBars"></div>
+        </div>
+        <div class="panel">
           <h3>AI Story Topic Popularity</h3>
           <div id="topicBars"></div>
         </div>
@@ -286,6 +290,28 @@
       renderBars("planBars", d.plan_counts, { free: "FREE", plus: "PLUS", family: "FAMILY" });
       renderBars("tierBars", d.tier_counts, { sprout: "Sprout 2–5", explorer: "Explorer 6–9", navigator: "Navigator 10–14" });
       renderBars("topicBars", d.topic_counts);
+
+      const fn = d.funnel || {};
+      const fSteps = [
+        ["landing_view", "Landing View"],
+        ["story_demo_started", "Demo Started"],
+        ["account_created", "Account Created"],
+        ["story_generated", "Story Generated"],
+        ["story_audio_played", "Audio Played"],
+        ["vocabulary_clicked", "Vocab Clicked"],
+        ["story_revisited", "Story Opened"],
+      ];
+      const fMax = Math.max(1, ...fSteps.map(([k]) => Number(fn[k] || 0)));
+      const baseViews = Math.max(1, Number(fn.landing_view || 0));
+      $("funnelBars").innerHTML = fSteps.map(([k, lbl]) => {
+        const val = Number(fn[k] || 0);
+        const pct = fn.landing_view ? ` (${Math.round((val / baseViews) * 100)}%)` : "";
+        return `<div class="bar-row" style="grid-template-columns:145px 1fr 78px">
+          <span>${esc(lbl)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((val / fMax) * 100)}%"></div></div>
+          <span style="text-align:right;font-size:0.78rem">${val}${pct}</span>
+        </div>`;
+      }).join("");
 
       renderFamilies();
 

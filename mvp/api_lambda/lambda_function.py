@@ -268,6 +268,46 @@ def _get_cognito_email_map() -> dict:
     return out
 
 
+ALLOWED_FUNNEL_EVENTS = {
+    "landing_view",
+    "story_demo_started",
+    "account_created",
+    "story_generated",
+    "story_audio_played",
+    "vocabulary_clicked",
+    "story_revisited",
+}
+
+
+def _record_funnel_event(ev_name: str) -> bool:
+    if not PROGRESS_TABLE_NAME or ev_name not in ALLOWED_FUNNEL_EVENTS:
+        return False
+    tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+    resp = tbl.get_item(Key={"user_id": "_metrics:funnel"})
+    raw = (resp.get("Item") or {}).get("payload")
+    try:
+        data = json.loads(raw) if raw else {}
+    except Exception:
+        data = {}
+    totals = data.get("totals") if isinstance(data.get("totals"), dict) else {}
+    totals[ev_name] = int(totals.get(ev_name) or 0) + 1
+    data["totals"] = totals
+    data["updated_at"] = int(time.time())
+    tbl.put_item(Item={"user_id": "_metrics:funnel", "payload": json.dumps(data), "updated_at": int(time.time())})
+    return True
+
+
+def _get_funnel_totals() -> dict:
+    if not PROGRESS_TABLE_NAME:
+        return {}
+    tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+    raw = (tbl.get_item(Key={"user_id": "_metrics:funnel"}).get("Item") or {}).get("payload")
+    try:
+        return (json.loads(raw) if raw else {}).get("totals") or {}
+    except Exception:
+        return {}
+
+
 def _get_progress(user_id: str) -> dict:
     if not PROGRESS_TABLE_NAME or not user_id:
         return {}
@@ -1350,6 +1390,8 @@ def lambda_handler(event, context):
                 families = []
                 for it in prog_items:
                     uid = str(it.get("user_id") or "")
+                    if uid.startswith("_metrics:"):
+                        continue
                     try:
                         p = json.loads(it.get("payload") or "{}")
                     except Exception:
@@ -1426,6 +1468,7 @@ def lambda_handler(event, context):
                     "plan_counts": plan_counts,
                     "tier_counts": tier_counts,
                     "topic_counts": topic_counts,
+                    "funnel": _get_funnel_totals(),
                     "families": sorted(families, key=lambda x: (x["ai_stories_used"], x["children_count"]), reverse=True),
                     "waitlist": waitlist,
                     "settings": {
@@ -1502,6 +1545,17 @@ def lambda_handler(event, context):
                 return _response(500, {"error": str(exc)})
 
         return _response(404, {"error": f"Admin route not found: {method} {path}"})
+
+    if method == "POST" and path.endswith("/api/event"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            ev_name = str(body.get("event") or "").strip().lower()
+            if ev_name not in ALLOWED_FUNNEL_EVENTS:
+                return _response(400, {"error": "Unsupported event name."})
+            _record_funnel_event(ev_name)
+            return _response(200, {"ok": True, "event": ev_name})
+        except Exception as exc:
+            return _response(500, {"error": str(exc)})
 
     if method == "POST" and path.endswith("/api/waitlist"):
         try:

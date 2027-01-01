@@ -1957,6 +1957,7 @@ async function speakArabic(text, character = "", mode = "story") {
         if (mode === "story" && !character && Array.isArray(data.marks) && data.marks.length) {
           attachKaraokeSync(audio, data.marks);
         }
+        if (mode === "story") trackAppEvent("story_audio_played");
         await new Promise((resolve) => {
           audio.onended = () => { clearKaraokeHighlights(); resolve(); };
           audio.onerror = () => { clearKaraokeHighlights(); resolve(); };
@@ -4083,7 +4084,19 @@ function renderScene() {
   }
 }
 
+function trackAppEvent(ev) {
+  try {
+    fetch("/api/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: ev }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
 function openWordPopup(word) {
+  trackAppEvent("vocabulary_clicked");
   $("modalWordAr").textContent = word.word_ar;
   const grid = $("modalTranslations");
   grid.innerHTML = "";

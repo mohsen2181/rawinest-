@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="RawiNest" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-  <title>RawiNest — Personalized Arabic Storytelling Adventures (Ages 2–14)</title>
-  <meta name="description" content="RawiNest turns personalized stories into joyful Arabic-learning adventures, with every child as the hero." />
+  <title>RawiNest — The Arabic Learning Platform Where Your Child Is the Hero</title>
+  <meta name="description" content="The Arabic learning platform where your child becomes the hero of every story." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -529,7 +529,7 @@
     </section>
 
     <footer>
-      🪺 RawiNest turns personalized stories into joyful Arabic-learning adventures, with every child as the hero.
+      🪺 RawiNest — The Arabic learning platform where your child becomes the hero of every story.
     </footer>
   </div>
 
@@ -1728,6 +1728,21 @@
         navigator.serviceWorker.register("/sw.js").catch(() => {});
       });
     }
+
+    // Zero-PII anonymous funnel tracking (no cookies, no trackers, GDPR-safe)
+    function trackEvent(ev) {
+      try {
+        fetch("/api/event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: ev }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch {}
+    }
+    trackEvent("landing_view");
+    document.getElementById("pvListenBtn")?.addEventListener("click", () => trackEvent("story_demo_started"));
+    document.getElementById("authSignUpBtn")?.addEventListener("click", () => trackEvent("account_created"));
   </script>
 </body>
 </html>
