@@ -330,6 +330,29 @@ function updateParentDashboard() {
   if ($("pMasteryPct")) $("pMasteryPct").textContent = `${pct}%`;
   if ($("pMasteryFill")) $("pMasteryFill").style.width = `${pct}%`;
 
+  const wrBox = $("pdWeeklyReportBox");
+  if (wrBox) {
+    const chName = (activeCh?.name || state.progress.childName || "").trim() || (state.lang === "fr" ? "Votre enfant" : state.lang === "de" ? "Ihr Kind" : state.lang === "es" ? "Tu hijo" : "Your child");
+    const stStreak = Math.max(1, Number(state.progress.streak || 1));
+    const wrCopy = {
+      en: { t: "📊 This Week’s Family Report", c: "📋 Copy", copied: "✅ Copied!", txt: `${chName} discovered ${totalWords} Arabic word(s), completed ${doneCnt} story(ies) (${aiCreatedCnt} created), learned ${lettersLearned}/28 letters, and is on a ${stStreak}-day streak! 🌟` },
+      fr: { t: "📊 Bilan de la semaine", c: "📋 Copier", copied: "✅ Copié !", txt: `${chName} a découvert ${totalWords} mot(s) arabe(s), terminé ${doneCnt} histoire(s) (${aiCreatedCnt} créée(s)), appris ${lettersLearned}/28 lettres — série de ${stStreak} jour(s) ! 🌟` },
+      de: { t: "📊 Wochenbericht", c: "📋 Kopieren", copied: "✅ Kopiert!", txt: `${chName} hat ${totalWords} arabische Wörter entdeckt, ${doneCnt} Geschichte(n) abgeschlossen (${aiCreatedCnt} erstellt), ${lettersLearned}/28 Buchstaben gelernt — ${stStreak}-Tage-Serie! 🌟` },
+      es: { t: "📊 Informe semanal", c: "📋 Copiar", copied: "✅ ¡Copiado!", txt: `${chName} descubrió ${totalWords} palabra(s) árabe(s), completó ${doneCnt} cuento(s) (${aiCreatedCnt} creado(s)), aprendió ${lettersLearned}/28 letras — ¡racha de ${stStreak} día(s)! 🌟` },
+    }[state.lang] || { t: "📊 This Week’s Family Report", c: "📋 Copy", copied: "✅ Copied!", txt: `${chName} discovered ${totalWords} Arabic word(s), completed ${doneCnt} story(ies), learned ${lettersLearned}/28 letters, and is on a ${stStreak}-day streak! 🌟` };
+    if ($("pdWrTitle")) $("pdWrTitle").textContent = wrCopy.t;
+    if ($("pdWrText")) $("pdWrText").textContent = wrCopy.txt;
+    const cpBtn = $("pdWrCopyBtn");
+    if (cpBtn) {
+      cpBtn.textContent = wrCopy.c;
+      cpBtn.onclick = () => {
+        navigator.clipboard?.writeText(wrCopy.txt).catch(() => {});
+        cpBtn.textContent = wrCopy.copied;
+        setTimeout(() => { cpBtn.textContent = wrCopy.c; }, 1600);
+      };
+    }
+  }
+
   const tierLabels = {
     all: "All Levels (2–14)",
     sprout: "🌱 Sprout (2–5)",
