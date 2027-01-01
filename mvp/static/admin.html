@@ -390,6 +390,7 @@
         ]);
         overviewData = ov;
         storiesData = st.stories || [];
+        $("loginErr").textContent = "";
         $("loginView").classList.add("hidden");
         $("dashView").classList.remove("hidden");
         $("refreshBtn").classList.remove("hidden");
@@ -398,6 +399,9 @@
         renderStories();
       } catch (err) {
         console.error(err);
+        if (err.message !== "Unauthorized" && err.message !== "Forbidden" && !$("loginView").classList.contains("hidden")) {
+          $("loginErr").textContent = err.message || "Failed to load admin dashboard.";
+        }
       }
     }
 
