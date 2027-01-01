@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>RawiNest Admin Console — KPIs &amp; Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --accent: #0f7e78; --accent-light: #14a098; --bg: #f1f6f6; --card: #fff; --text: #162b2d; --muted: #5b7275; --border: #d7e7e5; --purple: #6d28d9; --danger: #dc2626; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Cairo", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar { background: #fff; border-bottom: 1.5px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+    .badge-admin { background: #ede9fe; color: var(--purple); padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn { border: 1.5px solid var(--border); background: #fff; color: var(--text); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: #f0faf9; border-color: var(--accent-light); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: #0c6863; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
+    .btn-danger:hover { background: #fee2e2; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+    .hidden { display: none !important; }
+
+    /* Auth gate */
+    .login-card { max-width: 420px; margin: 60px auto; background: var(--card); border: 1.5px solid var(--border); border-radius: 24px; padding: 28px; box-shadow: 0 12px 32px rgba(15, 76, 76, 0.08); text-align: center; }
+    .login-card h1 { margin: 8px 0 4px; font-size: 1.45rem; }
+    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+    .login-card input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.94rem; margin-bottom: 10px; }
+    .login-err { color: var(--danger); font-size: 0.84rem; font-weight: 700; min-height: 20px; margin: 8px 0 0; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab { border: 1.5px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px; padding: 8px 16px; font-family: inherit; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px 18px; box-shadow: 0 6px 16px rgba(15, 76, 76, 0.04); }
+    .kpi small { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+    .kpi strong { display: block; font-size: 1.7rem; color: #0f4c4c; line-height: 1.25; margin-top: 2px; }
+    .kpi span { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .panel { background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: 0 6px 16px rgba(15, 76, 76, 0.04); margin-bottom: 16px; }
+    .panel h3 { margin: 0 0 12px; font-size: 1.04rem; color: #0f4c4c; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Bars */
+    .bar-row { display: grid; grid-template-columns: 100px 1fr 42px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.84rem; font-weight: 700; }
+    .bar-track { height: 12px; background: #edf5f4; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #14a098, #6366f1); border-radius: 999px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid #eef4f3; vertical-align: middle; }
+    th { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; background: #f8fbfb; }
+    .ar { font-family: "Amiri", serif; font-size: 1.15rem; direction: rtl; unicode-bidi: isolate; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .pill-free { background: #f1f5f9; color: #475569; }
+    .pill-plus { background: #dcfce7; color: #166534; }
+    .pill-family { background: #ede9fe; color: #5b21b6; }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .search { padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 999px; font-family: inherit; font-size: 0.86rem; min-width: 220px; }
+    select.mini { padding: 5px 8px; border-radius: 10px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.8rem; font-weight: 700; }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .kv { background: #f8fbfb; border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; }
+    .kv small { display: block; color: var(--muted); font-size: 0.74rem; font-weight: 700; }
+    .kv strong { display: block; font-size: 0.88rem; word-break: break-all; margin-top: 2px; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #0f4c4c; color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; box-shadow: 0 10px 24px rgba(0,0,0,0.18); z-index: 99; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/app.html" class="brand">🪺 RawiNest <span class="badge-admin">ADMIN CONSOLE</span></a>
+    <div class="top-actions" id="topActions">
+      <span id="adminEmailBadge" style="font-size:0.82rem;font-weight:700;color:var(--muted)"></span>
+      <button id="refreshBtn" class="btn hidden" type="button">🔄 Refresh</button>
+      <a href="/app.html" class="btn">← Back to App</a>
+      <button id="logoutBtn" class="btn btn-danger hidden" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ADMIN SIGN-IN GATE -->
+    <section id="loginView" class="login-card hidden">
+      <div style="font-size:2.4rem">🛡️</div>
+      <h1>Admin Sign In</h1>
+      <p>Sign in with your authorized RawiNest admin account to view KPIs, manage plans, and inspect stories.</p>
+      <form id="adminLoginForm">
+        <input type="email" id="loginEmail" placeholder="Admin email" required autocomplete="email" />
+        <input type="password" id="loginPass" placeholder="Password" required autocomplete="current-password" />
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px">Sign In to Admin Console</button>
+      </form>
+      <p id="loginErr" class="login-err"></p>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashView" class="hidden">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="kpis">📊 KPIs &amp; Dashboard</button>
+        <button type="button" class="tab" data-tab="families">👨‍👩‍👧‍👦 Families &amp; Quotas</button>
+        <button type="button" class="tab" data-tab="stories">📚 Story QA Inspector</button>
+        <button type="button" class="tab" data-tab="settings">⚙️ Settings &amp; Export</button>
+      </div>
+
+      <!-- TAB 1: KPIs -->
+      <div id="tab-kpis">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Plan Breakdown</h3>
+            <div id="planBars"></div>
+          </div>
+          <div class="panel">
+            <h3>Children by Age Group</h3>
+            <div id="tierBars"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>AI Story Topic Popularity</h3>
+          <div id="topicBars"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FAMILIES -->
+      <div id="tab-families" class="hidden">
+        <div class="panel">
+          <h3>
+            <span>Family Accounts &amp; Plan Management</span>
+            <input id="famSearch" class="search" type="search" placeholder="🔍 Search email or child..." />
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email / ID</th>
+                  <th>Children</th>
+                  <th>Plan</th>
+                  <th>AI Usage</th>
+                  <th>Stars / Words</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="famTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STORIES -->
+      <div id="tab-stories" class="hidden">
+        <div class="panel">
+          <h3>
+            <span>Generated Stories QA Inspector</span>
+            <input id="storySearch" class="search" type="search" placeholder="🔍 Filter hero, topic, title..." />
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Arabic Title</th>
+                  <th>Hero</th>
+                  <th>Topic / Tier</th>
+                  <th>Model / QA</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="storyTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SETTINGS & EXPORT -->
+      <div id="tab-settings" class="hidden">
+        <div class="panel">
+          <h3>Live Backend Configuration</h3>
+          <div id="settingsGrid" class="kv-grid"></div>
+        </div>
+        <div class="panel">
+          <h3>
+            <span>Waitlist Signups (<span id="wlCount">0</span>)</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="expFamiliesBtn" class="btn">⬇️ Export Families CSV</button>
+              <button type="button" id="expWaitlistBtn" class="btn btn-primary">⬇️ Export Waitlist CSV</button>
+            </div>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Email</th><th>Language</th><th>Child Age</th><th>Joined</th></tr></thead>
+              <tbody id="wlTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const COGNITO_CLIENT_ID = "1nhhavkihvna0mb0me0ikfs60q";
+    const COGNITO_ENDPOINT = "https://cognito-idp.us-east-1.amazonaws.com/";
+    const $ = (id) => document.getElementById(id);
+
+    let overviewData = null;
+    let storiesData = [];
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem("rawinest_cognito") || "null"); } catch { return null; }
+    }
+
+    function authHeaders() {
+      const s = getSession();
+      return s?.idToken ? { "Authorization": `Bearer ${s.idToken}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function showLogin(msg = "") {
+      $("loginView").classList.remove("hidden");
+      $("dashView").classList.add("hidden");
+      $("refreshBtn").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("adminEmailBadge").textContent = "";
+      $("loginErr").textContent = msg;
+    }
+
+    async function apiFetch(url, opts = {}) {
+      const r = await fetch(url, { ...opts, headers: { ...authHeaders(), ...(opts.headers || {}) } });
+      const data = await r.json().catch(() => ({}));
+      if (r.status === 401) {
+        showLogin("Session expired. Please sign in again.");
+        throw new Error("Unauthorized");
+      }
+      if (r.status === 403) {
+        showLogin(data.error || "This account is not authorized as an admin.");
+        throw new Error("Forbidden");
+      }
+      if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+      return data;
+    }
+
+    function renderBars(elId, countsObj, labelsMap = {}) {
+      const el = $(elId);
+      const entries = Object.entries(countsObj || {}).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) { el.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;margin:0">No data yet.</p>`; return; }
+      const max = Math.max(1, ...entries.map((e) => e[1]));
+      el.innerHTML = entries.map(([k, v]) => `
+        <div class="bar-row">
+          <span>${esc(labelsMap[k] || k)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / max) * 100)}%"></div></div>
+          <span style="text-align:right">${v}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderOverview() {
+      const d = overviewData;
+      if (!d) return;
+      const k = d.kpis || {};
+      $("adminEmailBadge").textContent = `👤 ${d.admin_email}`;
+      $("kpiGrid").innerHTML = [
+        ["Family Accounts", k.total_families || 0, `${k.total_cognito_users || 0} Cognito users`],
+        ["Child Profiles", k.total_children || 0, "Active across families"],
+        ["AI Stories", k.ai_stories_total || 0, `${k.ai_stories_proofread || 0} QA proofread`],
+        ["Classic Stories", k.classic_stories_total || 0, "Human-verified library"],
+        ["Waitlist Signups", k.waitlist_total || 0, "Captured leads"],
+        ["Est. Bedrock Cost", `$${Number(k.est_monthly_cost_usd || 0).toFixed(2)}`, "All-time est. (~$0.032/story)"],
+      ].map(([lbl, val, sub]) => `<div class="kpi"><small>${esc(lbl)}</small><strong>${esc(val)}</strong><span>${esc(sub)}</span></div>`).join("");
+
+      renderBars("planBars", d.plan_counts, { free: "FREE", plus: "PLUS", family: "FAMILY" });
+      renderBars("tierBars", d.tier_counts, { sprout: "Sprout 2–5", explorer: "Explorer 6–9", navigator: "Navigator 10–14" });
+      renderBars("topicBars", d.topic_counts);
+
+      renderFamilies();
+
+      const s = d.settings || {};
+      $("settingsGrid").innerHTML = [
+        ["Writer Model", s.bedrock_model_id],
+        ["Proofread / QA Model", s.proofread_model_id],
+        ["Bedrock Guardrail", `${s.guardrail_id || "none"} (v${s.guardrail_version || "-"})`],
+        ["TTS Rates", `story: ${s.tts_story_rate} · bedtime: ${s.tts_bedtime_rate}`],
+        ["Authorized Admins", (s.admin_emails || []).join(", ")],
+        ["Plan Limits (AI / mo)", `FREE ${s.plan_limits?.free?.ai_stories_per_month} · PLUS ${s.plan_limits?.plus?.ai_stories_per_month} · FAMILY ${s.plan_limits?.family?.ai_stories_per_month}`],
+      ].map(([l, v]) => `<div class="kv"><small>${esc(l)}</small><strong>${esc(v)}</strong></div>`).join("");
+
+      const wl = d.waitlist || [];
+      $("wlCount").textContent = String(wl.length);
+      $("wlTbody").innerHTML = wl.length
+        ? wl.map((w) => `<tr><td>${esc(w.email)}</td><td>${esc(w.language.toUpperCase())}</td><td>${esc(w.child_age || "-")}</td><td>${w.created_at ? new Date(w.created_at * 1000).toLocaleDateString() : "-"}</td></tr>`).join("")
+        : `<tr><td colspan="4" style="color:var(--muted)">No waitlist entries yet.</td></tr>`;
+    }
+
+    function renderFamilies() {
+      const q = ($("famSearch").value || "").trim().toLowerCase();
+      const rows = (overviewData?.families || []).filter((f) => {
+        const hay = `${f.email} ${f.user_id} ${(f.children_names || []).join(" ")} ${f.plan}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+      $("famTbody").innerHTML = rows.length ? rows.map((f) => `
+        <tr>
+          <td><strong>${esc(f.email || "(no email)")}</strong><br><small style="color:var(--muted)">${esc(f.user_id.slice(0, 18))}…</small></td>
+          <td>${f.children_count ? esc(f.children_names.join(", ")) : `<span style="color:var(--muted)">0 profiles</span>`}</td>
+          <td><span class="pill pill-${esc(f.plan)}">${esc(f.plan.toUpperCase())}</span></td>
+          <td><strong>${f.ai_stories_used}</strong> / ${f.ai_limit}</td>
+          <td>⭐ ${f.stars} · 📘 ${f.words}</td>
+          <td style="white-space:nowrap">
+            <select class="mini" data-plan-uid="${esc(f.user_id)}">
+              <option value="free" ${f.plan === "free" ? "selected" : ""}>FREE</option>
+              <option value="plus" ${f.plan === "plus" ? "selected" : ""}>PLUS</option>
+              <option value="family" ${f.plan === "family" ? "selected" : ""}>FAMILY</option>
+            </select>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:0.76rem" data-reset-uid="${esc(f.user_id)}">Reset Quota</button>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" style="color:var(--muted)">No matching families.</td></tr>`;
+
+      $("famTbody").querySelectorAll("select[data-plan-uid]").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          await apiFetch("/api/admin/user", { method: "PUT", body: JSON.stringify({ user_id: sel.dataset.planUid, plan: sel.value }) });
+          toast(`✅ Updated plan to ${sel.value.toUpperCase()}`);
+          loadAll();
+        });
+      });
+      $("famTbody").querySelectorAll("button[data-reset-uid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await apiFetch("/api/admin/user", { method: "PUT", body: JSON.stringify({ user_id: btn.dataset.resetUid, reset_quota: true }) });
+          toast("✅ AI quota reset to 0");
+          loadAll();
+        });
+      });
+    }
+
+    function renderStories() {
+      const q = ($("storySearch").value || "").trim().toLowerCase();
+      const rows = (storiesData || []).filter((s) => {
+        const hay = `${s.title_ar} ${s.title_en} ${s.child_name} ${s.topic} ${s.age_tier} ${s.story_id}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+      $("storyTbody").innerHTML = rows.length ? rows.map((s) => `
+        <tr>
+          <td><div class="ar">${esc(s.title_ar)}</div><small style="color:var(--muted)">${esc(s.title_en)}</small></td>
+          <td>${esc(s.child_name)}</td>
+          <td><span class="pill pill-free">${esc(s.topic)}</span> <span class="pill pill-family">${esc(s.age_tier)}</span></td>
+          <td><small>${esc((s.model || "").split(".").pop())}</small><br>${s.proofread ? '<span class="pill pill-ok">QA ✓</span>' : '<span class="pill pill-warn">No QA</span>'}</td>
+          <td><button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:0.76rem" data-del-sid="${esc(s.story_id)}">🗑️ Delete</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" style="color:var(--muted)">No matching stories.</td></tr>`;
+
+      $("storyTbody").querySelectorAll("button[data-del-sid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm(`Delete story ${btn.dataset.delSid}? This cannot be undone.`)) return;
+          await apiFetch(`/api/admin/story?id=${encodeURIComponent(btn.dataset.delSid)}`, { method: "DELETE" });
+          toast("🗑️ Story deleted");
+          loadAll();
+        });
+      });
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    async function loadAll() {
+      if (!getSession()?.idToken) { showLogin(); return; }
+      try {
+        const [ov, st] = await Promise.all([
+          apiFetch("/api/admin/overview"),
+          apiFetch("/api/admin/stories"),
+        ]);
+        overviewData = ov;
+        storiesData = st.stories || [];
+        $("loginView").classList.add("hidden");
+        $("dashView").classList.remove("hidden");
+        $("refreshBtn").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        renderOverview();
+        renderStories();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        ["kpis", "families", "stories", "settings"].forEach((id) => {
+          $(`tab-${id}`).classList.toggle("hidden", id !== t.dataset.tab);
+        });
+      });
+    });
+
+    $("famSearch").addEventListener("input", renderFamilies);
+    $("storySearch").addEventListener("input", renderStories);
+    $("refreshBtn").addEventListener("click", () => { loadAll(); toast("🔄 Refreshed"); });
+    $("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("rawinest_cognito");
+      showLogin("Signed out.");
+    });
+
+    $("expFamiliesBtn").addEventListener("click", () => {
+      const rows = [["Email", "User ID", "Plan", "AI Used", "AI Limit", "Children", "Stars", "Words"]];
+      (overviewData?.families || []).forEach((f) => rows.push([f.email, f.user_id, f.plan, f.ai_stories_used, f.ai_limit, f.children_names.join(" | "), f.stars, f.words]));
+      downloadCsv("rawinest-families.csv", rows);
+    });
+
+    $("expWaitlistBtn").addEventListener("click", () => {
+      const rows = [["Email", "Language", "Child Age", "Joined"]];
+      (overviewData?.waitlist || []).forEach((w) => rows.push([w.email, w.language, w.child_age, w.created_at ? new Date(w.created_at * 1000).toISOString() : ""]));
+      downloadCsv("rawinest-waitlist.csv", rows);
+    });
+
+    $("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginErr").textContent = "Signing in...";
+      try {
+        const email = $("loginEmail").value.trim().toLowerCase();
+        const password = $("loginPass").value;
+        const resp = await fetch(COGNITO_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth" },
+          body: JSON.stringify({ AuthFlow: "USER_PASSWORD_AUTH", ClientId: COGNITO_CLIENT_ID, AuthParameters: { USERNAME: email, PASSWORD: password } }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.message || "Invalid email or password");
+        const auth = data.AuthenticationResult || {};
+        localStorage.setItem("rawinest_cognito", JSON.stringify({ email, idToken: auth.IdToken, refreshToken: auth.RefreshToken }));
+        await loadAll();
+      } catch (err) {
+        $("loginErr").textContent = err.message;
+      }
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>

@@ -33,6 +33,12 @@ PROOFREAD_MODEL_ID = os.environ.get(
 )
 GUARDRAIL_ID = os.environ.get("GUARDRAIL_ID", "")
 GUARDRAIL_VERSION = os.environ.get("GUARDRAIL_VERSION", "DRAFT")
+ADMIN_EMAILS = {
+    e.strip().lower()
+    for e in os.environ.get("ADMIN_EMAILS", "mohsen2181@gmail.com").split(",")
+    if e.strip()
+}
+COGNITO_POOL_ID = os.environ.get("COGNITO_POOL_ID", "us-east-1_FF7gy0uwn")
 
 dynamodb = boto3.resource("dynamodb").Table(TABLE_NAME)
 bedrock = boto3.client("bedrock-runtime")
@@ -217,6 +223,49 @@ def _get_jwt_user_id(event) -> str:
         .get("claims", {})
     )
     return (claims.get("sub") or "").strip()[:80]
+
+
+def _get_jwt_email(event) -> str:
+    claims = (
+        event.get("requestContext", {})
+        .get("authorizer", {})
+        .get("jwt", {})
+        .get("claims", {})
+    )
+    return (claims.get("email") or "").strip().lower()[:160]
+
+
+def _is_admin_event(event) -> tuple[bool, str]:
+    email = _get_jwt_email(event)
+    if not email:
+        return False, ""
+    return (email in ADMIN_EMAILS), email
+
+
+def _scan_all_items(table) -> list:
+    items = []
+    resp = table.scan()
+    items.extend(resp.get("Items") or [])
+    while resp.get("LastEvaluatedKey"):
+        resp = table.scan(ExclusiveStartKey=resp["LastEvaluatedKey"])
+        items.extend(resp.get("Items") or [])
+    return items
+
+
+def _get_cognito_email_map() -> dict:
+    out = {}
+    try:
+        cidp = boto3.client("cognito-idp")
+        resp = cidp.list_users(UserPoolId=COGNITO_POOL_ID, Limit=60)
+        for u in resp.get("Users") or []:
+            attrs = {a["Name"]: a["Value"] for a in u.get("Attributes") or []}
+            sub = (attrs.get("sub") or "").strip()
+            em = (attrs.get("email") or "").strip().lower()
+            if sub and em:
+                out[sub] = {"email": em, "status": u.get("UserStatus", "")}
+    except Exception as exc:
+        print(f"Admin Cognito lookup skipped: {exc}")
+    return out
 
 
 def _get_progress(user_id: str) -> dict:
@@ -1272,6 +1321,187 @@ def lambda_handler(event, context):
             return _response(200, result)
         except Exception as exc:
             return _response(500, {"error": str(exc)})
+
+    # ---------- ADMIN CONSOLE API (JWT + ADMIN_EMAILS gated) ----------
+    if path.startswith("/api/admin/"):
+        is_adm, adm_email = _is_admin_event(event)
+        if not adm_email:
+            return _response(401, {"error": "Unauthorized — please sign in as admin."})
+        if not is_adm:
+            return _response(403, {"error": f"Forbidden — {adm_email} is not an admin."})
+
+        if method == "GET" and path.endswith("/api/admin/overview"):
+            try:
+                prog_tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+                prog_items = _scan_all_items(prog_tbl) if PROGRESS_TABLE_NAME else []
+                story_items = _scan_all_items(dynamodb)
+                wl_items = []
+                if WAITLIST_TABLE_NAME:
+                    wl_tbl = boto3.resource("dynamodb").Table(WAITLIST_TABLE_NAME)
+                    wl_items = _scan_all_items(wl_tbl)
+                email_map = _get_cognito_email_map()
+
+                plan_counts = {"free": 0, "plus": 0, "family": 0}
+                tier_counts = {"sprout": 0, "explorer": 0, "navigator": 0}
+                total_children = 0
+                total_ai_used = 0
+                total_stars = 0
+                total_words = 0
+                families = []
+                for it in prog_items:
+                    uid = str(it.get("user_id") or "")
+                    try:
+                        p = json.loads(it.get("payload") or "{}")
+                    except Exception:
+                        p = {}
+                    plan = str(p.get("plan") or "free").lower()
+                    if plan not in plan_counts:
+                        plan = "free"
+                    plan_counts[plan] += 1
+                    children = [c for c in (p.get("children") or []) if isinstance(c, dict) and str(c.get("name") or "").strip()]
+                    total_children += len(children)
+                    for c in children:
+                        t = str(c.get("ageTier") or "explorer").lower()
+                        tier_counts[t] = tier_counts.get(t, 0) + 1
+                    ai_used = int(p.get("ai_stories_used") or 0)
+                    total_ai_used += ai_used
+                    stars = sum(int(c.get("stars") or 0) for c in children) if children else int(p.get("stars") or 0)
+                    words = sum(len(c.get("words") or []) for c in children) if children else len(p.get("words") or [])
+                    total_stars += stars
+                    total_words += words
+                    cm = email_map.get(uid, {})
+                    families.append({
+                        "user_id": uid,
+                        "email": cm.get("email") or "",
+                        "cognito_status": cm.get("status") or "",
+                        "plan": plan,
+                        "ai_stories_used": ai_used,
+                        "ai_limit": int((PLAN_LIMITS.get(plan) or PLAN_LIMITS["free"]).get("ai_stories_per_month", 2)),
+                        "children_count": len(children),
+                        "children_names": [str(c.get("name") or "") for c in children],
+                        "stars": stars,
+                        "words": words,
+                    })
+
+                topic_counts = {}
+                ai_stories_cnt = 0
+                proofread_cnt = 0
+                for st in story_items:
+                    if st.get("source") == "bedrock":
+                        ai_stories_cnt += 1
+                        if st.get("proofread"):
+                            proofread_cnt += 1
+                        tp = str(st.get("topic") or "other").lower()
+                        topic_counts[tp] = topic_counts.get(tp, 0) + 1
+
+                classic_cnt = len(_load_seed_stories())
+                waitlist = sorted(
+                    [
+                        {
+                            "email": str(w.get("email") or ""),
+                            "language": str(w.get("language") or "en"),
+                            "child_age": str(w.get("child_age") or ""),
+                            "created_at": int(w.get("created_at") or 0),
+                        }
+                        for w in wl_items
+                    ],
+                    key=lambda x: x["created_at"],
+                    reverse=True,
+                )
+                return _response(200, {
+                    "admin_email": adm_email,
+                    "kpis": {
+                        "total_families": len(families),
+                        "total_cognito_users": len(email_map),
+                        "total_children": total_children,
+                        "ai_stories_total": ai_stories_cnt,
+                        "ai_stories_proofread": proofread_cnt,
+                        "classic_stories_total": classic_cnt,
+                        "waitlist_total": len(waitlist),
+                        "total_ai_used_month": total_ai_used,
+                        "total_stars": total_stars,
+                        "total_words": total_words,
+                        "est_monthly_cost_usd": round(ai_stories_cnt * 0.032, 2),
+                    },
+                    "plan_counts": plan_counts,
+                    "tier_counts": tier_counts,
+                    "topic_counts": topic_counts,
+                    "families": sorted(families, key=lambda x: (x["ai_stories_used"], x["children_count"]), reverse=True),
+                    "waitlist": waitlist,
+                    "settings": {
+                        "bedrock_model_id": BEDROCK_MODEL_ID,
+                        "proofread_model_id": PROOFREAD_MODEL_ID,
+                        "guardrail_id": GUARDRAIL_ID,
+                        "guardrail_version": GUARDRAIL_VERSION,
+                        "tts_story_rate": TTS_MODES.get("story", ("",))[0],
+                        "tts_bedtime_rate": TTS_MODES.get("bedtime", ("",))[0],
+                        "plan_limits": PLAN_LIMITS,
+                        "admin_emails": sorted(ADMIN_EMAILS),
+                    },
+                })
+            except Exception as exc:
+                return _response(500, {"error": str(exc)})
+
+        if method == "GET" and path.endswith("/api/admin/stories"):
+            try:
+                story_items = _scan_all_items(dynamodb)
+                out = []
+                for st in story_items:
+                    if st.get("source") != "bedrock":
+                        continue
+                    out.append({
+                        "story_id": str(st.get("story_id") or ""),
+                        "title_ar": str(st.get("title_ar_tashkeel") or st.get("title_ar_plain") or ""),
+                        "title_en": str((st.get("title_translations") or {}).get("en") or ""),
+                        "child_name": str(st.get("child_name") or ""),
+                        "topic": str(st.get("topic") or ""),
+                        "age_tier": str(st.get("age_tier") or ""),
+                        "model": str(st.get("model") or ""),
+                        "proofread": bool(st.get("proofread")),
+                        "status": str(st.get("status") or "ready"),
+                        "scenes_count": len(st.get("scenes") or []),
+                        "created_at": int(st.get("created_at") or 0),
+                    })
+                out.sort(key=lambda x: x["created_at"], reverse=True)
+                return _response(200, {"stories": out[:120], "total": len(out)})
+            except Exception as exc:
+                return _response(500, {"error": str(exc)})
+
+        if method == "PUT" and path.endswith("/api/admin/user"):
+            try:
+                body = json.loads(event.get("body") or "{}")
+                target_uid = str(body.get("user_id") or "").strip()
+                if not target_uid:
+                    return _response(400, {"error": "user_id required"})
+                prog_tbl = boto3.resource("dynamodb").Table(PROGRESS_TABLE_NAME)
+                resp = prog_tbl.get_item(Key={"user_id": target_uid})
+                item = resp.get("Item") or {}
+                p = json.loads(item.get("payload") or "{}")
+                new_plan = str(body.get("plan") or "").strip().lower()
+                if new_plan in PLAN_LIMITS:
+                    p["plan"] = new_plan
+                    p["limits"] = PLAN_LIMITS[new_plan]
+                if body.get("reset_quota"):
+                    p["ai_stories_used"] = 0
+                prog_tbl.put_item(
+                    Item={"user_id": target_uid, "payload": json.dumps(p, ensure_ascii=False), "updated_at": int(time.time())}
+                )
+                return _response(200, {"ok": True, "user_id": target_uid, "plan": p.get("plan", "free"), "ai_stories_used": p.get("ai_stories_used", 0)})
+            except Exception as exc:
+                return _response(500, {"error": str(exc)})
+
+        if method == "DELETE" and path.endswith("/api/admin/story"):
+            try:
+                qs = event.get("queryStringParameters") or {}
+                sid = str(qs.get("id") or "").strip()
+                if not sid:
+                    return _response(400, {"error": "id query param required"})
+                dynamodb.delete_item(Key={"story_id": sid})
+                return _response(200, {"ok": True, "deleted": sid})
+            except Exception as exc:
+                return _response(500, {"error": str(exc)})
+
+        return _response(404, {"error": f"Admin route not found: {method} {path}"})
 
     if method == "POST" and path.endswith("/api/waitlist"):
         try:
